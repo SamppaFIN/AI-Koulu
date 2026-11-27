@@ -219,6 +219,55 @@ test.describe("Insinöörit ja Kysy", () => {
   });
 });
 
+// Jokainen uusi demo hydratoituu ja reagoi: tilarivi muuttuu ensimmäisestä toiminnosta.
+const DEMO_PAGES: [string, string, "range" | { click: string } | "radio"][] = [
+  ["ai-architecture/02-mallimaisema/", "CostCalculator", "range"],
+  ["ai-architecture/04-api-sovellukset/", "ToolCallStepper", { click: "Seuraava vaihe" }],
+  ["ai-architecture/06-hienosaato/", "LoraCalculator", "range"],
+  ["ai-architecture/09-agentin-tyokalut/", "IntegrationGraph", "range"],
+  ["ai-architecture/10-koodausagentit/", "VerifyLoop", { click: "Seuraava askel" }],
+  ["ai-architecture/11-evalit/", "PassKChart", "range"],
+  ["ai-architecture/12-infrastruktuuri/", "KvCacheCalculator", "range"],
+  ["ai-architecture/13-luotettavuus/", "BackoffSimulator", "range"],
+  ["ai-architecture/14-viitearkkitehtuurit/", "ArchitecturePicker", { click: "Tehtävä vaatii useita askeleita" }],
+  ["ai-architecture/15-autonomiset-agentit/", "ChainReliability", "range"],
+  ["ui-ux/01-hcd/", "ProblemDiscovery", "range"],
+  ["ui-ux/06-modern-ui/", "ContainerQueryDemo", "range"],
+  ["ui-ux/07-ai-ux/", "StreamingDemo", "range"],
+  ["ui-ux/08-ux-research/", "SusCalculator", "radio"],
+  ["ui-ux/09-tools/", "TokenPipeline", "range"],
+];
+
+test.describe("Uudet demot", () => {
+  for (const [path, name, action] of DEMO_PAGES) {
+    test(`${name} reagoi: /${path}`, async ({ page }) => {
+      await page.goto(path);
+      const demo = page.locator(`[data-attn="demo:${name}"]`), status = demo.locator("[role=status]");
+      await hydrated(page, `[data-attn="demo:${name}"] .demo`);
+      const before = await status.innerText();
+      if (action === "range") { const r = demo.locator("input[type=range]").first(); await r.focus(); await page.keyboard.press("ArrowLeft"); await page.keyboard.press("ArrowLeft"); }
+      else if (action === "radio") await demo.locator("fieldset").first().locator("label", { hasText: "5" }).click();
+      else await demo.getByRole("button", { name: action.click }).click();
+      await expect.poll(() => status.innerText()).not.toBe(before);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    });
+  }
+
+  test("demot toistavat lukujen esimerkit: 110 $ (luku 2), 26,2 Gt (luku 12), 84 % (UI/UX 1)", async ({ page }) => {
+    for (const [path, name, text] of [["ai-architecture/02-mallimaisema/", "CostCalculator", "110 $ päivässä"], ["ai-architecture/12-infrastruktuuri/", "KvCacheCalculator", "yhteensä 26,2 Gt"], ["ui-ux/01-hcd/", "ProblemDiscovery", "84 % ongelmista"]]) {
+      await page.goto(path);
+      await hydrated(page, `[data-attn="demo:${name}"] .demo`);
+      await expect(page.locator(`[data-attn="demo:${name}"] [role=status]`)).toContainText(text);
+    }
+  });
+
+  test("koodiesimerkki ei näy demona: UI/UX-luku 6 näyttää vain oikean demon", async ({ page }) => {
+    await page.goto("ui-ux/06-modern-ui/");
+    await expect(page.locator(".chapter-head")).not.toContainText("Demo: Tokenisointi");
+    await expect(page.locator(".chapter-head")).toContainText("Demo: Container query");
+  });
+});
+
 test.describe("Aikakehä ja demot", () => {
   test("vuosiliukusäädin sytyttää käsitteet ja seuraava käsite etenee järjestyksessä", async ({ page }) => {
     await page.goto("aikakehae/");

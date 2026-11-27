@@ -101,7 +101,8 @@
       "stories": [
         "STORY-012",
         "STORY-013",
-        "STORY-014"
+        "STORY-014",
+        "STORY-021"
       ],
       "progress": 10
     },
@@ -584,6 +585,30 @@
         "Insinööreillä on repliikit luvun 15 kohteissa ja agenttiluvuissa 8–13; jokainen repliikki läpäisee datatestit",
         "Kysy antaa vinkin pyynnöstä ja linkittää lukuun 15",
         "Luku 15 ei aiheuta vaakavieritystä 1280, 1366 ja 1440 px:n leveyksillä eikä mobiilissa"
+      ],
+      "progress": 100,
+      "linked": {
+        "plan": null,
+        "implementation": null,
+        "testing": null
+      }
+    },
+    {
+      "id": "STORY-021",
+      "epic": "EPIC-004",
+      "title": "Interaktiivinen demo jokaiseen lukuun",
+      "type": "story",
+      "narrative": "Lukijana haluan kokeilla jokaisen luvun keskeistä mekanismia itse, jotta näen, miten kaava tai rakenne käyttäytyy, kun arvot muuttuvat.",
+      "effort": "L",
+      "depends_on": [
+        "STORY-020"
+      ],
+      "status": "review",
+      "acceptance_criteria": [
+        "Jokaisessa AI- ja UI/UX-luvussa on vähintään yksi demo",
+        "Demon luvut tulevat luvun kaavasta, luvun esimerkistä tai käyttäjän syötteestä, ja kaavat on testattu lukujen esimerkeillä",
+        "Jokainen demo reagoi syötteeseen ja on käytettävissä näppäimistöllä ja mobiilissa ilman vaakavieritystä",
+        "Insinööreillä on jokaiselle uudelle demolle vinkit"
       ],
       "progress": 100,
       "linked": {

@@ -64,6 +64,8 @@ while (response.stop_reason === "tool_use") {
 
 Malli voi pyytää useita työkaluja samassa vastauksessa. Palauta silloin kaikki tulokset yhdessä viestissä, ja jos työkalu epäonnistuu, palauta virhe tuloksena (`is_error: true`) äläkä jätä sitä pois <Reference id="anthropic-tool-use" />.
 
+<ToolCallStepper />
+
 <Callout type="warning">
   Malli päättää argumentit, mutta sovellus päättää, mitä suoritetaan. Tarkista argumentit ennen suoritusta ja anna työkalulle vain ne oikeudet, joita se tarvitsee. Sivuvaikutuksia tuottavat työkalut, kuten maksu tai sähköpostin lähetys, tarvitsevat usein ihmisen hyväksynnän (luku 13).
 </Callout>

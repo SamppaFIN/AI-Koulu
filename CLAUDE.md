@@ -283,7 +283,7 @@ hakemisto.
   "EPIC-001": { "title": "Perusta kuntoon", "status": "in_progress", "stories": ["STORY-001", "STORY-002", "STORY-003", "STORY-004"] },
   "EPIC-002": { "title": "AI-arkkitehtuurit 11/2026", "status": "in_progress", "stories": ["STORY-005", "STORY-006", "STORY-007", "STORY-008", "STORY-009", "STORY-020"] },
   "EPIC-003": { "title": "UI/UX-käytännöt 11/2026", "status": "todo", "stories": ["STORY-010", "STORY-011"] },
-  "EPIC-004": { "title": "Demot, kaaviot ja data", "status": "todo", "stories": ["STORY-012", "STORY-013", "STORY-014"] },
+  "EPIC-004": { "title": "Demot, kaaviot ja data", "status": "todo", "stories": ["STORY-012", "STORY-013", "STORY-014", "STORY-021"] },
   "EPIC-005": { "title": "Aleksandrian kirjasto -käyttöliittymä", "status": "in_progress", "stories": ["STORY-015", "STORY-016", "STORY-017", "STORY-018", "STORY-019"] }
 }
 ```
@@ -386,6 +386,7 @@ docs/tickets/testing/TICKET-TEST-NNN.json
 | 2026-11-04 | Kontrastityökalun laskenta korjattiin WCAG 2.2:n kaavaan (src/lib/contrast.ts). Vanha laskenta linearisoi painotetun summan eikä kanavia | Värillisten parien tulos oli väärä, esim. punainen valkoisella näytti noin 12:1, oikein 4,0:1 | Väinämöinen |
 | 2026-11-27 | Uusi luku 15 Autonomiset agenttijärjestelmät osaan Tuotanto (luvut 12–15). Insinöörit antavat vinkkejä luvun kohteissa (`vinkki:`-avaimet MDX:ssä) ja agenttiluvuissa 8–13, ja Kysy antaa vinkit vuorotellen | Infiniten pyyntö: agenttijärjestelmien rakentaminen ja avustajien vinkit | Infinite (pyyntö), Väinämöinen |
 | 2026-11-27 | Termin selitys (TermTooltip) on piilossa `display: none` ja siirtyy näkyessään vasemmalle, jos se ylittäisi oikean reunan (site.ts) | Rivin loppuun osuneen termin piilotettu selitys levensi sivua: luku 3 vieritti vaakasuunnassa 1280 ja 1366 px:n leveyksillä | Väinämöinen |
+| 2026-11-27 | Jokaisessa luvussa on interaktiivinen demo: 15 uutta (AI 2, 4, 6, 9–15, UI/UX 1, 6–9). Kaavat ovat `src/lib/demos.ts`:ssä ja testataan lukujen esimerkeillä; yhteiset palat `kit.tsx`:ssä. Demomerkki ei enää tunnista koodilohkon komponenttia (UI/UX 6 näytti virheellisesti Tokenisointi-demon) | "interaktiivisia demoja joka puolelle koulua" | Infinite (pyyntö), Väinämöinen |
 
 ### Avoimet kysymykset
 

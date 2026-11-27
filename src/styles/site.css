@@ -298,6 +298,39 @@ dialog::backdrop { background: oklch(0.08 0.03 262 / 0.7); }
 .demo { margin-block: 1.6em; padding: clamp(16px, 2.5vw, 24px); border-radius: 18px; background: var(--surface); border: 1px solid oklch(0.82 0.13 85 / 0.45); }
 .demo h3 { margin-bottom: 4px; }
 .demo-note { font-size: 0.875rem; color: var(--muted); }
+/* Demojen yhteiset palat (src/components/demo/kit.tsx) */
+.demo-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; }
+.demo-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 10px 24px; margin-top: 14px; }
+.demo-field { display: flex; flex-direction: column; gap: 2px; font-size: 0.9375rem; min-width: 0; }
+.demo-field label { display: flex; justify-content: space-between; gap: 8px; }
+.demo-field output { font-family: var(--font-mono); color: var(--gold); white-space: nowrap; }
+.demo-field input[type=range] { width: 100%; min-height: var(--touch); margin: 0; accent-color: var(--gold); }
+.demo-field input[type=number] { width: 100%; min-height: var(--touch); padding: 0 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg-deep); color: var(--text); font: inherit; font-family: var(--font-mono); }
+.demo-choice { display: flex; flex-wrap: wrap; gap: 6px; }
+.demo-choice .btn[aria-pressed="true"], .demo-toggle[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
+.demo-chart { width: 100%; height: auto; display: block; margin-top: 12px; }
+.demo-legend { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 0.875rem; color: var(--muted); }
+.demo-legend li { display: flex; align-items: center; gap: 8px; }
+.demo-stack { display: flex; height: 28px; margin-top: 12px; border-radius: 8px; overflow: hidden; background: var(--bg-deep); border: 1px solid var(--line); }
+.demo-stack span { flex: 0 0 auto; transition: flex-basis 0.2s; }
+.demo-status { margin-top: 12px; }
+.demo-pre { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--code-bg); font-family: var(--font-mono); font-size: 0.8125rem; line-height: 1.5; overflow-x: auto; white-space: pre; }
+.demo-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 12px; margin-top: 12px; }
+.demo-card { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg-deep); min-width: 0; }
+.demo-card.on { border-color: var(--gold); }
+.demo-tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 0.8125rem; font-family: var(--font-mono); border: 1px solid currentColor; }
+.demo-radio { cursor: pointer; }
+.demo-radio:focus-within { outline: 2px solid var(--gold); outline-offset: 2px; }
+.demo-ok { color: var(--success); }
+.demo-bad { color: var(--danger); }
+@media (prefers-reduced-motion: reduce) { .demo-stack span { transition: none; } }
+/* Container query -demo (UI/UX luku 6) */
+.cqd-box { container-type: inline-size; margin-top: 12px; padding: 10px; border: 2px dashed var(--gold); border-radius: 12px; }
+.cqd-card { display: grid; gap: 10px; padding: 12px; border-radius: 10px; background: var(--surface-2); }
+.cqd-img { aspect-ratio: 16 / 9; border-radius: 8px; background: linear-gradient(135deg, var(--holo), var(--violet)); }
+.cqd-meta { display: none; font-family: var(--font-mono); font-size: 0.8125rem; color: var(--muted); }
+@container (width > 18rem) { .cqd-card { grid-template-columns: 6rem 1fr; align-items: center; } .cqd-img { aspect-ratio: 1; } }
+@container (width > 30rem) { .cqd-card { grid-template-columns: 6rem 1fr auto; } .cqd-meta { display: block; } }
 
 /* Aikakehä */
 .kehae { display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start; }

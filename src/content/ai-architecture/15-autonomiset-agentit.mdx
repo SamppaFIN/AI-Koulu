@@ -142,6 +142,8 @@ Pitkässä ajossa pienetkin virheet kertautuvat. Jos jokainen askel onnistuu toi
 
 Esimerkiksi 50 askelta, joista kukin onnistuu 95 %:n todennäköisyydellä: 0,95⁵⁰ ≈ 0,077. Jos tarkistaja havaitsee jokaisen virheen ja askeleen saa yrittää kerran uudelleen, askel onnistuu todennäköisyydellä 1 − 0,05² = 0,9975 ja ketju todennäköisyydellä 0,9975⁵⁰ ≈ 0,88. Laskelma on yksinkertaistus, koska virheet eivät ole riippumattomia eikä mikään tarkistaja ole täydellinen. Se näyttää silti, miksi pitkä ajo tarvitsee tarkistuksen vaiheiden välissä eikä vain lopussa.
 
+<ChainReliability />
+
 Claude Agent SDK:n kuvaus erottaa kolme tarkistustapaa <Reference id="anthropic-agent-sdk" />:
 
 - **Säännöt**, esimerkiksi linter tai syötteen muodon tarkistus. Virheilmoitus kertoo, mikä sääntö petti ja miksi.

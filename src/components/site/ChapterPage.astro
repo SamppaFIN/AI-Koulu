@@ -30,6 +30,21 @@ import ContrastTool from "../wrappers/ContrastTool.astro";
 import CLSDemo from "../wrappers/CLSDemo.astro";
 import AccessibilityLab from "../wrappers/AccessibilityLab.astro";
 import SkeletonStudio from "../wrappers/SkeletonStudio.astro";
+import CostCalculator from "../wrappers/CostCalculator.astro";
+import ToolCallStepper from "../wrappers/ToolCallStepper.astro";
+import LoraCalculator from "../wrappers/LoraCalculator.astro";
+import IntegrationGraph from "../wrappers/IntegrationGraph.astro";
+import VerifyLoop from "../wrappers/VerifyLoop.astro";
+import PassKChart from "../wrappers/PassKChart.astro";
+import KvCacheCalculator from "../wrappers/KvCacheCalculator.astro";
+import BackoffSimulator from "../wrappers/BackoffSimulator.astro";
+import ArchitecturePicker from "../wrappers/ArchitecturePicker.astro";
+import ChainReliability from "../wrappers/ChainReliability.astro";
+import ProblemDiscovery from "../wrappers/ProblemDiscovery.astro";
+import ContainerQueryDemo from "../wrappers/ContainerQueryDemo.astro";
+import StreamingDemo from "../wrappers/StreamingDemo.astro";
+import SusCalculator from "../wrappers/SusCalculator.astro";
+import TokenPipeline from "../wrappers/TokenPipeline.astro";
 
 interface Props { chapter: Chapter; coll: Coll }
 const { chapter, coll } = Astro.props;
@@ -42,7 +57,7 @@ const quizCount = (quizzes as { chapterSlug: string }[]).filter((q) => q.chapter
 const demos = demosOf(chapter);
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const partLabel = coll === "ai-architecture" ? `AI-arkkitehtuurit · ${chapter.data.section}` : "UI/UX-käytännöt";
-const components = { Callout, AnalogyBox, WhyItMatters, Reference, Diagram, TermTooltip, TokenizerDemo, ContextDemo, RAGPlayground, AgentSimulation, MultimodalComparison, ChapterQuiz, RAGDiagram, TransformerDiagram, AgentWorkflowDiagram, McpDiagram, CodingAgentDiagram, AutonomousHarnessDiagram, HicksLawGame, ContrastTool, CLSDemo, AccessibilityLab, SkeletonStudio };
+const components = { Callout, AnalogyBox, WhyItMatters, Reference, Diagram, TermTooltip, TokenizerDemo, ContextDemo, RAGPlayground, AgentSimulation, MultimodalComparison, ChapterQuiz, RAGDiagram, TransformerDiagram, AgentWorkflowDiagram, McpDiagram, CodingAgentDiagram, AutonomousHarnessDiagram, HicksLawGame, ContrastTool, CLSDemo, AccessibilityLab, SkeletonStudio, CostCalculator, ToolCallStepper, LoraCalculator, IntegrationGraph, VerifyLoop, PassKChart, KvCacheCalculator, BackoffSimulator, ArchitecturePicker, ChainReliability, ProblemDiscovery, ContainerQueryDemo, StreamingDemo, SusCalculator, TokenPipeline };
 ---
 <Layout title={chapter.data.title} description={chapter.data.description} nav={coll === "ai-architecture" ? "ai" : "ux"}>
   <div class="chapter-head" data-chapter={path} data-title={`Luku ${chapter.data.order} · ${chapter.data.title}`} data-attn={`ch:${coll}/${chapter.id}`}>

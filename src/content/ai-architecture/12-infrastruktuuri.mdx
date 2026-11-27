@@ -32,6 +32,8 @@ Itsehuomio (luku 1) tarvitsee jokaisella dekoodausaskeleella kaikkien aiempien t
 
 Kerroin 2 tulee avaimista ja arvoista. *L* on kerrosten määrä, *H_kv* avain–arvo-päiden määrä, *d_head* pään dimensio, *b* tavuja lukua kohden ja *T* tokenien määrä. Esimerkkimallissa, jossa *L* = 64, *H_kv* = 8, *d_head* = 128 ja *b* = 2 (16-bittiset luvut), yksi token vie 262 144 tavua. Sadantuhannen tokenin keskustelu vie silloin noin 26 Gt, pelkästään yhden käyttäjän välimuistina.
 
+<KvCacheCalculator />
+
 Siksi pitkä konteksti rajoittaa sitä, montako käyttäjää sama GPU palvelee yhtä aikaa. Välimuistia pienennetään vähentämällä avain–arvo-päitä. Multi-query attention käyttää yhtä avain–arvo-päätä kaikille kyselypäille, mikä nopeuttaa dekoodausta mutta voi heikentää laatua. **Grouped-query attention** (GQA) käyttää välimuotoa: avain–arvo-päitä on enemmän kuin yksi mutta vähemmän kuin kyselypäitä. Artikkelissa GQA:n laatu oli lähellä tavallista monipäistä huomiota ja nopeus lähellä multi-query attentionia <Reference id="ainslie2023" />.
 
 ## 12.3 Eräajo palvelimella

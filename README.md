@@ -9,7 +9,7 @@ Suomenkielinen opetussivusto tekoälyjärjestelmien arkkitehtuurista ja UI/UX-k�
 - **AI-arkkitehtuurit**, 15 lukua neljässä osassa: perusteet (kielimalli, mallimaisema, kontekstin hallinta), rakennusmallit (API, RAG, hienosäätö, multimodaalisuus), agentit (suunnittelumallit, MCP ja Agent Skills, koodausagentit, evalit) ja tuotanto (infrastruktuuri, luotettavuus, viitearkkitehtuurit, autonomiset agenttijärjestelmät).
 - **UI/UX-käytännöt**, 9 lukua: ihmiskeskeinen suunnittelu, saavutettavuus, suorituskyky ja tekoälyn vaikutus käyttöliittymiin.
 - **Tekoälyn aikakehä**: 28 käsitettä julkaisuvuoden mukaan 1950–2026.
-- Interaktiiviset demot, kaaviot, sanasto, visat ja kolme insinööriä (Ktesibios, Heron ja Hypatia), jotka kommentoivat sitä, mitä katsot. Agenttiluvuissa ja luvussa 15 he antavat käytännön vinkkejä, ja Kysy-ikkunasta saa vinkin pyytämällä.
+- Interaktiivinen demo jokaisessa luvussa, kaaviot, sanasto, visat ja kolme insinööriä (Ktesibios, Heron ja Hypatia), jotka kommentoivat sitä, mitä katsot. Agenttiluvuissa ja luvussa 15 he antavat käytännön vinkkejä, ja Kysy-ikkunasta saa vinkin pyytämällä.
 
 ## Rakenne
 
@@ -53,7 +53,7 @@ Playwright käynnistää esikatselupalvelimen portissa 4329. Testit odottavat si
 - Kirjoita insinööriopiskelijalle: määritelmä, mekanismi, kaava tai esimerkki, sudenkuoppa ja lähde.
 - Aikasidonnaiset faktat (mallit, hinnat, versiot) merkitään "tilanne 11/2026", ja lähde lisätään tiedostoon `src/data/references.json`. Viite lisätään tekstiin muodossa `<Reference id="…" />`.
 - Mallien hinnat ovat vain luvussa 2, ja muut luvut viittaavat siihen.
-- Uusi demo tehdään React-komponenttina `src/components/demo/`-kansioon ja otetaan käyttöön wrapperin kautta.
+- Uusi demo tehdään React-komponenttina `src/components/demo/`-kansioon ja otetaan käyttöön wrapperin kautta. Yhteiset palat (kehys, liukusäädin, kaavio) ovat tiedostossa `kit.tsx`, ja demon laskenta kuuluu tiedostoon `src/lib/demos.ts`, jonka kaavat testataan lukujen esimerkeillä (`tests/demos.test.ts`). Demossa ei käytetä lukua, jota ei ole luvun tekstissä tai käyttäjän syötteessä.
 
 ## Lisenssit
 

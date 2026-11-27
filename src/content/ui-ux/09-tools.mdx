@@ -26,6 +26,8 @@ Design tokenit (luku 6) ovat suunnittelun ja koodin yhteinen rajapinta. Toimiva 
 
 Tämä sivusto määrittelee värit OKLCH-muuttujina yhdessä tyylitiedostossa, ja tekstivärin kontrasti taustaan on laskettu WCAG:n kaavalla.
 
+<TokenPipeline />
+
 ## 9.3 Komponentit eristyksissä
 
 Komponentti kehitetään ja testataan erillään sovelluksesta, jotta sen jokainen tila on nähtävissä: tyhjä, lataus, virhe, pitkä teksti ja kapea näkymä. Komponenttityöpaja (esimerkiksi Storybook) näyttää tilat rinnakkain, ja kuvavertailutesti havaitsee tahattomat ulkoasumuutokset. Tärkeintä on, että tilat on lueteltu: virhetila, jota kukaan ei ole nähnyt, on usein rikki.

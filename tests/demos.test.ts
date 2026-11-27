@@ -1,0 +1,53 @@
+import { describe, it, expect } from "vitest";
+import { cost, lora, integrations, passAtK, passHatK, stdErr, kvBytes, responseTime, backoff, retryTimes, histogram, chain, discovered, susScore, hslToRgb, toHex } from "../src/lib/demos";
+
+// Demojen kaavat tuottavat samat luvut kuin lukujen tekstin esimerkit.
+describe("demojen laskenta lukujen esimerkeillä", () => {
+  it("luku 2.4: 110 $ päivässä ja välimuistilla noin 65 $", () => {
+    expect(cost({ calls: 10_000, nIn: 3000, nOut: 500, nCached: 0, pIn: 2, pOut: 10 }).total).toBeCloseTo(110);
+    expect(cost({ calls: 10_000, nIn: 3000, nOut: 500, nCached: 2500, pIn: 2, pOut: 10 }).total).toBeCloseTo(65);
+  });
+  it("luku 6.2: LoRA pienentää koulutettavia parametreja kertoimeen r(d + k) / dk", () => {
+    expect(lora(4096, 4096, 8)).toEqual({ full: 16_777_216, lora: 65_536, ratio: 65_536 / 16_777_216 });
+  });
+  it("luku 9.1: M · N ja M + N", () => expect(integrations(4, 6)).toEqual({ pairs: 24, protocol: 10 }));
+  it("luku 11.4–11.5: 0,75³ ≈ 0,42 ja SE ≈ 0,057", () => {
+    expect(passHatK(0.75, 3)).toBeCloseTo(0.42, 2);
+    expect(passAtK(0.75, 1)).toBeCloseTo(0.75);
+    expect(stdErr(0.8, 50)).toBeCloseTo(0.057, 3);
+  });
+  it("luku 12: 262 144 tavua tokenia kohden, 100 000 tokenia noin 26 Gt; 500 tokenia 20 ms:n TPOT:lla noin 10 s", () => {
+    const one = kvBytes({ layers: 64, kvHeads: 8, headDim: 128, bytes: 2, tokens: 1 });
+    expect(one).toBe(262_144);
+    expect(kvBytes({ layers: 64, kvHeads: 8, headDim: 128, bytes: 2, tokens: 100_000 }) / 1e9).toBeCloseTo(26.2, 1);
+    expect(responseTime(0, 0.02, 500)).toBeCloseTo(9.98);
+  });
+  it("luku 13.6: viive kasvaa kaksinkertaiseksi ylärajaan asti; jitter levittää kutsut", () => {
+    expect([0, 1, 2, 3, 10].map((i) => backoff(i, 100, 1000))).toEqual([100, 200, 400, 800, 1000]);
+    const opts = { clients: 100, retries: 4, base: 100, cap: 10_000, seed: 1 };
+    const peak = (jitter: boolean) => Math.max(...histogram(retryTimes({ ...opts, jitter }), 100, 3000).slice(1));
+    expect(peak(false)).toBe(100); // ilman jitteriä kaikki uudelleenyritykset osuvat samaan jaksoon
+    expect(peak(true)).toBeLessThan(peak(false));
+    expect(retryTimes({ ...opts, jitter: true }).length).toBe(500); // sama määrä kutsuja, vain eri ajoitus
+    // Demon mittari: vain uudelleenyritykset, 20 ms:n jaksot
+    const peak20 = (jitter: boolean) => Math.max(...histogram(retryTimes({ ...opts, jitter }).filter((t) => t > 0), 20, 3200));
+    expect(peak20(false)).toBe(100);
+    expect(peak20(true)).toBeLessThan(50);
+    expect(retryTimes({ ...opts, jitter: true })).toEqual(retryTimes({ ...opts, jitter: true })); // toistettava
+  });
+  it("luku 15.6: 0,95⁵⁰ ≈ 0,077 ja yhdellä uusinnalla ≈ 0,88", () => {
+    expect(chain(0.95, 50)).toBeCloseTo(0.077, 3);
+    expect(chain(0.95, 50, 1)).toBeCloseTo(0.882, 3);
+  });
+  it("UI/UX 1.4: viisi käyttäjää löytää noin 84 % ongelmista, kun L = 31 %", () => expect(discovered(0.31, 5)).toBeCloseTo(0.84, 2));
+  it("UI/UX 8.2: SUS 0–100, neutraalit vastaukset 50", () => {
+    expect(susScore(Array(10).fill(3))).toBe(50);
+    expect(susScore([5, 1, 5, 1, 5, 1, 5, 1, 5, 1])).toBe(100);
+    expect(susScore([1, 5, 1, 5, 1, 5, 1, 5, 1, 5])).toBe(0);
+  });
+  it("HSL → heksa", () => {
+    expect(toHex(hslToRgb(0, 1, 0.5))).toBe("#ff0000");
+    expect(toHex(hslToRgb(240, 1, 0.5))).toBe("#0000ff");
+    expect(toHex(hslToRgb(0, 0, 1))).toBe("#ffffff");
+  });
+});

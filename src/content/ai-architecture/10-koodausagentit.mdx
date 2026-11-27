@@ -113,6 +113,8 @@ Agentti lopettaa, kun työ näyttää valmiilta. Jos sillä ei ole mitään, mik
 
 Kun tarkistus on olemassa, agentti voi sulkea silmukan itse: se tekee muutoksen, ajaa tarkistuksen ja korjaa, jos jokin hajosi. Pyydä lisäksi todisteet: ajettu komento ja sen tuloste. Pelkkä "kaikki testit menevät läpi" kertoo vähän <Reference id="claude-code-best-practices" />. Tarkistuksen voi teettää myös uudella aliagentilla, joka ei ole nähnyt koodin syntyä eikä siksi nojaa samaan päättelyyn.
 
+<VerifyLoop />
+
 ## 10.7 Miten koodausagentteja mitataan: SWE-bench
 
 **SWE-bench** koostuu 2 294 ohjelmistotehtävästä, jotka on koottu oikeista GitHub-issueista 12 suositussa Python-repossa. Malli saa koodikannan ja issuen kuvauksen, ja sen pitää muokata koodia niin, että issue ratkeaa <Reference id="jimenez2023" />. Ratkaisu arvioidaan ajamalla testit:

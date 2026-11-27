@@ -135,4 +135,79 @@ export const LINES: Record<string, Line[]> = {
     k('Yleisin oikopolku on käynnistää monta agenttia ennen kuin valmiin määritelmä on kirjoitettu. Tuloksena on vain enemmän keskeneräistä.', 'Heron'),
     y('Rakennusjärjestys ei kerro, riittääkö se. Arvioi lopuksi, kenelle virhe aiheuttaa haittaa ja kuka sen huomaa.', 'Ktesibios'),
   ],
+
+  // Demot: vinkit, jotka lisäävät jotain luvun tekstiin ja demon tilariviin
+  'demo:CostCalculator': [
+    k('Unohdettu kuluerä on päättely. Päättelytokenit laskutetaan tulosteena, joten lisää ne tulostetokeneihin, jos malli päättelee.'),
+    h('Hae todelliset tokenimäärät vastauksen usage-kentästä ja syötä ne laskuriin. Merkkimäärä ei ole sama kuin tokenimäärä (luku 1).', 'Ktesibios'),
+    y('Laskuri olettaa jokaisen kutsun samankokoiseksi. Mittaa jakauma: harvat pitkät kutsut voivat maksaa enemmän kuin kaikki lyhyet yhteensä.', 'Heron'),
+  ],
+  'demo:ToolCallStepper': [
+    h('Tarkista ennen suoritusta, että argumentit vastaavat skeemaa ja käyttäjän oikeuksia. Malli voi ehdottaa tilausnumeroa, jota käyttäjä ei omista.'),
+    k('Jos jätät epäonnistuneen työkalun tuloksen pois, malli voi luulla kutsun onnistuneen. Palauta virhe aina tuloksena.', 'Heron'),
+    y('Rajaa silmukan kierrokset. Malli, joka pyytää samaa työkalua yhä uudelleen, ei välttämättä lopeta itse.', 'Ktesibios'),
+  ],
+  'demo:LoraCalculator': [
+    h('Aste r on hyperparametri. Aloita pienellä arvolla ja nosta vain, jos eval paranee; parametrit kasvavat suoraan r:n mukana.'),
+    k('LoRA pienentää koulutettavia parametreja, mutta perusmallin painot pitää silti ladata muistiin. Siihen QLoRA tuo 4-bittisyyden.', 'Heron'),
+    y('Pieni parametrimäärä ei takaa pientä vaikutusta. Tarkista hienosäädön jälkeen myös tehtävät, joita et kouluttanut.', 'Ktesibios'),
+  ],
+  'demo:IntegrationGraph': [
+    k('Yhteinen protokolla ei poista työtä vaan siirtää sitä. Jokaisen palvelimen tietoturva ja päivitykset ovat yhä jonkun vastuulla.'),
+    h('Laskelma on pahin tapaus. Jos sovellus tarvitsee vain osan järjestelmistä, integraatioita on vähemmän kuin M · N, ja protokollan etu pienenee.', 'Ktesibios'),
+  ],
+  'demo:VerifyLoop': [
+    h('Jos koko testijoukko kestää kauan, anna agentille myös nopea komento, joka ajaa muutokseen liittyvät testit. Koko joukko ajetaan lopuksi.'),
+    k('Ilman testejä agentin raportti on vain hyvin kirjoitettu toive.', 'Heron'),
+    y('Testit kattavat vain sen, mitä joku muisti testata. Läpäisty joukko kertoo, ettei mikään tunnettu hajonnut.', 'Ktesibios'),
+  ],
+  'demo:PassKChart': [
+    y('Valitse tunnusluku ennen kuin katsot tuloksia. Jälkikäteen valittu mittari näyttää helposti siltä, että muutos auttoi.'),
+    h('Kaavat olettavat yritykset riippumattomiksi. Jos agentti epäonnistuu samassa tehtävässä aina samasta syystä, pass@k kasvaa hitaammin kuin käyrä näyttää.', 'Hypatia'),
+    k('pass@k näyttää hyvältä esityksessä, pass^k asiakaspalautteessa.', 'Heron'),
+  ],
+  'demo:KvCacheCalculator': [
+    h('Vaihda päiden määrä 64:stä 8:aan, niin välimuisti pienenee kahdeksasosaan. Tämä on GQA:n hyöty dekoodauksessa.'),
+    k('Välimuisti varaa muistia koko keskustelun ajan. Pitkä konteksti vähentää samanaikaisia käyttäjiä niin kauan kuin keskustelu on auki.', 'Heron'),
+    y('Laskuri ei sisällä mallin painoja eikä aktivaatioita. Todellinen tila välimuistille on aina pienempi kuin koko muisti.', 'Ktesibios'),
+  ],
+  'demo:BackoffSimulator': [
+    k('Jitter ei vähennä kutsuja, se vain hajauttaa ne. Jos palvelu ei toivu, rajaa yritysten määrä ja käytä piirikatkaisijaa.'),
+    h('Jos palvelin kertoo retry-after-otsakkeessa odotusajan, käytä sitä oman laskelmasi sijaan (luku 4).', 'Ktesibios'),
+    y('Ilman jitteriä kuorma voi näyttää jaksolliselta palvelun viasta, vaikka rytmi tulee asiakkaista. Katso uudelleenyritysten ajoitus ennen johtopäätöstä.', 'Heron'),
+  ],
+  'demo:ArchitecturePicker': [
+    y('Kun lisäät ominaisuuden, kysy myös, voiko sen poistaa. Jokainen poistettu työkalu on yksi riski vähemmän.'),
+    h('Kirjaa valinnan perustelut. Kun malli vaihtuu, osa perusteista voi vanhentua, ja työnkulusta voi tulla yksi kutsu.', 'Hypatia'),
+    k('Tappavasta kolmikosta helpoin poistettava on usein ulospäin viestintä: estä mielivaltaiset verkko-osoitteet.', 'Heron'),
+  ],
+  'demo:ChainReliability': [
+    h('Sijoita tarkistus sinne, missä virhe on halpa korjata: heti askeleen jälkeen, ei vasta koko ajon lopussa.'),
+    k('Tarkistaja, joka hyväksyy kaiken, piirtää vihreän käyrän mutta tuottaa punaisen tuloksen.', 'Heron'),
+    y('Todellisuudessa sama väärinkäsitys toistuu askeleesta toiseen, joten virheet eivät ole riippumattomia. Mittaa oma ketjusi.', 'Ktesibios'),
+  ],
+  'demo:ProblemDiscovery': [
+    k('Kirjaa jokaisesta ongelmasta, moniko käyttäjä törmäsi siihen. Yhden käyttäjän ongelma voi olla sattumaa, usean jo kuvio.'),
+    h('Liu\'uta L:ää alaspäin: kun yksi käyttäjä löytää harvemmin ongelmia, viisi käyttäjää ei enää riitä samaan kattavuuteen.', 'Ktesibios'),
+    y('Käyrä laskee löydettyjä ongelmia, ei niiden vakavuutta. Yksi estävä ongelma painaa enemmän kuin kymmenen kosmeettista.', 'Heron'),
+  ],
+  'demo:ContainerQueryDemo': [
+    h('Ilman container-type-määritystä @container-sääntö ei osu mihinkään, eikä selain varoita siitä. Tarkista säiliö ensimmäisenä.'),
+    k('Testaa komponentti kapeassa sivupalkissa ja leveällä alueella, ei vain eri näyttökooilla.', 'Heron'),
+  ],
+  'demo:StreamingDemo': [
+    k('Pysäytä vastaus kesken. Jos pysäytys katkaisee myös pyynnön palvelimelle, säästät tokeneita, ei pelkkää käyttäjän aikaa.'),
+    h('Tämä demo ilmoittaa ruudunlukijalle vain alun ja lopun, ei jokaista sanaa. Sama ratkaisu toimii oikeassa chatissa.', 'Ktesibios'),
+    y('Suoratoisto parantaa koettua odotusta, mutta ei kokonaisaikaa. Väärän vastauksen käyttäjä vain huomaa nopeammin.', 'Heron'),
+  ],
+  'demo:SusCalculator': [
+    h('Vastaa kaikkiin viitosella: tulos on 50, ei 100, koska parilliset väittämät ovat kielteisiä. Siksi pisteytys kääntää ne.'),
+    k('Älä muuta väittämien järjestystä tai sävyä omassa kyselyssäsi. Muuten tulos ei ole vertailukelpoinen keskiarvoon.', 'Heron'),
+    y('SUS kertoo, miltä käyttö tuntui, ei mitä käyttäjä sai aikaan. Mittaa tehtävien onnistuminen erikseen.', 'Ktesibios'),
+  ],
+  'demo:TokenPipeline': [
+    k('Vaihda sävyä keltaisesta siniseen: sama vaaleus antaa eri kontrastin, koska kaava painottaa vihreää eniten ja sinistä vähiten.'),
+    h('Viittaus {color.accent} sitoo painikkeen merkitykseen eikä arvoon. Kun korostusväri vaihtuu, painike seuraa ilman muutoksia komponenttiin.', 'Ktesibios'),
+    y('Kontrastitesti tarkistaa vain parit, jotka joku listasi. Lisää testiin uusi pari aina, kun lisäät uuden käyttötarkoituksen.', 'Heron'),
+  ],
 };
