@@ -1,0 +1,23 @@
+---
+import Flow from "../diagrams/Flow.astro";
+---
+<div data-attn="fig:AutonomousHarnessDiagram">
+  <Flow
+    caption="Pitkän ajon valjaat. Alustus tehdään kerran, ja jokainen myöhempi istunto alkaa tyhjällä kontekstilla ja lukee tilan tiedostoista. Hiekkalaatikko ja askel-, aika- ja kustannusrajat ympäröivät kaikkia vaiheita."
+    stack
+    lanes={[
+      { title: "Alustus (kerran)", steps: [
+        { title: "Tehtävä", text: "Lyhyt pyyntö, esimerkiksi sovelluksen kuvaus", kind: "data" },
+        { title: "Alustusagentti", text: "Laajentaa pyynnön ominaisuuslistaksi, jossa kaikki on aluksi hylätty", kind: "model" },
+        { title: "Tila tiedostoihin", text: "Ominaisuuslista (JSON), edistymisloki, käynnistysskripti ja ensimmäinen commit", kind: "store" },
+      ] },
+      { title: "Jokainen istunto", steps: [
+        { title: "Lue tila", text: "Git-loki, edistymisloki ja ominaisuuslista", kind: "store" },
+        { title: "Valitse yksi", text: "Tärkein keskeneräinen ominaisuus", kind: "model" },
+        { title: "Toteuta", text: "Tiedostomuokkaukset ja komennot hiekkalaatikossa", kind: "tool" },
+        { title: "Tarkista", text: "Päästä päähän -testi ja tarvittaessa erillinen arvioija", kind: "process" },
+        { title: "Kirjaa", text: "Commit, lokimerkintä ja passes-kenttä", kind: "store" },
+      ], loop: "Seuraava istunto jatkaa tiedostoista. Ajo päättyy, kun kaikki ominaisuudet ovat läpi tai jokin raja täyttyy." },
+    ]}
+  />
+</div>

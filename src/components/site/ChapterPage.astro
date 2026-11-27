@@ -24,6 +24,7 @@ import TransformerDiagram from "../wrappers/TransformerDiagram.astro";
 import AgentWorkflowDiagram from "../wrappers/AgentWorkflowDiagram.astro";
 import McpDiagram from "../wrappers/McpDiagram.astro";
 import CodingAgentDiagram from "../wrappers/CodingAgentDiagram.astro";
+import AutonomousHarnessDiagram from "../wrappers/AutonomousHarnessDiagram.astro";
 import HicksLawGame from "../wrappers/HicksLawGame.astro";
 import ContrastTool from "../wrappers/ContrastTool.astro";
 import CLSDemo from "../wrappers/CLSDemo.astro";
@@ -41,7 +42,7 @@ const quizCount = (quizzes as { chapterSlug: string }[]).filter((q) => q.chapter
 const demos = demosOf(chapter);
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const partLabel = coll === "ai-architecture" ? `AI-arkkitehtuurit · ${chapter.data.section}` : "UI/UX-käytännöt";
-const components = { Callout, AnalogyBox, WhyItMatters, Reference, Diagram, TermTooltip, TokenizerDemo, ContextDemo, RAGPlayground, AgentSimulation, MultimodalComparison, ChapterQuiz, RAGDiagram, TransformerDiagram, AgentWorkflowDiagram, McpDiagram, CodingAgentDiagram, HicksLawGame, ContrastTool, CLSDemo, AccessibilityLab, SkeletonStudio };
+const components = { Callout, AnalogyBox, WhyItMatters, Reference, Diagram, TermTooltip, TokenizerDemo, ContextDemo, RAGPlayground, AgentSimulation, MultimodalComparison, ChapterQuiz, RAGDiagram, TransformerDiagram, AgentWorkflowDiagram, McpDiagram, CodingAgentDiagram, AutonomousHarnessDiagram, HicksLawGame, ContrastTool, CLSDemo, AccessibilityLab, SkeletonStudio };
 ---
 <Layout title={chapter.data.title} description={chapter.data.description} nav={coll === "ai-architecture" ? "ai" : "ux"}>
   <div class="chapter-head" data-chapter={path} data-title={`Luku ${chapter.data.order} · ${chapter.data.title}`} data-attn={`ch:${coll}/${chapter.id}`}>

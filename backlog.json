@@ -75,7 +75,8 @@
         "STORY-006",
         "STORY-007",
         "STORY-008",
-        "STORY-009"
+        "STORY-009",
+        "STORY-020"
       ],
       "progress": 22
     },
@@ -560,6 +561,31 @@
         "Tuntematon kysymys saa rehellisen vastauksen ja ehdotuksen siitä, mitä voi kysyä"
       ],
       "progress": 50,
+      "linked": {
+        "plan": null,
+        "implementation": null,
+        "testing": null
+      }
+    },
+    {
+      "id": "STORY-020",
+      "epic": "EPIC-002",
+      "title": "Autonomiset agenttijärjestelmät ja insinöörien vinkit",
+      "type": "story",
+      "narrative": "Lukijana haluan oppia rakentamaan agentin, joka työskentelee tunteja ilman ihmisen ohjausta, ja saada insinööreiltä käytännön vinkkejä lukiessani, jotta osaan suunnitella valjaat, tarkistuksen ja eristyksen oikein.",
+      "effort": "L",
+      "depends_on": [
+        "STORY-008",
+        "STORY-009"
+      ],
+      "status": "review",
+      "acceptance_criteria": [
+        "Luku 15 kattaa autonomian tasot, aikahorisontin, valjaat, tilan, muistin, tarkistajan, monen agentin työnjaon, eristyksen ja valvonnan, ja jokaisella aikasidonnaisella väitteellä on lähde references.jsonissa",
+        "Insinööreillä on repliikit luvun 15 kohteissa ja agenttiluvuissa 8–13; jokainen repliikki läpäisee datatestit",
+        "Kysy antaa vinkin pyynnöstä ja linkittää lukuun 15",
+        "Luku 15 ei aiheuta vaakavieritystä 1280, 1366 ja 1440 px:n leveyksillä eikä mobiilissa"
+      ],
+      "progress": 100,
       "linked": {
         "plan": null,
         "implementation": null,

@@ -1016,5 +1016,89 @@
     ],
     "correctIndex": 2,
     "explanation": "Agentin \"valmis\" tarkoittaa, että työ näyttää valmiilta. Tarkistus, joka palauttaa tuloksen, antaa agentille mahdollisuuden korjata työnsä itse, ja manuaalinen testi kattaa sen, mitä automaatti ei näe."
+  },
+  {
+    "id": "q-ai15-1",
+    "chapterSlug": "15-autonomiset-agentit",
+    "scenario": "Pitkä koodausajo jatkuu uudessa istunnossa. Agentti näkee git-lokissa kymmeniä committeja ja ilmoittaa koko sovelluksen valmiiksi, vaikka puolet ominaisuuksista puuttuu.",
+    "question": "Mikä valjaiden osa estää tämän?",
+    "options": [
+      "Pidempi konteksti-ikkuna",
+      "Alustusvaiheessa kirjoitettu ominaisuuslista, jossa jokainen ominaisuus on hylätty, kunnes testi menee läpi, ja josta agentti saa muuttaa vain läpäisytietoa",
+      "Kehotteeseen lisätty kielto julistaa työtä valmiiksi",
+      "Korkeampi effort-taso"
+    ],
+    "correctIndex": 1,
+    "explanation": "Ominaisuuslista näyttää koko laajuuden jokaiselle istunnolle, ja koska agentti saa muuttaa vain läpäisytietoa, se ei voi kutistaa tehtävää. Kehotteen kielto on ohje, ei pakote."
+  },
+  {
+    "id": "q-ai15-2",
+    "chapterSlug": "15-autonomiset-agentit",
+    "scenario": "Agentti hoitaa tilauksia itsenäisesti ja kysyy ihmiseltä vain, kun summa ylittää rajan tai asiakas on uusi.",
+    "question": "Mikä autonomian taso tämä on Fengin ym. luokittelussa?",
+    "options": [
+      "L1, operaattori",
+      "L3, konsultti",
+      "L4, hyväksyjä",
+      "L5, tarkkailija"
+    ],
+    "correctIndex": 2,
+    "explanation": "Tasolla L4 agentti ottaa käyttäjän mukaan vain riskialttiissa tai ennalta määritellyissä tilanteissa. Tasolla L5 käyttäjä vain valvoo, ja tasolla L3 agentti kysyy asiantuntemusta ja mieltymyksiä."
+  },
+  {
+    "id": "q-ai15-3",
+    "chapterSlug": "15-autonomiset-agentit",
+    "scenario": "Ajossa on 50 vaihetta, ja jokainen onnistuu noin 95 %:n todennäköisyydellä. Koko ajo onnistuu siis vain noin 8 %:n todennäköisyydellä.",
+    "question": "Mikä muutos nostaa onnistumista eniten?",
+    "options": [
+      "Lisätään kehotteeseen ohje olla huolellinen",
+      "Ajetaan sama ajo monta kertaa ja valitaan pisin vastaus",
+      "Tarkistetaan jokainen vaihe ja yritetään epäonnistunut vaihe uudelleen",
+      "Pyydetään agenttia arvioimaan oma työnsä lopussa"
+    ],
+    "correctIndex": 2,
+    "explanation": "Kun virheet havaitaan vaihekohtaisesti ja vaiheen saa yrittää uudelleen, vaiheen onnistuminen nousee (1 − 0,05² = 0,9975) ja ketjun noin 88 %:iin. Itsearvio on lempeä, eikä kehotteen ohje muuta todennäköisyyksiä luotettavasti."
+  },
+  {
+    "id": "q-ai15-4",
+    "chapterSlug": "15-autonomiset-agentit",
+    "scenario": "Kehittäjät hyväksyvät koodausagentin lupakyselyt lähes aina lukematta. Agentti ajaa koneella, jolla on myös pilvipalvelun tunnukset.",
+    "question": "Mikä on paras korjaus?",
+    "options": [
+      "Lisätään kyselyihin punainen varoitusteksti",
+      "Ajetaan agentti hiekkalaatikossa, jossa kirjoitus on rajattu työhakemistoon, verkko sallittuihin osoitteisiin ja tunnukset ovat hiekkalaatikon ulkopuolella",
+      "Kielletään kehotteessa tunnusten lukeminen",
+      "Otetaan käyttöön luokitin, joka etsii kehotteesta hyökkäyksiä"
+    ],
+    "correctIndex": 1,
+    "explanation": "Jos käyttäjä itse antaa haitallisen ohjeen, mallitason suojilla ei ole mitään poikkeavaa havaittavaa. Ympäristön rajat estävät vuodon riippumatta siitä, mitä malli päättää, ja vähentävät samalla kyselyjä."
+  },
+  {
+    "id": "q-ai15-5",
+    "chapterSlug": "15-autonomiset-agentit",
+    "scenario": "Tiimi harkitsee 16 rinnakkaista agenttia isoon projektiin.",
+    "question": "Milloin rinnakkaisuus todennäköisimmin kannattaa?",
+    "options": [
+      "Kun projektissa on yksi suuri virhe, jonka kaikki agentit voivat yrittää korjata samaan aikaan",
+      "Kun epäonnistuvia testejä on paljon ja ne ovat toisistaan riippumattomia",
+      "Aina, koska useampi agentti tekee työn nopeammin ja halvemmalla",
+      "Kun agenteilla ei ole yhteistä versionhallintaa"
+    ],
+    "correctIndex": 1,
+    "explanation": "Rinnakkaiset agentit tarvitsevat riippumattomia osatehtäviä. Yhdessä suuressa virheessä ne juuttuvat samaan kohtaan, ja tokenikulut moninkertaistuvat. C-kääntäjäkokeessa suuri tehtävä piti ensin jakaa osiin."
+  },
+  {
+    "id": "q-ai15-6",
+    "chapterSlug": "15-autonomiset-agentit",
+    "scenario": "Rakennat agentille muistia, joka säilyy istunnosta toiseen.",
+    "question": "Mitä muistiin kannattaa tallentaa?",
+    "options": [
+      "Kaiken, mitä agentti näkee, jotta mitään ei jää puuttumaan",
+      "Vain epäonnistumiset",
+      "Strategiat, suunnitelmat ja testatut säännöt; ei tilaa, jonka agentti voi lukea suoraan ympäristöstä",
+      "Ei mitään: kompaktointi korvaa muistin"
+    ],
+    "correctIndex": 2,
+    "explanation": "Ympäristöstä luettava tila vanhenee muistissa ja vie tilaa. Anthropicin kokeissa pelkkien epäonnistumisten kirjaaminen pienensi muistin hyötyä. Kompaktointi toimii vain yhden istunnon sisällä."
   }
 ]

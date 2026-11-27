@@ -91,8 +91,14 @@ describe("insinöörit", () => {
   });
   it("jokainen kirjoitettu keskustelu kuuluu kohteeseen, joka on sivuilla tai on olemassa oleva luku", () => {
     const src = fs.readdirSync("src", { recursive: true }).filter((f) => /\.(astro|tsx)$/.test(String(f))).map((f) => fs.readFileSync(path.join("src", String(f)), "utf8")).join("\n");
-    const targets = new Set([...ids(/data-attn="([^"{]+)"/g, src), ...mdx.map((m) => `ch:${m.dir}/${m.slug}`)]);
+    // Kohteita on myös luvuissa (MDX), esimerkiksi luvun 15 vinkki:-kohteet
+    const targets = new Set([...ids(/data-attn="([^"{]+)"/g, src + "\n" + mdx.map((m) => m.text).join("\n")), ...mdx.map((m) => `ch:${m.dir}/${m.slug}`)]);
     expect(Object.keys(LINES).filter((k) => k !== "welcome" && !targets.has(k))).toEqual([]);
+  });
+  it("jokaisella luvun sisäisellä kohteella on keskustelu", () => {
+    const inMdx = mdx.flatMap((m) => ids(/data-attn="([^"{]+)"/g, m.text).map((k) => ({ slug: m.slug, k })));
+    expect(inMdx.length).toBeGreaterThan(0);
+    expect(inMdx.filter(({ k }) => !LINES[k]).map(({ slug, k }) => `${slug}: ${k}`)).toEqual([]);
   });
 });
 

@@ -9,7 +9,7 @@ export function start(D: SiteData, state: Record<string, unknown>) {
   const dlg = document.getElementById("ask-dialog") as HTMLDialogElement;
   const log = document.getElementById("ask-log")!, form = document.getElementById("ask-form") as HTMLFormElement;
   const input = document.getElementById("ask-q") as HTMLInputElement;
-  const st = { asked: 0, last: null as null | string };
+  const st = { asked: 0, last: null as null | string, tips: 0 };
   state.ask = st;
 
   const add = (m: Msg) => {
@@ -40,6 +40,15 @@ export function start(D: SiteData, state: Record<string, unknown>) {
     }
     if (/\b(kartta|navig)/.test(n)) return [{ who: "heron", text: "Kartta on yläpalkin astrolabipainikkeen takana. Siinä ovat kaikki luvut osittain." }];
     if (/\b(piilo|nayta insin)/.test(n)) return [{ who: "ktesibios", text: "Tämän ikkunan yläreunassa on Piilota insinöörit -painike. Emme loukkaannu." }];
+    // Vinkit autonomisten agenttien rakentamiseen: luvun 15 vinkki:-keskustelujen repliikit vuorotellen
+    if (/\b(vinkk|neuvo)/.test(n)) {
+      const tips = Object.entries(D.lines).filter(([key]) => key.startsWith("vinkki:")).flatMap(([, ls]) => ls);
+      const ch = D.chapters.find((c) => c.path === "ai-architecture/15-autonomiset-agentit/");
+      if (tips.length) {
+        const t = tips[st.tips++ % tips.length];
+        return [ch ? { who: t.who, text: t.text, href: D.base + ch.path, label: "Luku " + ch.n } : { who: t.who, text: t.text }];
+      }
+    }
     // Sanasto: termi tai sen tunniste kysymyksessä
     const g = D.glossary.find((x) => n.includes(" " + norm(x.term) + " ") || n.includes(" " + x.id.replace(/-/g, " ") + " "))
       ?? D.glossary.find((x) => words(x.term).some((w) => qs.includes(stem(w))));

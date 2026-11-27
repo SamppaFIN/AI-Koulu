@@ -284,9 +284,11 @@ dialog::backdrop { background: oklch(0.08 0.03 262 / 0.7); }
 .figure figcaption { font-size: 0.875rem; color: var(--muted); margin-top: 8px; }
 .term { position: relative; display: inline; }
 .term > button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline dotted var(--gold); text-underline-offset: 4px; cursor: help; }
-.term-pop { position: absolute; z-index: 20; left: 0; top: calc(100% + 6px); width: min(320px, 80vw); padding: 12px 14px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line);
-  font-size: 0.875rem; line-height: 1.5; box-shadow: 0 8px 24px oklch(0.08 0.03 262 / 0.5); visibility: hidden; opacity: 0; transition: opacity 0.15s; }
-.term:hover .term-pop, .term:focus-within .term-pop { visibility: visible; opacity: 1; }
+.term-pop { position: absolute; z-index: 20; left: 0; top: calc(100% + 6px); translate: var(--term-shift, 0) 0; width: min(320px, 80vw); padding: 12px 14px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line);
+  font-size: 0.875rem; line-height: 1.5; box-shadow: 0 8px 24px oklch(0.08 0.03 262 / 0.5); display: none; transition: opacity 0.15s; }
+/* Piilossa selitys ei vie tilaa, joten rivin loppuun osuva termi ei levennä sivua. Näkyvää selitystä siirretään tarvittaessa vasemmalle (site.ts). */
+.term:hover .term-pop, .term:focus-within .term-pop { display: block; }
+@starting-style { .term:hover .term-pop, .term:focus-within .term-pop { opacity: 0; } }
 .term-pop b { display: block; color: var(--gold); }
 .sources { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--line); }
 .sources ol { padding-left: 1.4em; font-size: 0.9375rem; }

@@ -1,6 +1,6 @@
 # CLAUDE.md — AI-Koulu
 
-> Generoitu `init-project`-alustuksella 2026-11-03T11:32:55Z · päivitetty 2026-11-04
+> Generoitu `init-project`-alustuksella 2026-11-03T11:32:55Z · päivitetty 2026-11-27
 > Lue tämä kokonaan ennen ensimmäistä vastausta jokaisessa uudessa keskustelussa.
 > Osiot 1–11 syntyivät haastattelusta. Osiot 12 ja 13 kasvavat projektin mukana —
 > päivitä päivämäärä aina, kun muutat tiedostoa.
@@ -194,7 +194,7 @@ kertaus, ei ainoa paikka.
 {
   "size_class": "Pieni",
   "users": "Ei mitattu (ei analytiikkaa). Julkinen staattinen sivusto.",
-  "data_volume": "23 MDX-lukua (AI 14, UI/UX 9), glossary.json 64 termiä, quizzes.json 73 visaa, references.json 139 lähdettä. Kasvaa lukujen mukana.",
+  "data_volume": "24 MDX-lukua (AI 15, UI/UX 9), glossary.json 70 termiä, quizzes.json 79 visaa, references.json 156 lähdettä. Kasvaa lukujen mukana.",
   "availability": "GitHub Pagesin taso, ei omaa vaatimusta",
   "performance_target": "Core Web Vitals hyvällä tasolla: LCP < 2,5 s, INP < 200 ms, CLS < 0,1. Sivusto opettaa nämä luvussa ui-ux/05, joten sen pitää itse läpäistä ne.",
   "outlook_12m": "Sisältö päivitetään noin puolen vuoden välein mallimaiseman mukana"
@@ -281,7 +281,7 @@ hakemisto.
 ```json
 {
   "EPIC-001": { "title": "Perusta kuntoon", "status": "in_progress", "stories": ["STORY-001", "STORY-002", "STORY-003", "STORY-004"] },
-  "EPIC-002": { "title": "AI-arkkitehtuurit 11/2026", "status": "in_progress", "stories": ["STORY-005", "STORY-006", "STORY-007", "STORY-008", "STORY-009"] },
+  "EPIC-002": { "title": "AI-arkkitehtuurit 11/2026", "status": "in_progress", "stories": ["STORY-005", "STORY-006", "STORY-007", "STORY-008", "STORY-009", "STORY-020"] },
   "EPIC-003": { "title": "UI/UX-käytännöt 11/2026", "status": "todo", "stories": ["STORY-010", "STORY-011"] },
   "EPIC-004": { "title": "Demot, kaaviot ja data", "status": "todo", "stories": ["STORY-012", "STORY-013", "STORY-014"] },
   "EPIC-005": { "title": "Aleksandrian kirjasto -käyttöliittymä", "status": "in_progress", "stories": ["STORY-015", "STORY-016", "STORY-017", "STORY-018", "STORY-019"] }
@@ -384,6 +384,8 @@ docs/tickets/testing/TICKET-TEST-NNN.json
 | 2026-11-04 | Insinöörit seuraavat osoitinta ja fokusta portfolion huomiokenttälogiikalla | "noi apirit ei seuraa" | Infinite |
 | 2026-11-04 | Kaikki 23 lukua, sanasto ja visat kirjoitettiin uudelleen lähteineen. Toisen käden lähteet on merkitty references.jsonissa | "jokaisen väittämän pitää olla totta" | Infinite |
 | 2026-11-04 | Kontrastityökalun laskenta korjattiin WCAG 2.2:n kaavaan (src/lib/contrast.ts). Vanha laskenta linearisoi painotetun summan eikä kanavia | Värillisten parien tulos oli väärä, esim. punainen valkoisella näytti noin 12:1, oikein 4,0:1 | Väinämöinen |
+| 2026-11-27 | Uusi luku 15 Autonomiset agenttijärjestelmät osaan Tuotanto (luvut 12–15). Insinöörit antavat vinkkejä luvun kohteissa (`vinkki:`-avaimet MDX:ssä) ja agenttiluvuissa 8–13, ja Kysy antaa vinkit vuorotellen | Infiniten pyyntö: agenttijärjestelmien rakentaminen ja avustajien vinkit | Infinite (pyyntö), Väinämöinen |
+| 2026-11-27 | Termin selitys (TermTooltip) on piilossa `display: none` ja siirtyy näkyessään vasemmalle, jos se ylittäisi oikean reunan (site.ts) | Rivin loppuun osuneen termin piilotettu selitys levensi sivua: luku 3 vieritti vaakasuunnassa 1280 ja 1366 px:n leveyksillä | Väinämöinen |
 
 ### Avoimet kysymykset
 
@@ -394,3 +396,4 @@ docs/tickets/testing/TICKET-TEST-NNN.json
 - **.astro-kansio** on .gitignoressa, mutta sen tiedostot ovat versionhallinnassa, joten jokainen build muuttaa niitä. Poistetaanko ne seurannasta?
 - **Kaksi tyylitiedostoa:** selvitetty. `src/styles/globals.css` on kuollutta koodia (sitä ei tuoda mihinkään), ja sivu käyttää `public/styles/site.css`:ää. Molemmat korvataan uudella tyylitiedostolla.
 - **claude.ai-projekti:** käytetäänkö? Jos käytetään, INSTRUCTIONS-FINAL.md ja SETUP.md:n vaihe 6 koskevat sitä.
+- **Luvun 15 paikka:** nyt osassa Tuotanto. Jos agenttikoulutuksesta tulee useampi luku, oma osa "V · Fokus: autonomiset agentit" vaatii muutoksen `PARTS`-listaan, PartListin roomalaisiin numeroihin ja Layoutin osalistaan.

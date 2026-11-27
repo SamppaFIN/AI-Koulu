@@ -1127,5 +1127,143 @@
     "year": 2025,
     "venue": "Figma Blog",
     "url": "https://www.figma.com/blog/config-2025-recap/"
+  },
+  {
+    "id": "anthropic-long-running",
+    "authors": "Young, J. (Anthropic)",
+    "title": "Effective harnesses for long-running agents",
+    "year": 2025,
+    "venue": "Anthropic Engineering",
+    "url": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents"
+  },
+  {
+    "id": "anthropic-harness-design",
+    "authors": "Rajasekaran, P. (Anthropic)",
+    "title": "Harness design for long-running application development",
+    "year": 2026,
+    "venue": "Anthropic Engineering",
+    "url": "https://www.anthropic.com/engineering/harness-design-long-running-apps"
+  },
+  {
+    "id": "anthropic-agent-sdk",
+    "authors": "Anthropic",
+    "title": "Building agents with the Claude Agent SDK",
+    "year": 2025,
+    "venue": "claude.com",
+    "url": "https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk"
+  },
+  {
+    "id": "anthropic-managed-agents",
+    "authors": "Anthropic",
+    "title": "Scaling Managed Agents: Decoupling the brain from the hands",
+    "year": 2026,
+    "venue": "Anthropic Engineering",
+    "url": "https://www.anthropic.com/engineering/managed-agents"
+  },
+  {
+    "id": "anthropic-agent-autonomy",
+    "authors": "Anthropic",
+    "title": "Measuring AI agent autonomy in practice",
+    "year": 2026,
+    "venue": "Anthropic Research",
+    "url": "https://www.anthropic.com/research/measuring-agent-autonomy"
+  },
+  {
+    "id": "anthropic-agent-memory",
+    "authors": "Anthropic",
+    "title": "The components of agent memory",
+    "year": 2026,
+    "venue": "Anthropic Research",
+    "url": "https://www.anthropic.com/research/components-of-agent-memory"
+  },
+  {
+    "id": "anthropic-c-compiler",
+    "authors": "Carlini, N. (Anthropic)",
+    "title": "Building a C compiler with a team of parallel Claudes",
+    "year": 2026,
+    "venue": "Anthropic Engineering",
+    "url": "https://www.anthropic.com/engineering/building-c-compiler"
+  },
+  {
+    "id": "anthropic-sandboxing",
+    "authors": "Anthropic",
+    "title": "Beyond permission prompts: making Claude Code more secure and autonomous",
+    "year": 2025,
+    "venue": "Anthropic Engineering",
+    "url": "https://www.anthropic.com/engineering/claude-code-sandboxing"
+  },
+  {
+    "id": "anthropic-contain",
+    "authors": "Anthropic",
+    "title": "How we contain Claude across products",
+    "year": 2026,
+    "venue": "Anthropic Engineering",
+    "url": "https://www.anthropic.com/engineering/how-we-contain-claude"
+  },
+  {
+    "id": "openai-harness-engineering",
+    "authors": "Lopopolo, R. (OpenAI)",
+    "title": "Harness engineering: leveraging Codex in an agent-first world",
+    "year": 2026,
+    "venue": "OpenAI",
+    "url": "https://openai.com/index/harness-engineering/"
+  },
+  {
+    "id": "feng2025",
+    "authors": "Feng, K. J. K., McDonald, D. W. & Zhang, A. X.",
+    "title": "Levels of Autonomy for AI Agents",
+    "year": 2025,
+    "venue": "arXiv; Knight First Amendment Institute",
+    "url": "https://arxiv.org/abs/2506.12469",
+    "doi": "10.48550/arXiv.2506.12469"
+  },
+  {
+    "id": "kwa2025",
+    "authors": "Kwa, T. et al. (METR)",
+    "title": "Measuring AI Ability to Complete Long Software Tasks",
+    "year": 2025,
+    "venue": "arXiv",
+    "url": "https://arxiv.org/abs/2503.14499",
+    "doi": "10.48550/arXiv.2503.14499"
+  },
+  {
+    "id": "metr-q4-2026",
+    "authors": "Kinniment, M. et al. (METR)",
+    "title": "AI R&D-relevant model capabilities are improving rapidly and are getting harder to measure",
+    "year": 2026,
+    "venue": "METR (20.11.2026)",
+    "url": "https://metr.org/blog/2026-11-20-q4-2026-capability-update/"
+  },
+  {
+    "id": "owasp-agentic-2026",
+    "authors": "OWASP",
+    "title": "OWASP Top 10 for Agentic Applications – The Benchmark for Agentic Security in the Age of Autonomous AI",
+    "year": 2025,
+    "venue": "OWASP GenAI Security Project",
+    "url": "https://genai.owasp.org/2025/12/09/owasp-top-10-for-agentic-applications-the-benchmark-for-agentic-security-in-the-age-of-autonomous-ai/"
+  },
+  {
+    "id": "a2a-lf-2026",
+    "authors": "Linux Foundation",
+    "title": "A2A Protocol Surpasses 150 Organizations, Lands in Major Cloud Platforms, and Sees Enterprise Production Use in First Year",
+    "year": 2026,
+    "venue": "Linux Foundation, lehdistötiedote",
+    "url": "https://www.linuxfoundation.org/press/a2a-protocol-surpasses-150-organizations-lands-in-major-cloud-platforms-and-sees-enterprise-production-use-in-first-year"
+  },
+  {
+    "id": "google-a2a-2026",
+    "authors": "Google Open Source",
+    "title": "A year of open collaboration: Celebrating the anniversary of A2A",
+    "year": 2026,
+    "venue": "Google Open Source Blog",
+    "url": "https://opensource.googleblog.com/2026/04/a-year-of-open-collaboration-celebrating-the-anniversary-of-a2a.html"
+  },
+  {
+    "id": "otel-genai-agents",
+    "authors": "OpenTelemetry",
+    "title": "Semantic Conventions for GenAI agent and framework spans",
+    "year": 2026,
+    "venue": "opentelemetry.io (tila: Development)",
+    "url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-agent-spans/"
   }
 ]

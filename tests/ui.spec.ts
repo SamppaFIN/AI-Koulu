@@ -13,7 +13,7 @@ const hydrated = async (page: Page, sel: string) => {
 };
 
 test.describe("Perusta", () => {
-  for (const path of ["", "ai-architecture/03-kontekstin-hallinta/", "aikakehae/", "sanasto/", "haku/"]) {
+  for (const path of ["", "ai-architecture/03-kontekstin-hallinta/", "ai-architecture/15-autonomiset-agentit/", "aikakehae/", "sanasto/", "haku/"]) {
     test(`ei konsolivirheitä, ulkoisia pyyntöjä eikä vaakavieritystä: /${path}`, async ({ page }) => {
       const errors: string[] = [], external: string[] = [];
       page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
@@ -28,6 +28,27 @@ test.describe("Perusta", () => {
   }
 
   // Demon tunnistus luvun lähdetekstistä (src/lib/chapters.ts): merkit näkyvät AI-lukulistassa ja luvun otsikossa
+  // Vika: rivin loppuun osuvan termin selitys ulottui näkymän oikean reunan yli, myös piilossa (luku 3 leveydellä 1280 px)
+  test("termin selitys pysyy näkymässä eikä aiheuta vaakavieritystä", async ({ page }) => {
+    test.skip(isMobile(page), "Työpöytäleveydet; mobiili tarkistetaan Perusta-testissä");
+    for (const width of [1280, 1366, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const path of ["ai-architecture/03-kontekstin-hallinta/", "ai-architecture/15-autonomiset-agentit/"]) {
+        await page.goto(path); await ready(page);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${width} px /${path}`).toBeLessThanOrEqual(0);
+        // Oikeaa reunaa lähimmän termin selitys näkyviin
+        const i = await page.$$eval(".term > button", (bs) => bs.map((b, i) => [i, b.getBoundingClientRect().right] as const).sort((a, b) => b[1] - a[1])[0][0]);
+        const btn = page.locator(".term > button").nth(i);
+        await btn.scrollIntoViewIfNeeded(); await btn.hover();
+        const pop = page.locator(".term").nth(i).locator(".term-pop");
+        await expect(pop).toBeVisible();
+        const r = (await pop.boundingBox())!;
+        expect(r.x + r.width, `${width} px /${path}`).toBeLessThanOrEqual(width);
+        expect(r.x).toBeGreaterThanOrEqual(0);
+      }
+    }
+  });
+
   test("demojen merkit näkyvät lukulistassa ja luvun sivulla", async ({ page }) => {
     await page.goto("ai-architecture/");
     await expect(page.getByText("Demo: Tokenisointi")).toBeVisible();
@@ -160,6 +181,26 @@ test.describe("Insinöörit ja Kysy", () => {
     await page.goto("ai-architecture/03-kontekstin-hallinta/"); await ready(page);
     await page.locator('[data-attn="demo:konteksti"]').evaluate((e) => e.scrollIntoView({ block: "center" }));
     await page.waitForFunction(() => (window as any).aiKoulu.crew.line?.key === "demo:konteksti", null, { timeout: 15_000 });
+  });
+
+  test("luku 15: lukukohdan vinkki puhutaan, kun kohde on näkymän keskellä", async ({ page }) => {
+    await page.goto("ai-architecture/15-autonomiset-agentit/"); await ready(page);
+    await page.locator('[data-attn="vinkki:tila"]').evaluate((e) => e.scrollIntoView({ block: "center" }));
+    if (!isMobile(page)) { const b = (await page.locator('[data-attn="vinkki:tila"]').boundingBox())!; await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); }
+    await page.waitForFunction(() => (window as any).aiKoulu.crew.line?.key === "vinkki:tila", null, { timeout: 20_000 });
+  });
+
+  test("Kysy antaa vinkit vuorotellen ja linkittää lukuun 15", async ({ page }) => {
+    await page.goto(""); await ready(page);
+    await page.locator("#ask-btn").click();
+    const chip = page.locator("#ask-chips button", { hasText: "vinkki" });
+    await chip.click();
+    const first = page.locator("#ask-log li").last();
+    await expect(first).toContainText("Sama agentti voi olla aamulla konsultti");
+    await expect(first.locator("a")).toHaveAttribute("href", /ai-architecture\/15-autonomiset-agentit\/$/);
+    await chip.click();
+    await expect(page.locator("#ask-log li").last()).toContainText("Toteuta taso lupasääntöinä");
+    expect((await state(page)).ask.tips).toBe(2);
   });
 
   test("Kysy vastaa paikallisesti, tuntematon kysymys saa rehellisen vastauksen, piilotus tallentuu", async ({ page }) => {

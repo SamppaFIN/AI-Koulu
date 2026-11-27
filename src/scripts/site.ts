@@ -108,6 +108,21 @@ if (toc && "IntersectionObserver" in window) {
   for (const id of links.keys()) { const h = document.getElementById(id); if (h) io.observe(h); }
 }
 
+// Termin selitys pysyy näkymässä: jos se ylittäisi oikean reunan, sitä siirretään vasemmalle (CSS: --term-shift)
+const fitTerm = (e: Event) => {
+  const pop = (e.target as Element).closest?.(".term")?.querySelector<HTMLElement>(".term-pop");
+  if (!pop) return;
+  const fit = () => {
+    pop.style.removeProperty("--term-shift");
+    const r = pop.getBoundingClientRect(), over = r.right - (document.documentElement.clientWidth - 8);
+    if (over > 0) pop.style.setProperty("--term-shift", `${-Math.min(over, Math.max(0, r.left - 8))}px`);
+    return r.width > 0;
+  };
+  if (!fit()) requestAnimationFrame(fit); // :hover ei vielä voimassa
+};
+document.addEventListener("pointerover", fitTerm);
+document.addEventListener("focusin", fitTerm);
+
 // Raskaammat osat ladataan vain sivuilla, joilla niitä on
 const tasks: Promise<unknown>[] = [];
 if (document.querySelector(".hero-art")) tasks.push(import("./hero").then((m) => m.start(state)));

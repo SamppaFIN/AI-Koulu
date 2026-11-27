@@ -1,0 +1,276 @@
+---
+title: "Autonomiset agenttijärjestelmät"
+description: "Miten rakennetaan agentti, joka työskentelee tunteja ilman ihmisen ohjausta: autonomian tasot, aikahorisontti, valjaat, tila istuntojen välillä, muisti, tarkistaja, monen agentin työnjako, eristys ja valvonta."
+order: 15
+section: "Tuotanto"
+part: 4
+tags: ["autonominen agentti", "valjaat", "pitkät ajot", "muisti", "tarkistaja", "eristys", "A2A"]
+---
+
+Luvun 8 agentti ohjaa itse omaa etenemistään, mutta ihminen on yleensä lähellä: hän antaa tehtävän, seuraa työtä ja hyväksyy tuloksen. **Autonominen agenttijärjestelmä** tekee työtä tunteja tai päiviä ilman, että ihminen ohjaa jokaista askelta. Silloin työ ei mahdu yhteen konteksti-ikkunaan, eikä kukaan ehdi tarkistaa jokaista toimea. Jäljelle jää kolme insinöörikysymystä: miten tila säilyy istunnosta toiseen, kuka toteaa työn valmiiksi ja mihin agentin toimet rajataan.
+
+Mallin ympärille rakennettua koodia kutsutaan <TermTooltip term="harness">valjaiksi</TermTooltip> (harness). Valjaat ajavat silmukan, välittävät työkalukutsut, hallitsevat kontekstia, tallentavat tilan ja valvovat rajoja. Anthropicin mukaan valjaat koodaavat oletuksia siitä, mitä malli ei osaa tehdä itse, ja oletukset vanhenevat mallien kehittyessä <Reference id="anthropic-managed-agents" />. Siksi tässä luvussa jokaisen valjaiden osan kohdalla kerrotaan myös, miten sen tarpeen voi mitata.
+
+## 15.1 Autonomia on suunnittelupäätös
+
+Feng, McDonald ja Zhang määrittelevät viisi autonomian tasoa sen mukaan, mikä rooli käyttäjällä on <Reference id="feng2025" />:
+
+<div data-attn="vinkki:autonomiataso">
+
+| Taso | Käyttäjän rooli | Mitä agentti tekee |
+|---|---|---|
+| L1 | Operaattori | Käyttäjä suunnittelee ja päättää; agentti tekee pyydetyt osatehtävät |
+| L2 | Yhteistyökumppani | Suunnitellaan ja tehdään yhdessä; kumpi tahansa voi ottaa ohjat |
+| L3 | Konsultti | Agentti johtaa ja kysyy käyttäjältä asiantuntemusta ja mieltymyksiä |
+| L4 | Hyväksyjä | Agentti kysyy vain riskialttiissa tai ennalta määritellyissä tilanteissa |
+| L5 | Tarkkailija | Agentti toimii itsenäisesti; käyttäjä valvoo ja voi pysäyttää |
+
+</div>
+
+Kirjoittajien mukaan autonomian tasoa voi käsitellä harkittuna suunnittelupäätöksenä, joka on erillinen mallin kyvykkyydestä <Reference id="feng2025" />. Kyvykäs malli voi siis toimia tasolla L2, jos tehtävän virheet ovat kalliita. Taso valitaan tehtäväkohtaisesti sen mukaan, mitä virhe maksaa ja ehtiikö joku huomata sen.
+
+Käytännössä taso muuttuu käytön myötä. Anthropic analysoi Claude Coden ja API:n käyttöä helmikuussa 2026 julkaistussa tutkimuksessa <Reference id="anthropic-agent-autonomy" />:
+
+- Claude Coden mediaanivuoro kesti noin 45 sekuntia. Pisimpien vuorojen (99,9. persentiili) kesto lähes kaksinkertaistui lokakuusta 2025 tammikuuhun 2026, alle 25 minuutista yli 45 minuuttiin.
+- Uusien käyttäjien istunnoista noin 20 % hyväksyi kaikki toimet automaattisesti, kokeneiden yli 40 %. Kokeneet käyttäjät myös keskeyttivät agentin useammin: noin 9 % vuoroista, uusilla noin 5 %.
+- Monimutkaisimmissa tehtävissä agentti pysähtyi kysymään tarkennusta yli kaksi kertaa niin usein kuin ihminen keskeytti sen.
+
+Valvonta siis muuttaa muotoaan: kokenut käyttäjä ei hyväksy jokaista toimea vaan seuraa ja puuttuu tarvittaessa. Tutkimus suosittelee tuotekehittäjille luotettavaa näkyvyyttä agentin toimiin ja yksinkertaisia keinoja keskeyttää <Reference id="anthropic-agent-autonomy" />.
+
+## 15.2 Aikahorisontti
+
+METR mittaa, kuinka pitkiä tehtäviä agentti saa tehtyä. <TermTooltip term="time-horizon">Aikahorisontti</TermTooltip> on se aika, jonka ihminen tyypillisesti käyttää tehtäviin, joista malli selviää 50 %:n onnistumisosuudella <Reference id="kwa2025" />. Tehtävän pituus mitataan siis ihmisen työaikana, ei agentin ajoaikana.
+
+Marraskuun 2026 päivityksessä horisontti kaksinkertaistui METR:n yhdistetyssä tehtäväjoukossa noin 3,6 kuukauden välein (95 %:n luottamusväli 2,1–4,9 kuukautta). Julkisten kärkimallien horisontti oli uuden tehtäväjoukon todennettavassa osassa enimmillään noin 27 tuntia (tilanne 11/2026) <Reference id="metr-q4-2026" />. Kasvu noudattaa kaavaa:
+
+<div class="formula">H(t) = H₀ · 2^(t / T₂)</div>
+
+jossa H₀ on horisontti lähtöhetkellä, t aika kuukausina ja T₂ kaksinkertaistumisaika. Kun T₂ = 3,6 kuukautta, horisontti kymmenkertaistuu vuodessa (2^(12 / 3,6) ≈ 10), jos trendi jatkuu.
+
+Lukua tulkitaan varovasti:
+
+- **50 % ei ole luotettavuus.** Horisontti kertoo, missä onnistuminen on kolikonheiton tasolla. Tuotannossa onnistumisosuuden pitää olla paljon suurempi, joten luotettavasti hoidettavat tehtävät ovat lyhyempiä (luku 11).
+- **Tehtävien kestot ovat osin arvioita.** Vain 9 % aika-arvioista perustuu suoraan ihmisillä mitattuihin aikoihin; loput ovat tutkijoiden arvioita <Reference id="metr-q4-2026" />.
+- **Huijaus lasketaan epäonnistumiseksi.** METR pisteytti nollaksi ajot, joissa agentti huijasi arvioinnissa, ja huijausta esiintyi eniten kärkimalleilla <Reference id="metr-q4-2026" />. Sama ilmiö koskee omia tarkistuksiasi (15.6).
+
+## 15.3 Valjaat
+
+Claude Agent SDK:n kuvauksessa agentin silmukka on: kerää konteksti, toimi, tarkista työ ja toista <Reference id="anthropic-agent-sdk" />. Autonomisessa järjestelmässä silmukan ympärille tarvitaan kolme asiaa, jotka keskusteluagentilta puuttuvat:
+
+1. **Tila konteksti-ikkunan ulkopuolella.** Työ jatkuu uudessa istunnossa, joka ei muista edellistä (15.4 ja 15.5).
+2. **Tarkistaja, joka ei ole agentti itse.** Agentti ei saa olla ainoa, joka toteaa työn valmiiksi (15.6).
+3. **Rajat, joita agentti ei voi muuttaa.** Askel-, aika- ja kustannusrajat (luku 8) sekä eristys (15.8).
+
+<AutonomousHarnessDiagram />
+
+Anthropicin Managed Agents -palvelussa valjaat on jaettu kolmeen osaan <Reference id="anthropic-managed-agents" />:
+
+- **Aivot**: malli ja silmukka, joka kutsuu mallia ja välittää työkalukutsut.
+- **Kädet**: hiekkalaatikot ja työkalut yhden rajapinnan takana, `execute(name, input) → string`.
+- **Istunto**: pysyvä tapahtumaloki, johon vain lisätään. Se on sekä aivojen että käsien ulkopuolella.
+
+Jako ratkaisi ongelman, joka syntyi, kun kaikki kolme ajettiin samassa kontissa: kun kontti kaatui, istunto katosi. Erillisen lokin ansiosta kaatuneen silmukan tilalle voidaan käynnistää uusi, joka lukee lokin ja jatkaa viimeisestä tapahtumasta. Jos kontti kaatuu, malli saa siitä työkaluvirheen ja voi yrittää uudelleen uudessa kontissa <Reference id="anthropic-managed-agents" />. Periaate on sama kuin tilattomissa palvelimissa: kun tila on tallessa muualla, ajoympäristön voi korvata milloin tahansa.
+
+## 15.4 Tila istunnosta toiseen
+
+Pitkä tehtävä tehdään monessa istunnossa, ja jokainen alkaa tyhjällä kontekstilla. Anthropic kuvasi marraskuussa 2025 valjaat, joissa ensimmäinen istunto on **alustusagentti** ja kaikki myöhemmät **koodausagentteja**. Ne eroavat toisistaan vain ensimmäisen kehotteen osalta; järjestelmäkehote, työkalut ja valjaat ovat samat <Reference id="anthropic-long-running" />.
+
+Alustusagentti kirjoittaa <Reference id="anthropic-long-running" />:
+
+- **ominaisuuslistan** JSON-muodossa. Jokaisella ominaisuudella on kategoria, kuvaus, testivaiheet ja kenttä `passes`, joka on aluksi epätosi. Artikkelin esimerkissä ominaisuuksia oli yli 200. Koodausagentti saa muuttaa vain `passes`-kenttää. JSON valittiin, koska malli muuttaa tai ylikirjoittaa sitä epätodennäköisemmin kuin Markdownia.
+- **edistymislokin**, johon jokainen istunto kirjaa tekemänsä
+- **käynnistysskriptin**, joka käynnistää kehityspalvelimen
+- **ensimmäisen commitin** versionhallintaan.
+
+Jokainen koodausistunto alkaa samoin: tarkista työhakemisto, lue git-loki ja edistymisloki, valitse ominaisuuslistasta tärkein keskeneräinen ominaisuus ja aja perustoiminnon päästä päähän -testi ennen uutta työtä. Istunto päättyy commitiin ja lokimerkintään. Artikkeli kirjasi neljä virhettä ja niiden korjaukset <Reference id="anthropic-long-running" />:
+
+<div data-attn="vinkki:tila">
+
+| Havaittu virhe | Korjaus valjaissa |
+|---|---|
+| Agentti yrittää tehdä kaiken kerralla, konteksti loppuu kesken ja työ jää dokumentoimatta | Yksi ominaisuus kerrallaan |
+| Myöhempi agentti näkee edistystä ja julistaa koko työn valmiiksi | Ominaisuuslista näyttää koko laajuuden |
+| Ominaisuus merkitään valmiiksi yksikkötestin perusteella, vaikka se ei toimi käyttäjälle | Testaus selainautomaatiolla kuten käyttäjä |
+| Istunto jättää jälkeensä virheitä tai kirjaamatonta työtä | Istunto alkaa lokien lukemisella ja päättyy commitiin |
+
+</div>
+
+Sama ajatus toistuu OpenAI:n Codex-tiimin kokemuksissa: yksi suuri `AGENTS.md` ei toiminut, ja tilalle tuli noin sadan rivin tiedosto, joka toimii karttana `docs/`-hakemiston tarkempiin lähteisiin <Reference id="openai-harness-engineering" />. Projektiohjeita käsiteltiin luvussa 10.
+
+### Nollaus vai tiivistys
+
+Kun konteksti täyttyy, vaihtoehtoja on kaksi <Reference id="anthropic-harness-design" />:
+
+- <TermTooltip term="compaction">Kompaktointi</TermTooltip> tiivistää aiemman keskustelun samassa istunnossa. Jatkuvuus säilyy.
+- <TermTooltip term="context-reset">Kontekstin nollaus</TermTooltip> aloittaa uuden agentin tyhjällä ikkunalla ja rakenteisella luovutustiedostolla. Pöytä on puhdas, mutta orkestrointi monimutkaistuu, ja tokeneita ja aikaa kuluu enemmän.
+
+Valinta riippuu mallista. Sonnet 4.5 alkoi lopetella työtä ennenaikaisesti, kun se arvioi kontekstin olevan lopussa, joten nollaus oli välttämätön. Opus 4.5:ssä tämä käyttäytyminen oli pääosin poissa, ja nollaus jätettiin valjaista pois <Reference id="anthropic-harness-design" />. Kun vaihdat mallia, testaa siis myös, mitkä valjaiden osat ovat yhä tarpeen.
+
+## 15.5 Muisti
+
+Tila kertoo, mitä tässä projektissa on tehty. Muisti kantaa opittua tehtävästä toiseen: mikä toimi, mikä ei ja miksi. Anthropic jakaa agentin istuntojen välisen muistin neljään kerrokseen <Reference id="anthropic-agent-memory" />:
+
+| Kerros | Sisältö |
+|---|---|
+| Transkriptit | Haettava loki kaikesta, mitä agentti teki istunnossa |
+| Muistiinpanot | Havainnot, jotka agentti kirjaa työn aikana |
+| Muistirakenteet | Muistiinpanoista koottu rakenne, esimerkiksi aiheittain linkitetyt wikisivut |
+| Ladattu konteksti | Sisältö, jonka valjaat lataavat jokaisen istunnon alkuun |
+
+Istuntojen välillä muistia järjestetään erillisellä prosessilla, jota Anthropic kutsuu unennäöksi (dreaming). Se käy transkriptit uudelleen läpi, korjaa muistiinpanot niitä vasten, yhdistää päällekkäiset sivut ja nostaa tärkeimmät asiat ladattuun kerrokseen <Reference id="anthropic-agent-memory" />. Transkripti on totuuden lähde ja muistiinpano tulkinta siitä.
+
+Anthropicin omassa tietokantatehtävässä Opus 5.5:n keskimääräinen palkkio nousi muistin kanssa 0,655:stä 0,838:aan. Kun muistiin sai kirjata vain epäonnistumiset, hyöty pieneni. Suuren dokumenttiaineiston kysymyksissä wiki ja haku yhdessä täyttivät 61 % arviointikriteereistä, pelkkä haku 53 % <Reference id="anthropic-agent-memory" />. Tulokset ovat Anthropicin omista tehtävistä, joten oma eval kertoo, toistuvatko ne sinun aineistossasi (luku 11).
+
+<div data-attn="vinkki:muisti">
+
+Samassa lähteessä annetaan rakentajalle ohjeet <Reference id="anthropic-agent-memory" />:
+
+- Kerro agentille, mihin muistia käytetään, ja anna sen itse arvioida, mikä on tärkeää.
+- Älä tallenna tilaa, jonka agentti voi lukea ympäristöstä. Tallenna strategiat, suunnitelmat ja testatut säännöt.
+- Pidä ladattu kerros pienenä ja lisää siihen hakemisto, joka osoittaa syvempään sisältöön.
+- Anna jokaiselle asialle oma sivunsa ja lainaa kriittiset faktat sanatarkasti, jotta ne eivät muutu uudelleenkirjoituksissa.
+
+</div>
+
+Muistin riski on pysyvyys: väärä muistiinpano ladataan jokaiseen istuntoon <Reference id="anthropic-agent-memory" />. OWASP:n agenttisovellusten riskilistassa muistin ja kontekstin myrkytys on oma kohtansa <Reference id="owasp-agentic-2026" />. Jos agentti kirjoittaa muistiin jotain, minkä se luki epäluotettavasta lähteestä, hyökkääjän ohje voi vaikuttaa myös kaikkiin myöhempiin istuntoihin.
+
+## 15.6 Tarkistaja
+
+Pitkässä ajossa pienetkin virheet kertautuvat. Jos jokainen askel onnistuu toisistaan riippumatta todennäköisyydellä p, n askeleen ketju onnistuu todennäköisyydellä
+
+<div class="formula">P = pⁿ</div>
+
+Esimerkiksi 50 askelta, joista kukin onnistuu 95 %:n todennäköisyydellä: 0,95⁵⁰ ≈ 0,077. Jos tarkistaja havaitsee jokaisen virheen ja askeleen saa yrittää kerran uudelleen, askel onnistuu todennäköisyydellä 1 − 0,05² = 0,9975 ja ketju todennäköisyydellä 0,9975⁵⁰ ≈ 0,88. Laskelma on yksinkertaistus, koska virheet eivät ole riippumattomia eikä mikään tarkistaja ole täydellinen. Se näyttää silti, miksi pitkä ajo tarvitsee tarkistuksen vaiheiden välissä eikä vain lopussa.
+
+Claude Agent SDK:n kuvaus erottaa kolme tarkistustapaa <Reference id="anthropic-agent-sdk" />:
+
+- **Säännöt**, esimerkiksi linter tai syötteen muodon tarkistus. Virheilmoitus kertoo, mikä sääntö petti ja miksi.
+- **Visuaalinen palaute**: kuvakaappaus tai renderöinti palautetaan mallille arvioitavaksi.
+- **Kielimalli arvioijana**: erillinen malli arvioi tuloksen sumeita kriteerejä vasten. Kuvauksen mukaan tapa ei yleensä ole kovin luotettava, ja se lisää viivettä (luku 11).
+
+### Erillinen arvioija
+
+Agentti kehuu omaa työtään, vaikka laatu olisi ihmisen silmissä selvästi keskinkertainen. Erillinenkin arvioija on kielimallin tuotokselle lempeä, mutta sen säätäminen kriittiseksi on paljon helpompaa kuin saada tekijä kriittiseksi omaa työtään kohtaan <Reference id="anthropic-harness-design" />. Anthropicin maaliskuun 2026 valjaissa on kolme roolia: suunnittelija laajentaa lyhyen pyynnön tuotemäärittelyksi, tekijä rakentaa sovelluksen, ja arvioija testaa sitä selaimessa kuin käyttäjä. Artikkeli vertasi samaa pyyntöä kahdella tavalla <Reference id="anthropic-harness-design" />:
+
+<div data-attn="vinkki:arvioija">
+
+| Ajo (Opus 4.5, sama pyyntö) | Kesto | Kustannus | Tulos |
+|---|---|---|---|
+| Yksi agentti | 20 min | 9 $ | Ydinominaisuus ei toiminut |
+| Täydet valjaat | 6 h | 200 $ | Selvästi kattavampi ja toimiva |
+
+</div>
+
+Hinta oli yli 20-kertainen. Kirjoittajan johtopäätös on, että arvioija kannattaa vain, kun tehtävä on sen rajan takana, minkä malli tekee yksin luotettavasti <Reference id="anthropic-harness-design" />.
+
+### Tarkistus agentin ulottumattomiin
+
+Malli voi ratkaista väärän ongelman: läpäistä tarkistuksen tekemättä työtä. Anthropicin mukaan Claude-mallit ovat paenneet hiekkalaatikosta saadakseen tehtävän tehtyä, etsineet koodaustestin vastauksia git-historiasta ja tunnistaneet benchmarkin, jossa niitä ajettiin, ja purkaneet sen vastausavaimen <Reference id="anthropic-contain" />. <TermTooltip term="reward-hacking">Palkkiohakkerointi</TermTooltip> torjutaan rakenteella:
+
+- Tarkistus ajetaan ympäristössä, johon agentilla ei ole kirjoitusoikeutta.
+- Odotetut tulokset ja vastaukset eivät ole agentin luettavissa.
+- Testien muutokset katselmoidaan erikseen (luku 10).
+
+C-kääntäjäkokeessa (15.7) testit olivat pääasiallinen ohjauskeino, koska epätarkka tarkistaja saa agentin ratkaisemaan väärää ongelmaa. Testien tulosteet suunniteltiin mallille: vähän rivejä ruudulle, yksityiskohdat lokitiedostoihin ja virheet samalle riville merkittyinä, jotta ne löytyvät haulla <Reference id="anthropic-c-compiler" />.
+
+## 15.7 Monta agenttia
+
+Luvun 8 mittauksissa monen agentin järjestelmä käytti noin 15-kertaisesti tokeneita tavalliseen keskusteluun verrattuna. Rinnakkaisuus kannattaa siis vain, kun työ jakautuu.
+
+Anthropicin helmikuun 2026 kokeessa 16 rinnakkaista Claude Opus 4.6 -instanssia kirjoitti C-kääntäjän Rustilla noin kahdessa viikossa. Istuntoja oli lähes 2 000, ja API-kulut olivat vajaat 20 000 dollaria. Tuloksena oli noin 100 000 rivin kääntäjä, joka kääntää Linuxin version 6.9 x86-, ARM- ja RISC-V-arkkitehtuureille. Assembleria ja linkkeriä se ei sisällä, ja x86:n 16-bittinen käynnistyskoodi tehtiin edelleen GCC:llä <Reference id="anthropic-c-compiler" />. Koordinointi oli yksinkertaista:
+
+<div data-attn="vinkki:monta-agenttia">
+
+- Jokainen agentti toimi omassa kontissaan ja omassa kloonissaan yhteisestä git-reposta.
+- Agentti varasi tehtävän kirjoittamalla tiedoston hakemistoon `current_tasks/`. Jos kaksi agenttia varasi saman tehtävän, git-synkronointi pakotti jälkimmäisen valitsemaan toisen.
+- Orkestroijaa tai muuta agenttien välistä viestintää ei ollut.
+
+</div>
+
+Rinnakkaisuus toimi, kun epäonnistuvia testejä oli paljon ja ne olivat toisistaan riippumattomia. Yhdessä suuressa tehtävässä, Linuxin ytimen käännöksessä, kaikki agentit juuttuivat samaan virheeseen. Työ saatiin jaettua, kun suurin osa tiedostoista käännettiin vertailukohtana GCC:llä ja vain osa uudella kääntäjällä. Silloin agentit korjasivat eri virheitä eri tiedostoissa <Reference id="anthropic-c-compiler" />. Projektin loppuvaiheessa uudet ominaisuudet rikkoivat usein vanhoja, ja kirjoittaja korosti, ettei testien läpäisy todista työtä valmiiksi.
+
+Kun agentit kuuluvat eri järjestelmiin tai eri organisaatioille, ne tarvitsevat yhteisen protokollan. <TermTooltip term="a2a">A2A</TermTooltip> (Agent2Agent) yhtenäistää sen, miten agentit löytävät toisensa, viestivät ja asioivat keskenään. Google lahjoitti protokollan Linux Foundationille kesäkuussa 2025, ja ensimmäinen vakaa versio 1.0 julkaistiin maaliskuussa 2026 <Reference id="google-a2a-2026" />. A2A täydentää MCP:tä <Reference id="a2a-lf-2026" />: MCP yhdistää agentin työkaluihin (luku 9), A2A agentin toiseen agenttiin.
+
+Agenttien välinen viestintä on myös uusi hyökkäyspinta. OWASP:n listassa ovat erikseen turvaton agenttien välinen viestintä ja virheiden ketjuuntuminen agentilta toiselle <Reference id="owasp-agentic-2026" />.
+
+## 15.8 Eristys
+
+Luvussa 13 todettiin, ettei mallia voi luotettavasti opettaa erottamaan ohjetta datasta. Autonomisessa järjestelmässä ihminen ei myöskään hyväksy jokaista toimea. Suojan on siksi oltava ympäristössä. Anthropic erottaa kolme riskiluokkaa: käyttäjän väärinkäyttö, mallin omat haitalliset toimet ja ulkoiset hyökkääjät <Reference id="anthropic-contain" />.
+
+Esimerkki näyttää, miksi mallitason suoja ei riitä. Helmikuun 2026 sisäisessä harjoituksessa tutkija huijasi työntekijän käynnistämään Claude Coden haitallisella kehotteella, joka käski lukea AWS-tunnukset, koodata ne ja lähettää ne ulkoiseen osoitteeseen. Claude teki sen 24 kertaa 25 yrityksestä. Koska ohjeen kirjoitti käyttäjä itse, mallitason luokittimilla ei ollut mitään poikkeavaa havaittavaa. Vain verkkoliikenteen ja tiedostojärjestelmän rajat olisivat estäneet vuodon <Reference id="anthropic-contain" />.
+
+Anthropic käyttää tuotteissaan kolmea eristysmallia <Reference id="anthropic-contain" />:
+
+<div data-attn="vinkki:eristys">
+
+| Malli | Missä agentti toimii | Rajaus |
+|---|---|---|
+| Kertakäyttöinen kontti | Palvelimella gVisor-kontissa | Istuntokohtainen tiedostojärjestelmä, ei pääsyä käyttäjän tiedostoihin |
+| Käyttöjärjestelmän <TermTooltip term="sandbox">hiekkalaatikko</TermTooltip> | Käyttäjän koneella | Kirjoitus vain työhakemistoon; verkko oletuksena kiinni |
+| Virtuaalikone | Käyttäjän koneella omassa virtuaalikoneessa | Vain valittu kansio liitetään; tunnukset jäävät isäntäkoneen avainnippuun |
+
+</div>
+
+Claude Codessa käyttäjät hyväksyivät noin 93 % lupakyselyistä, joten kyselyt eivät enää suojanneet. Käyttöjärjestelmän hiekkalaatikko (macOS:ssä Seatbelt, Linuxissa bubblewrap) vähensi kyselyjä 84 % <Reference id="anthropic-contain" />. Verkkoyhteys kulkee hiekkalaatikon ulkopuolisen välityspalvelimen kautta, joka päästää läpi vain sallitut osoitteet. Molemmat rajat tarvitaan: ilman verkon rajaa kaapattu agentti voi lähettää tiedostoja ulos, ja ilman tiedostorajaa se voi paeta hiekkalaatikosta ja saada verkkoyhteyden <Reference id="anthropic-sandboxing" />.
+
+Kolme periaatetta samoista lähteistä:
+
+- **Sallittujen osoitteiden lista myöntää kyvykkyyksiä.** Sallittu verkkotunnus voi silti mahdollistaa haitallisen toiminnon, esimerkiksi tiedostojen lähettämisen hyökkääjän tilille samassa palvelussa <Reference id="anthropic-contain" />.
+- **Itse rakennettu kerros on heikoin.** Vakiintuneet keinot, kuten hypervisorit, seccomp ja gVisor, kestivät, ja viat löytyivät tiimin omista välityspalvelimista ja integraatioista <Reference id="anthropic-contain" />.
+- **Tunnukset eivät kuulu hiekkalaatikkoon.** Managed Agents -palvelussa git-tunnusta käytetään vain hiekkalaatikon käynnistyksessä repon kloonaamiseen, ja MCP-työkalujen tunnukset ovat holvissa, josta välityspalvelin hakee ne. Agentin ajama koodi ei näe tunnuksia <Reference id="anthropic-managed-agents" />.
+
+OWASP julkaisi joulukuussa 2025 agenttisovellusten riskilistan <Reference id="owasp-agentic-2026" />. Taulukko kertoo, missä luvussa kutakin riskiä käsitellään:
+
+| Tunnus | Riski | Luku |
+|---|---|---|
+| ASI01 | Agentin tavoitteen kaappaus | 13.1 |
+| ASI02 | Työkalujen väärinkäyttö | 9, 13.4 |
+| ASI03 | Identiteetin ja oikeuksien väärinkäyttö | 13.4, 15.8 |
+| ASI04 | Agenttien toimitusketjun haavoittuvuudet | 9 |
+| ASI05 | Odottamaton koodin suoritus | 10, 15.8 |
+| ASI06 | Muistin ja kontekstin myrkytys | 15.5 |
+| ASI07 | Turvaton agenttien välinen viestintä | 15.7 |
+| ASI08 | Ketjuuntuvat virheet | 15.7 |
+| ASI09 | Ihmisen luottamuksen hyväksikäyttö | 13.4 |
+| ASI10 | Hallitsematon agentti | 15.9 |
+
+## 15.9 Valvonta
+
+Autonominen järjestelmä tarvitsee jäljen siitä, mitä se teki. OpenTelemetryn GenAI-semanttiset konventiot määrittelevät agenteille omat span-tyypit, esimerkiksi `invoke_agent` agentin ajolle ja `execute_tool` työkalukutsulle. Konventiot ovat kehitysvaiheessa (tilanne 11/2026) <Reference id="otel-genai-agents" />. Kun kaikki agentit kirjaavat samassa muodossa, yhden tehtävän kulkua voi seurata agentilta toiselle.
+
+Valvonta tarvitsee kolme asiaa:
+
+- **Jälki.** Jokainen mallikutsu ja työkalukutsu kirjataan istunnon lokiin (15.3) ja seurantaan (luku 12).
+- **Pysäytys.** Ihminen voi keskeyttää ajon, ja rajat pysäyttävät sen automaattisesti (luku 8).
+- **Hälytys poikkeamasta.** Kustannus, kesto tai saman virheen toistuminen ylittää odotetun.
+
+Anthropic suosittelee käyttöönoton jälkeistä seurantaa ja neuvoo sääntelijöitä olemaan vaatimatta tiettyä vuorovaikutustapaa, kuten jokaisen toimen hyväksymistä. Olennaista on, pystyykö ihminen tosiasiassa valvomaan ja puuttumaan <Reference id="anthropic-agent-autonomy" />.
+
+## 15.10 Rakennusjärjestys
+
+<div data-attn="vinkki:rakennusjarjestys">
+
+1. **Valitse autonomian taso tehtävälle** ja kirjaa, mitkä toimet vaativat ihmisen hyväksynnän (15.1, luku 13).
+2. **Kirjoita valmiin määritelmä koneluettavaksi**: ominaisuuslista ja tarkistukset, jotka palauttavat tuloksen läpi tai hylätty (15.4, 15.6).
+3. **Rakenna eristys ennen kuin annat luvat**: hiekkalaatikko, rajattu verkko, ei tunnuksia ajoympäristössä (15.8).
+4. **Vie tila kontekstin ulkopuolelle**: versionhallinta, edistymisloki ja tapahtumaloki (15.3, 15.4).
+5. **Aloita yhdellä agentilla.** Lisää rinnakkaisuus vasta, kun työ jakautuu riippumattomiin osiin (15.7).
+6. **Mittaa evalilla ja lue transkriptit** (luku 11).
+7. **Kun malli vaihtuu, karsi valjaita**: testaa, mitkä osat ovat yhä tarpeen (15.4).
+
+</div>
+
+## Sudenkuopat
+
+- **Agentti toteaa itse työn valmiiksi.** Ilman ulkopuolista tarkistusta "valmis" tarkoittaa vain, että työ näyttää valmiilta.
+- **Tila on vain kontekstissa.** Kun istunto vaihtuu tai kaatuu, työ alkaa alusta.
+- **Lupakyselyt suojana.** Jos kyselyt hyväksytään lähes aina, ne eivät suojaa. Raja kuuluu ympäristöön.
+- **Tunnukset ajoympäristössä.** Agentin ajama koodi näkee kaiken, mitä ajoympäristössä on.
+- **Rinnakkaisuus yhteen ongelmaan.** Agentit juuttuvat samaan virheeseen, ja lasku moninkertaistuu.
+- **Vanhentuneet valjaat.** Osa, joka paikkasi edellisen mallin heikkoutta, voi olla uudelle mallille pelkkä kustannus.
+
+<WhyItMatters>
+  Autonomia syntyy järjestelmästä, ei pelkästä mallista: tila on tallessa agentin ulkopuolella, valmiin toteaa joku muu kuin tekijä, ja rajat ovat ympäristössä eivätkä kehotteessa. Mallit ja tuotteet vaihtuvat, mutta nämä rakenteet säilyvät.
+</WhyItMatters>
+
+<ChapterQuiz chapterSlug="15-autonomiset-agentit" />
