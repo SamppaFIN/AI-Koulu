@@ -1100,5 +1100,89 @@
     ],
     "correctIndex": 2,
     "explanation": "Ympäristöstä luettava tila vanhenee muistissa ja vie tilaa. Anthropicin kokeissa pelkkien epäonnistumisten kirjaaminen pienensi muistin hyötyä. Kompaktointi toimii vain yhden istunnon sisällä."
+  },
+  {
+    "id": "q-ai16-1",
+    "chapterSlug": "16-botit-ja-graafit",
+    "scenario": "Ryhmässä on kolme bottia, ja jokainen vastaa jokaiseen toisen botin viestiin. Ihminen kirjoittaa yhden viestin.",
+    "question": "Montako viestiä syntyy kolmannella kierroksella?",
+    "options": [
+      "3",
+      "6",
+      "12",
+      "Ei yhtään: botit tunnistavat silmukan itse"
+    ],
+    "correctIndex": 2,
+    "explanation": "Kaava n · (n − 1)^(k − 1) antaa 3 · 2² = 12. Ensimmäisellä kierroksella kaikki kolme vastaavat ihmiselle, ja sen jälkeen jokainen viesti herättää kaksi vastausta."
+  },
+  {
+    "id": "q-ai16-2",
+    "chapterSlug": "16-botit-ja-graafit",
+    "scenario": "Kaksi omaa bottiasi jäi kiittämään toisiaan. Kehotteessa lukee jo: \"Älä vastaa muille boteille.\"",
+    "question": "Mikä katkaisee silmukan luotettavasti?",
+    "options": [
+      "Vahvempi sanamuoto kehotteeseen",
+      "Hyppylaskuri viestissä ja koodissa tarkistettu sääntö, ettei botille vastata ilman mainintaa",
+      "Toisen botin vaihtaminen eri malliin",
+      "Pidempi ajoväli rutiinille"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kehotteen sääntö on ohje, jota malli voi rikkoa. Hyppyraja ja osoitetun viestin tarkistus ovat pakotteita koodissa, ja ne pysäyttävät ketjun mallin päätöksestä riippumatta."
+  },
+  {
+    "id": "q-ai16-3",
+    "chapterSlug": "16-botit-ja-graafit",
+    "scenario": "Rutiini ajetaan viiden minuutin välein, ja jokainen ajo lähettää mallille koko kasvavan keskusteluhistorian.",
+    "question": "Mitä tästä seuraa?",
+    "options": [
+      "Kustannus on vakio, koska ajoja on aina 288 vuorokaudessa",
+      "Herätyksiä on 288 vuorokaudessa, ja jokainen ajo maksaa edellistä enemmän",
+      "Välimuisti tekee ajoista ilmaisia",
+      "Rutiini pysähtyy itsestään, kun historia täyttyy"
+    ],
+    "correctIndex": 1,
+    "explanation": "1 440 / 5 = 288 herätystä vuorokaudessa, ja kasvava historia kasvattaa jokaisen kutsun syötettä (luku 3). Harvempi ajoväli ja lyhyt konteksti pienentävät kulutusta."
+  },
+  {
+    "id": "q-ai16-4",
+    "chapterSlug": "16-botit-ja-graafit",
+    "scenario": "Haluat erottaa sähköpostia lukevan botin ja kirjanpitobotin toisistaan tietoturvasyistä. Molemmat ovat saman käyttäjän Grok Botteja.",
+    "question": "Riittääkö kaksi erillistä bottia?",
+    "options": [
+      "Kyllä, botit ovat eristettyjä toisistaan",
+      "Ei: saman käyttäjän botit jakavat pilvikoneen, tiedostot ja tunnukset, joten erottelu tarvitsee eri tilin tai ympäristön",
+      "Kyllä, jos boteilla on eri nimet",
+      "Kyllä, jos automaattinen arvio on päällä"
+    ],
+    "correctIndex": 1,
+    "explanation": "Dokumentaation mukaan kaikki käyttäjän botit jakavat yhden pilvikoneen, eikä erillisiä botteja saa käyttää tietoturvarajana."
+  },
+  {
+    "id": "q-ai16-5",
+    "chapterSlug": "16-botit-ja-graafit",
+    "scenario": "Rakennat botin tilagraafina. Hyväksyntäsolmu keskeyttää graafin, ja ennen keskeytystä solmu lähettää ilmoituksen Slackiin.",
+    "question": "Mikä on riski?",
+    "options": [
+      "Ei mikään: tarkistuspiste tallentaa tilan kesken solmun",
+      "Kun graafi jatkuu, solmu ajetaan alusta, ja ilmoitus voi lähteä kahdesti, ellei sivuvaikutus ole idempotentti",
+      "Graafi ei voi jatkua keskeytyksen jälkeen",
+      "Askelraja ylittyy aina keskeytyksessä"
+    ],
+    "correctIndex": 1,
+    "explanation": "Tarkistuspisteet tallennetaan superaskelten rajoilla, ja keskeytyksen jälkeen solmu ajetaan uudelleen alusta. Siksi keskeytystä edeltävien sivuvaikutusten on oltava idempotentteja."
+  },
+  {
+    "id": "q-ai16-6",
+    "chapterSlug": "16-botit-ja-graafit",
+    "scenario": "Käyttäjä kysyy 2 000 asiakirjan aineistosta: \"Mitkä ovat tämän aineiston pääteemat?\"",
+    "question": "Miksi tavallinen vektorihaku sopii tähän huonosti?",
+    "options": [
+      "Upotukset eivät toimi suomeksi",
+      "Vastaus ei ole missään yksittäisessä palassa, vaan vaatii koko aineiston tiivistämistä; GraphRAG on tehty tällaisiin kysymyksiin",
+      "Vektorihaku on liian hidas 2 000 asiakirjalle",
+      "Kielimalli ei osaa tiivistää"
+    ],
+    "correctIndex": 1,
+    "explanation": "Koko aineistoa koskeva kysymys on tiivistämistehtävä, ei hakutehtävä. GraphRAG tiivistää tietograafin yhteisöt etukäteen ja kokoaa vastauksen osavastauksista."
   }
 ]

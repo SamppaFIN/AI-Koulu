@@ -24,6 +24,7 @@ const DEMOS: Record<string, string> = {
   StreamingDemo: "Suoratoisto",
   SusCalculator: "SUS-laskuri",
   TokenPipeline: "Token-putki",
+  BotLoopSimulator: "Bottisilmukka",
 };
 // Koodilohkot ohitetaan: UI/UX-luvun 6 esimerkkikoodi ei ole demo
 const prose = (c: Chapter) => (c.body ?? "").replace(/```[\s\S]*?```/g, "");

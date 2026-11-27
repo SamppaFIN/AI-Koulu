@@ -45,6 +45,8 @@ import ContainerQueryDemo from "../wrappers/ContainerQueryDemo.astro";
 import StreamingDemo from "../wrappers/StreamingDemo.astro";
 import SusCalculator from "../wrappers/SusCalculator.astro";
 import TokenPipeline from "../wrappers/TokenPipeline.astro";
+import BotLoopSimulator from "../wrappers/BotLoopSimulator.astro";
+import BotGraphDiagram from "../wrappers/BotGraphDiagram.astro";
 
 interface Props { chapter: Chapter; coll: Coll }
 const { chapter, coll } = Astro.props;
@@ -57,7 +59,7 @@ const quizCount = (quizzes as { chapterSlug: string }[]).filter((q) => q.chapter
 const demos = demosOf(chapter);
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const partLabel = coll === "ai-architecture" ? `AI-arkkitehtuurit · ${chapter.data.section}` : "UI/UX-käytännöt";
-const components = { Callout, AnalogyBox, WhyItMatters, Reference, Diagram, TermTooltip, TokenizerDemo, ContextDemo, RAGPlayground, AgentSimulation, MultimodalComparison, ChapterQuiz, RAGDiagram, TransformerDiagram, AgentWorkflowDiagram, McpDiagram, CodingAgentDiagram, AutonomousHarnessDiagram, HicksLawGame, ContrastTool, CLSDemo, AccessibilityLab, SkeletonStudio, CostCalculator, ToolCallStepper, LoraCalculator, IntegrationGraph, VerifyLoop, PassKChart, KvCacheCalculator, BackoffSimulator, ArchitecturePicker, ChainReliability, ProblemDiscovery, ContainerQueryDemo, StreamingDemo, SusCalculator, TokenPipeline };
+const components = { Callout, AnalogyBox, WhyItMatters, Reference, Diagram, TermTooltip, TokenizerDemo, ContextDemo, RAGPlayground, AgentSimulation, MultimodalComparison, ChapterQuiz, RAGDiagram, TransformerDiagram, AgentWorkflowDiagram, McpDiagram, CodingAgentDiagram, AutonomousHarnessDiagram, HicksLawGame, ContrastTool, CLSDemo, AccessibilityLab, SkeletonStudio, CostCalculator, ToolCallStepper, LoraCalculator, IntegrationGraph, VerifyLoop, PassKChart, KvCacheCalculator, BackoffSimulator, ArchitecturePicker, ChainReliability, ProblemDiscovery, ContainerQueryDemo, StreamingDemo, SusCalculator, TokenPipeline, BotLoopSimulator, BotGraphDiagram };
 ---
 <Layout title={chapter.data.title} description={chapter.data.description} nav={coll === "ai-architecture" ? "ai" : "ux"}>
   <div class="chapter-head" data-chapter={path} data-title={`Luku ${chapter.data.order} · ${chapter.data.title}`} data-attn={`ch:${coll}/${chapter.id}`}>

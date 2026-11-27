@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { cost, lora, integrations, passAtK, passHatK, stdErr, kvBytes, responseTime, backoff, retryTimes, histogram, chain, discovered, susScore, hslToRgb, toHex } from "../src/lib/demos";
+import { botLoop, cost, lora, integrations, passAtK, passHatK, stdErr, kvBytes, responseTime, backoff, retryTimes, histogram, chain, discovered, susScore, hslToRgb, toHex } from "../src/lib/demos";
 
 // Demojen kaavat tuottavat samat luvut kuin lukujen tekstin esimerkit.
 describe("demojen laskenta lukujen esimerkeillä", () => {
@@ -38,6 +38,13 @@ describe("demojen laskenta lukujen esimerkeillä", () => {
   it("luku 15.6: 0,95⁵⁰ ≈ 0,077 ja yhdellä uusinnalla ≈ 0,88", () => {
     expect(chain(0.95, 50)).toBeCloseTo(0.077, 3);
     expect(chain(0.95, 50, 1)).toBeCloseTo(0.882, 3);
+  });
+  it("luku 16.3: n · (n − 1)^(k − 1) ilman suojia; suojat rajaavat ketjun", () => {
+    const free = (bots: number) => botLoop({ bots, rounds: 4, owner: false, mentionOnly: false, hopLimit: null }).perRound;
+    expect(free(2)).toEqual([2, 2, 2, 2]);
+    expect(free(3)).toEqual([3, 6, 12, 24]);
+    expect(botLoop({ bots: 3, rounds: 6, owner: true, mentionOnly: true, hopLimit: 3 })).toMatchObject({ perRound: [1, 1, 1, 0, 0, 0], total: 3 });
+    expect(botLoop({ bots: 3, rounds: 5, owner: false, mentionOnly: false, hopLimit: 3 }).perRound).toEqual([3, 6, 12, 0, 0]);
   });
   it("UI/UX 1.4: viisi käyttäjää löytää noin 84 % ongelmista, kun L = 31 %", () => expect(discovered(0.31, 5)).toBeCloseTo(0.84, 2));
   it("UI/UX 8.2: SUS 0–100, neutraalit vastaukset 50", () => {

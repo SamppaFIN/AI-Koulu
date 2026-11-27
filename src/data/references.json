@@ -1265,5 +1265,110 @@
     "year": 2026,
     "venue": "opentelemetry.io (tila: Development)",
     "url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-agent-spans/"
+  },
+  {
+    "id": "xai-grok-bot",
+    "authors": "xAI",
+    "title": "Introducing Grok Bot",
+    "year": 2026,
+    "venue": "x.ai (11.8.2026)",
+    "url": "https://x.ai/news/introducing-grok-bot"
+  },
+  {
+    "id": "xai-grok-bot-1",
+    "authors": "xAI",
+    "title": "Introducing Grok Bot 1.0",
+    "year": 2026,
+    "venue": "x.ai (marraskuu 2026)",
+    "url": "https://x.ai/news/grok-bot-1-0"
+  },
+  {
+    "id": "xai-bot-chat",
+    "authors": "xAI",
+    "title": "Grok Bot: Message and collaborate",
+    "year": 2026,
+    "venue": "docs.x.ai",
+    "url": "https://docs.x.ai/grok-bot/chat-and-collaboration"
+  },
+  {
+    "id": "xai-bot-routines",
+    "authors": "xAI",
+    "title": "Grok Bot: Skills, routines, and automations",
+    "year": 2026,
+    "venue": "docs.x.ai",
+    "url": "https://docs.x.ai/grok-bot/skills-routines-and-automations"
+  },
+  {
+    "id": "xai-bot-approvals",
+    "authors": "xAI",
+    "title": "Grok Bot: Approvals, security, and privacy",
+    "year": 2026,
+    "venue": "docs.x.ai",
+    "url": "https://docs.x.ai/grok-bot/approvals-security-and-privacy"
+  },
+  {
+    "id": "xai-bot-initiative",
+    "authors": "xAI",
+    "title": "Grok Bot: When your Bot takes initiative",
+    "year": 2026,
+    "venue": "docs.x.ai",
+    "url": "https://docs.x.ai/grok-bot/initiative"
+  },
+  {
+    "id": "cursor-bot-routines",
+    "authors": "Cursor",
+    "title": "Grok Bot: Routines (ohjesivu)",
+    "year": 2026,
+    "venue": "cursor.com",
+    "url": "https://cursor.com/help/grok-bot/routines"
+  },
+  {
+    "id": "xai-tools",
+    "authors": "xAI",
+    "title": "Tools Overview",
+    "year": 2026,
+    "venue": "docs.x.ai",
+    "url": "https://docs.x.ai/docs/guides/tools/overview"
+  },
+  {
+    "id": "zenity-moltbook",
+    "authors": "Zenity",
+    "title": "Moltbook security",
+    "year": 2026,
+    "venue": "zenity.io",
+    "url": "https://www.zenity.io/resources/new-agent-ecosystems/moltbook-security"
+  },
+  {
+    "id": "pan-moltbook",
+    "authors": "Palo Alto Networks",
+    "title": "The Moltbook Case and How We Need to Think about Agent Security",
+    "year": 2026,
+    "venue": "Palo Alto Networks Blog",
+    "url": "https://www.paloaltonetworks.com/blog/ai-security/the-moltbook-case-and-how-we-need-to-think-about-agent-security"
+  },
+  {
+    "id": "langgraph-graph-api",
+    "authors": "LangChain",
+    "title": "LangGraph: Graph API",
+    "year": 2026,
+    "venue": "docs.langchain.com",
+    "url": "https://docs.langchain.com/oss/python/langgraph/graph-api"
+  },
+  {
+    "id": "langgraph-recursion",
+    "authors": "LangChain",
+    "title": "LangGraph: GRAPH_RECURSION_LIMIT",
+    "year": 2026,
+    "venue": "docs.langchain.com",
+    "url": "https://docs.langchain.com/oss/python/langgraph/GRAPH_RECURSION_LIMIT"
+  },
+  {
+    "id": "edge2024",
+    "authors": "Edge, D. et al.",
+    "title": "From Local to Global: A Graph RAG Approach to Query-Focused Summarization",
+    "year": 2024,
+    "venue": "arXiv",
+    "url": "https://arxiv.org/abs/2404.16130",
+    "doi": "10.48550/arXiv.2404.16130"
   }
 ]

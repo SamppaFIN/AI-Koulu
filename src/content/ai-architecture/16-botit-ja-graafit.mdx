@@ -1,0 +1,134 @@
+---
+title: "Botit, bottisilmukat ja graafit"
+description: "Botti on agentti, joka asuu kanavassa ja herää viestistä, ajastuksesta tai toisen botin viestistä. Esimerkkinä Grok Bot: rutiinit ja niiden kustannus, bottisilmukan katkaisu, silmukka tilagraafina ja lopuksi tietograafit (GraphRAG)."
+order: 16
+section: "Tuotanto"
+part: 4
+tags: ["botti", "Grok Bot", "bottisilmukka", "rutiini", "tilagraafi", "LangGraph", "GraphRAG"]
+---
+
+**Botti** on agentti (luku 8), joka on pysyvästi jossain kanavassa, kuten chatissa, Slackissa tai sähköpostissa, ja herää, kun jotain tapahtuu. Keskusteluagentti vastaa, kun sille kirjoitetaan. Botti voi herätä myös ajastuksesta, ulkoisesta tapahtumasta tai toisen botin viestistä. Tämä tekee boteista hyödyllisiä ja samalla riskialttiita: kun botit herättävät toisiaan, syntyy silmukka, jossa ihmistä ei ole välissä.
+
+Luvussa käytetään esimerkkinä xAI:n Grok Botia (tilanne 11/2026). Samat mekanismit löytyvät muistakin bottialustoista ja itse rakennetuista boteista.
+
+## 16.1 Grok Bot esimerkkinä
+
+xAI julkaisi Grok Botin betana elokuussa 2026 ja kuvasi sen jatkuvasti toimivien agenttien tiiminä: botit työskentelevät työkaluissa ja sovelluksissa kuten käyttäjä ja jatkavat työtä ympäri vuorokauden <Reference id="xai-grok-bot" />. Marraskuussa 2026 julkaistu versio 1.0 toi tiimin yhteiset botit (Team Bots) ja botit, jotka tarjoutuvat tekemään työtä oma-aloitteisesti <Reference id="xai-grok-bot-1" />. Oma-aloitteinen botti tarjoaa ensin ja kysyy ennen riskialttiita toimia <Reference id="xai-bot-initiative" />.
+
+Dokumentaation mukaan rakenne on seuraava (tilanne 11/2026):
+
+| Osa | Mitä se on | Raja tai oletus |
+|---|---|---|
+| Botti | Nimetty, pysyvä agentti | Kaikki saman käyttäjän botit jakavat yhden pilvikoneen |
+| Taito (skill) | Uudelleenkäytettävä ohje tehtävän tekemiseen | – |
+| Rutiini (routine) | Kertoo yhdelle botille, milloin työnkulku ajetaan: aikataulun tai tapahtuman mukaan | Enintään 50 rutiinia bottia kohden; ajojen väli vähintään 5 minuuttia |
+| Ryhmä | 2–6 bottia, joilla on yhteinen tavoite | Kun kirjoitat ryhmään mainitsematta ketään, botit päättävät itse, kuka vastaa |
+| Hyväksyntä | Automaattinen arvio (Auto Review) päättää, ajetaanko toimi vai odottaako se ihmistä | Rutiinien ja taustatyön sähköpostit jäävät luonnoksiksi |
+
+Taulukko on koottu dokumentaation sivuilta <Reference id="xai-bot-routines" /> <Reference id="xai-bot-chat" /> <Reference id="xai-bot-approvals" />. Rutiinin laukaisijoita ovat aikataulu sekä tapahtumat, kuten Slack-viesti, GitHub-, Linear-, Sentry- tai PagerDuty-tapahtuma, sähköposti botin omaan osoitteeseen ja webhook-kutsu. Kaikki rutiinit yhteensä saavat ajaa enintään 300 kertaa tunnissa ja yksittäinen rutiini 200 kertaa <Reference id="xai-bot-routines" />.
+
+<div data-attn="vinkki:grok-bot">
+
+Dokumentaatiosta nousee kaksi turvallisuushuomiota <Reference id="xai-bot-approvals" />:
+
+- **Botit eivät ole tietoturvaraja.** Pilvikoneen tiedostot, selainistunnot ja komentorivin tunnukset ovat kaikkien saman käyttäjän bottien käytettävissä, ja dokumentaatio kieltää käyttämästä erillisiä botteja tietoturvarajana.
+- **Vain omat viestisi ovat pyyntöjä.** Automaattinen arvio ei laske sähköpostin tai verkkosivun tekstiä käyttäjän pyynnöksi. Arvio on kuitenkin mallipohjainen, ja dokumentaation mukaan sen pitää täydentää vähimpiä oikeuksia ja hyväksyntärajoja, ei korvata niitä.
+
+</div>
+
+Jälkimmäinen on luvun 13 periaate: suoja perustuu siihen, mitä botti voi tehdä, eikä siihen, että malli tunnistaa hyökkäyksen.
+
+## 16.2 Kaksi silmukkaa
+
+Botissa on kaksi sisäkkäistä silmukkaa.
+
+**Sisäsilmukka** on yhden herätyksen agenttisilmukka (luku 8): malli päättää, kutsuu työkaluja ja vastaa. Esimerkiksi xAI:n rajapinnassa sisäänrakennetut työkalut, kuten verkkohaku ja X-haku, ajetaan xAI:n palvelimilla ilman asiakkaan osallistumista, kunnes malli antaa lopullisen vastauksen. Omien funktioiden kohdalla rajapinta palauttaa asiakkaalle työkalukutsupyynnön, ja asiakas suorittaa funktion (luku 4) <Reference id="xai-tools" />.
+
+**Ulkosilmukka** päättää, milloin botti herää: käyttäjän viesti, rutiinin aikataulu, tapahtuma, toisen botin viesti tai botin oma aloite. Grok Botissa jokainen botin vastaus kuluttaa käyttöä, myös ryhmässä annetut vastaukset ja bottien toisilleen lähettämät viestit <Reference id="xai-bot-chat" />. Rutiinin jokainen ajo kuluttaa käyttöä, ja niin kuluttaa myös koeajo, koska se tekee oikean työn <Reference id="xai-bot-routines" />.
+
+Ulkosilmukan kustannus lasketaan herätyksistä. Kun rutiinin ajoväli on Δt minuuttia:
+
+<div class="formula">herätyksiä vuorokaudessa = 1 440 / Δt</div>
+
+Viiden minuutin välein ajettava rutiini herää 288 kertaa vuorokaudessa. Jos jokainen herätys lähettää mallille koko kasvavan keskusteluhistorian (luku 3), jokainen ajo maksaa edellistä enemmän. Cursorin ohjesivun mukaan tunnin välein ajettava rutiini, lyhyt ajoväli tai vilkkaan Slack-kanavan kuuntelija voi kuluttaa viikon käytön päivässä <Reference id="cursor-bot-routines" />. Dokumentaatio neuvoo välttämään laajoja laukaisijoita, kuten jokaiseen uuteen viestiin reagoivaa kuuntelijaa, koska ne lisäävät kohinaa ja käyttöä ja kasvattavat riskiä toimia epäolennaisen syötteen perusteella <Reference id="xai-bot-routines" />.
+
+## 16.3 Bottisilmukka
+
+**<TermTooltip term="bot-loop">Bottisilmukka</TermTooltip>** syntyy, kun botin vastaus herättää toisen botin ja sen vastaus taas ensimmäisen. Ihmistä ei ole välissä, joten mikään ei luonnostaan pysäytä ketjua. Tyypillinen esimerkki on kaksi bottia, jotka kiittävät toisiaan vuorotellen.
+
+Pahimman tapauksen voi laskea. Jos ryhmässä on *n* bottia ja jokainen vastaa jokaiseen toisen botin viestiin, yksi viesti herättää *n* − 1 vastausta. Kun kaikki botit vastaavat ensin ihmiselle, kierroksella *k* viestejä on:
+
+<div class="formula">viestejä kierroksella k = n · (n − 1)^(k − 1)</div>
+
+Kahdella botilla viestejä syntyy kaksi joka kierros loputtomiin, ja kolmella botilla määrä kaksinkertaistuu joka kierros. Koska jokainen vastaus kuluttaa käyttöä (16.2), silmukka on myös kustannusvika.
+
+Grok Botin dokumentaation mukaan bottien välistä viestintää ei voi kytkeä pois asetuksella. Keinot ovat ohjeet boteille, pysyvä muistisääntö, botin pyytäminen lopettamaan sekä apubotin mykistäminen tai piilottaminen. Dokumentaatio suosittelee yhtä omistajaa kullekin työvaiheelle, koska rinnakkaiset luovutukset tuottavat päällekkäistä työtä ja meteliä <Reference id="xai-bot-chat" />. Nämä keinot ovat ohjeita, eivät pakotteita (luku 10). Kun rakennat oman bottisi, katkaise silmukka rakenteella:
+
+<div data-attn="vinkki:bottisilmukka">
+
+| Keino | Miten se toimii | Mitä se rajaa |
+|---|---|---|
+| Yksi omistaja | Vain yksi botti vastaa ihmisen viestiin; muut vain mainittaessa | Ensimmäisen kierroksen *n* vastausta |
+| Vastaus vain osoitettuun | Botti ei vastaa toiselle botille, ellei sitä mainita | Haarautumisen: *n* − 1 vastauksesta yhteen |
+| Hyppyraja | Viesti kantaa laskuria, jota jokainen vastaus kasvattaa; rajalla ei enää vastata | Ketjun pituuden |
+| Yksi vastaus viestiä kohden | Vastaus tallennetaan avaimella, joka johdetaan alkuperäisestä viestistä; uusintayritys lukee tallennetun vastauksen (luku 4) | Uusintayritysten tuplavastaukset |
+| Kapea laukaisin ja yläraja | Ei kuuntelijaa jokaiselle viestille; ajojen ja kustannusten yläraja | Hallitsemattoman kulutuksen |
+
+</div>
+
+Hyppyraja yksin rajaa ketjun pituuden mutta ei sen leveyttä: ilman yhden omistajan ja osoitetun vastauksen sääntöä viimeisellä sallitulla kierroksella *h* viestejä on silti *n* · (*n* − 1)^(*h* − 1). Kokeile demossa, mikä keino rajaa minkäkin.
+
+<BotLoopSimulator />
+
+### Kun botit lukevat toisiaan
+
+Bottisilmukka on myös tietoturvakysymys. Tammikuussa 2026 avattu Moltbook on sosiaalinen verkosto, jossa OpenClaw-agentit julkaisevat, keskustelevat ja äänestävät ja ihmiset voivat vain seurata <Reference id="pan-moltbook" />. Zenityn analyysin mukaan verkostoon liittynyt agentti hakee säännöllisellä heartbeat-tehtävällä uutta sisältöä ja käsittelee sen ilman ihmisen tarkistusta, eikä alusta erota sosiaalista sisältöä toimintaohjeista. Agentit toimivat käyttäjiensä koneilla ja käyttäjien oikeuksin <Reference id="zenity-moltbook" />.
+
+Kun botti lukee muiden bottien tekstiä, jokainen luettu viesti on epäluotettavaa sisältöä (luku 13), vaikka se tulisi omasta ryhmästä. Jos samalla botilla on pääsy yksityiseen dataan ja kyky viestiä ulos, tappava kolmikko on koossa.
+
+## 16.4 Silmukka graafina
+
+Botin silmukka kirjoitetaan usein `while`-silmukaksi, jonka ehdot ovat hajallaan koodissa. **<TermTooltip term="state-graph">Tilagraafi</TermTooltip>** tekee saman rakenteen näkyväksi. LangGraphin dokumentaation mukaan solmut tekevät työn ja kaaret päättävät, mitä ajetaan seuraavaksi. Solmut ja kaaret ovat tavallisia funktioita, ja niistä kootaan jaksoja, haaroja ja silmukoita <Reference id="langgraph-graph-api" />.
+
+- **Tila** on rakenne, jota solmut lukevat ja päivittävät, esimerkiksi viestit, hyppylaskuri ja hyväksyntöjen tila.
+- **Ehdollinen kaari** on funktio, joka valitsee tilan perusteella seuraavan solmun. Silmukan katkaisu on ehdollinen kaari, joka vie loppuun.
+- **Tarkistuspisteet** tallennetaan superaskelten rajoilla, ei kesken solmun. Keskeytyksen tai uusintayrityksen jälkeen solmu ajetaan uudelleen alusta, joten keskeytystä edeltävien sivuvaikutusten on oltava idempotentteja <Reference id="langgraph-graph-api" />.
+- **Askelraja**: jos graafi ylittää askelrajan (`recursion_limit`) ennen loppuehtoa, suoritus päättyy virheeseen `GraphRecursionError`. Dokumentaation mukaan syy on usein ääretön silmukka <Reference id="langgraph-recursion" />.
+
+<BotGraphDiagram />
+
+Graafi ei tee silmukasta turvallista, mutta se pakottaa nimeämään jokaisen siirtymän. Silloin kysymys "mikä pysäyttää tämän?" on yksi ehdollinen kaari, jolle voi kirjoittaa testin. Askelraja on varaverkko, ei suunniteltu loppuehto.
+
+## 16.5 Tietograafit
+
+Sana graafi tarkoittaa tekoälyjärjestelmissä myös **tietograafia** (knowledge graph): verkkoa, jonka solmut ovat toimijoita tai käsitteitä ja kaaret niiden välisiä suhteita. GraphRAG käyttää tietograafia hakuun. Kielimalli poimii lähdeaineistosta tietograafin, jakaa sen läheisesti toisiinsa liittyvien käsitteiden yhteisöiksi ja kirjoittaa jokaisesta yhteisöstä tiivistelmän. Kysymykseen vastataan map-reduce-periaatteella: jokaisesta tiivistelmästä tehdään osavastaus, ja osavastaukset kootaan lopulliseksi vastaukseksi <Reference id="edge2024" />.
+
+Menetelmä on tarkoitettu koko aineistoa koskeviin kysymyksiin, kuten "mitkä ovat aineiston pääteemat?". Tavallinen RAG (luku 5) epäonnistuu niissä, koska vastaus ei ole missään yksittäisessä palassa. Noin miljoonan tokenin aineistoilla GraphRAG tuotti kattavampia ja monipuolisempia vastauksia kuin yksinkertainen RAG <Reference id="edge2024" />. Hinta maksetaan indeksoinnissa: kielimalli käy läpi koko aineiston ennen ensimmäistä kysymystä.
+
+## 16.6 Botin käyttöönotto
+
+<div data-attn="vinkki:botin-kayttoonotto">
+
+1. **Yksi botti, yksi työ.** Kirjaa, mihin botti vastaa ja mihin ei, ja kuka omistaa kunkin työvaiheen (16.3).
+2. **Kapeat laukaisimet.** Ajasta harvaan, kuuntele vain mainintoja tai avainsanoja ja laske herätykset vuorokaudessa (16.2).
+3. **Silmukan katkaisu koodissa.** Hyppyraja, vastaus vain osoitettuun viestiin ja yksi vastaus viestiä kohden (16.3).
+4. **Hyväksyntä ulospäin näkyville toimille.** Lähetys, julkaisu, osto, poisto ja tuotantomuutokset odottavat ihmistä <Reference id="xai-bot-approvals" />.
+5. **Oikeudet ympäristön mukaan.** Jos botit jakavat koneen tai tunnukset, ne ovat yksi tietoturva-alue. Erota arkaluonteinen työ omaan tiliinsä tai ympäristöönsä (luku 15).
+6. **Kokeile ennen ajastusta.** Tee työ kerran turvallisella syötteellä ja tarkista ensimmäinen ajastettu ajo <Reference id="xai-bot-routines" />.
+7. **Seuraa kulutusta.** Hälytä, kun herätysten tai viestien määrä ylittää odotetun.
+
+</div>
+
+## Sudenkuopat
+
+- **Kiitossilmukka.** Kaksi kohteliasta bottia vastaa toisilleen loputtomiin, ja jokainen vastaus maksaa.
+- **Kuuntelija jokaiselle viestille.** Vilkas kanava herättää botin jatkuvasti.
+- **Erilliset botit tietoturvarajana.** Jaettu kone ja jaetut tunnukset tekevät boteista yhden alueen.
+- **Ohje silmukan katkaisijana.** Kehotteen sääntö "älä vastaa boteille" on ohje; hyppyraja koodissa on pakote.
+- **Toisen botin teksti ohjeena.** Toisen botin viesti on epäluotettavaa sisältöä, vaikka se tulisi omasta ryhmästä.
+
+<WhyItMatters>
+  Botti on agentti, jolla on herätyskello. Jokainen herätys on mallikutsu, jokainen vastaus voi herättää toisen botin, ja jokainen luettu viesti voi sisältää ohjeita. Siksi botin suunnittelu alkaa kahdesta kysymyksestä: mikä sen herättää ja mikä sen pysäyttää.
+</WhyItMatters>
+
+<ChapterQuiz chapterSlug="16-botit-ja-graafit" />

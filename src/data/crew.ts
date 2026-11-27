@@ -210,4 +210,35 @@ export const LINES: Record<string, Line[]> = {
     h('Viittaus {color.accent} sitoo painikkeen merkitykseen eikä arvoon. Kun korostusväri vaihtuu, painike seuraa ilman muutoksia komponenttiin.', 'Ktesibios'),
     y('Kontrastitesti tarkistaa vain parit, jotka joku listasi. Lisää testiin uusi pari aina, kun lisäät uuden käyttötarkoituksen.', 'Heron'),
   ],
+
+  // Luku 16: botit, bottisilmukat ja graafit
+  'ch:ai-architecture/16-botit-ja-graafit': [
+    k('Tavallinen ensimmäinen bugi: botti vastaa omaan viestiinsä, koska se ei tarkista lähettäjää. Tarkista lähettäjä ennen kuin teet mitään muuta.'),
+    h('Piirrä botista ensin kaksi listaa: mikä sen herättää ja mikä sen pysäyttää. Jos jälkimmäinen lista on lyhyempi, aloita siitä.', 'Ktesibios'),
+    y('Botti, joka ottaa työtä oma-aloitteisesti, tarvitsee selvät rajat sille, mitä se saa tehdä kysymättä. Muuten aloite on vain uusi herätyslähde.', 'Heron'),
+  ],
+  'demo:BotLoopSimulator': [
+    k('Kytke pelkkä hyppyraja päälle kuudella botilla. Ketju pysähtyy kolmannella kierroksella, mutta sitä ennen syntyy 186 viestiä.'),
+    h('Haarautuminen ratkaisee kasvun. Kun botille vastataan vain maininnasta, jokainen viesti herättää enintään yhden vastauksen, ja kasvu muuttuu lineaariseksi.', 'Ktesibios'),
+    y('Malli olettaa pahimman tapauksen. Todelliset botit vastaavat harvemmin, mutta suunnittele suojat pahimman mukaan: yksi poikkeava botti riittää käynnistämään ketjun.', 'Heron'),
+  ],
+  'fig:BotGraphDiagram': [
+    h('Kirjoita testi Suodata-solmun kaarelle: botin viesti ilman mainintaa ja täysi hyppylaskuri vievät molemmat loppuun.'),
+    k('Askelraja on varaverkko. Jos graafisi törmää siihen tuotannossa, loppuehto puuttuu.', 'Heron'),
+  ],
+  'vinkki:grok-bot': [
+    k('Jos tarvitset kaksi bottia, joiden ei pidä nähdä toistensa tiedostoja, ne tarvitsevat eri ympäristön. Eri nimi ei riitä.'),
+    h('Käytä Vaultia tai salattua lomaketta tunnuksille. Salasana tai API-avain tavallisessa chatissa päätyy keskusteluhistoriaan.', 'Ktesibios'),
+    y('Automaattinen arvio on itsekin malli. Pidä peruuttamattomat toimet hyväksynnän takana, vaikka arvio vaikuttaisi luotettavalta.', 'Heron'),
+  ],
+  'vinkki:bottisilmukka': [
+    h('Hyppylaskuri kulkee viestin mukana, ei botin muistissa. Muuten kaksi bottia laskevat omia laskureitaan eivätkä koskaan saavuta rajaa.'),
+    k('Kiitos on tyypillinen silmukan polttoaine. Kerro botille, ettei kuittausta tarvitse kuitata.', 'Heron'),
+    y('Jokainen keino rajaa eri ulottuvuutta. Yksi keino yksin jättää aina jonkin suunnan auki.', 'Ktesibios'),
+  ],
+  'vinkki:botin-kayttoonotto': [
+    k('Aloita botti lukutehtävillä ja luonnoksilla. Kun luonnokset ovat pitkään olleet oikein ilman korjauksia, voit harkita lähettämistä.'),
+    h('Laske ennen ajastusta: herätykset vuorokaudessa kertaa syötetokenit herätystä kohden. Luku kertoo, kannattaako rutiini.', 'Ktesibios'),
+    y('Kirjaa jokaiselle botille omistaja. Botti, jota kukaan ei omista, jää ajamaan, kun kaikki ovat unohtaneet sen.', 'Heron'),
+  ],
 };

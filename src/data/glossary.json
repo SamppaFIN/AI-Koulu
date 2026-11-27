@@ -278,5 +278,13 @@
   { "id": "a2a", "term": "A2A (Agent2Agent)", "shortDef": "Avoin protokolla, jolla eri järjestelmien agentit löytävät toisensa, viestivät ja asioivat keskenään. Täydentää MCP:tä.",
     "fullDef": "A2A yhtenäistää agenttien välisen viestinnän samaan tapaan kuin MCP yhtenäistää agentin ja työkalujen välisen yhteyden. Google lahjoitti protokollan Linux Foundationille kesäkuussa 2025, ja vakaa versio 1.0 julkaistiin maaliskuussa 2026.",
     "examples": ["Hankinta-agentti pyytää toisen yrityksen varastoagentilta saatavuustiedon A2A:n kautta"],
-    "relatedTerms": ["mcp", "agent"], "chapter": "ai-architecture/15-autonomiset-agentit", "difficulty": "intermediate" }
+    "relatedTerms": ["mcp", "agent"], "chapter": "ai-architecture/15-autonomiset-agentit", "difficulty": "intermediate" },
+  { "id": "bot-loop", "term": "Bottisilmukka", "shortDef": "Ketju, jossa botin vastaus herättää toisen botin ja sen vastaus taas ensimmäisen ilman ihmistä välissä.",
+    "fullDef": "Jos n bottia vastaa jokaiseen toisen botin viestiin, yksi viesti herättää n − 1 vastausta, ja viestien määrä kasvaa joka kierroksella. Silmukka katkaistaan rakenteella: yksi omistaja, vastaus vain osoitettuun viestiin, hyppyraja ja yksi vastaus viestiä kohden. Kehotteen kielto on ohje, ei pakote.",
+    "examples": ["Kaksi bottia kiittävät toisiaan vuorotellen loputtomiin"],
+    "relatedTerms": ["agent-loop", "agent", "prompt-injection"], "chapter": "ai-architecture/16-botit-ja-graafit", "difficulty": "intermediate" },
+  { "id": "state-graph", "term": "Tilagraafi", "shortDef": "Agentin tai botin ohjausrakenne, jossa solmut tekevät työn, kaaret valitsevat seuraavan solmun ja yhteinen tila kulkee solmulta toiselle.",
+    "fullDef": "Tilagraafi tekee silmukan näkyväksi: ehdollinen kaari valitsee tilan perusteella seuraavan solmun, ja silmukan katkaisu on kaari loppuun. Tarkistuspisteet tallentavat tilan, joten ajo voi pysähtyä ihmisen hyväksyntään ja jatkua. Esimerkiksi LangGraph toteuttaa tämän mallin.",
+    "examples": ["Suodata-solmun ehdollinen kaari vie loppuun, jos hyppylaskuri on täynnä"],
+    "relatedTerms": ["agent-loop", "prompt-chaining", "routing-pattern"], "chapter": "ai-architecture/16-botit-ja-graafit", "difficulty": "intermediate" }
 ]

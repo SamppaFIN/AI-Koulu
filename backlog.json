@@ -76,7 +76,8 @@
         "STORY-007",
         "STORY-008",
         "STORY-009",
-        "STORY-020"
+        "STORY-020",
+        "STORY-022"
       ],
       "progress": 22
     },
@@ -609,6 +610,30 @@
         "Demon luvut tulevat luvun kaavasta, luvun esimerkistä tai käyttäjän syötteestä, ja kaavat on testattu lukujen esimerkeillä",
         "Jokainen demo reagoi syötteeseen ja on käytettävissä näppäimistöllä ja mobiilissa ilman vaakavieritystä",
         "Insinööreillä on jokaiselle uudelle demolle vinkit"
+      ],
+      "progress": 100,
+      "linked": {
+        "plan": null,
+        "implementation": null,
+        "testing": null
+      }
+    },
+    {
+      "id": "STORY-022",
+      "epic": "EPIC-002",
+      "title": "Botit, bottisilmukat ja graafit",
+      "type": "story",
+      "narrative": "Lukijana haluan ymmärtää, miten pysyvät botit kuten Grok Bot toimivat, miten bottien väliset silmukat syntyvät ja katkaistaan, ja miten silmukan voi mallintaa graafina, jotta osaan rakentaa botin, joka ei kuluta budjettia eikä toimi epäluotettavan sisällön ohjeilla.",
+      "effort": "M",
+      "depends_on": [
+        "STORY-020"
+      ],
+      "status": "review",
+      "acceptance_criteria": [
+        "Grok Botin rakenne, rajat ja turvallisuushuomiot on kuvattu lähteineen (tilanne 11/2026)",
+        "Bottisilmukan kasvu on johdettu kaavana ja katkaisukeinot on eritelty",
+        "Tilagraafi (solmut, ehdolliset kaaret, tarkistuspisteet, askelraja) ja GraphRAG on mainittu lähteineen",
+        "Luvussa on demo, joka näyttää katkaisukeinojen vaikutuksen, ja kaavan testi"
       ],
       "progress": 100,
       "linked": {

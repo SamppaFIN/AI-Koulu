@@ -68,3 +68,30 @@ export function hslToRgb(h: number, s: number, l: number): [number, number, numb
   return [f(0), f(8), f(4)];
 }
 export const toHex = (rgb: number[]) => "#" + rgb.map((v) => Math.round(Math.min(1, Math.max(0, v)) * 255).toString(16).padStart(2, "0")).join("");
+
+// Luku 16.3: bottisilmukka kierroksittain. Ihminen kirjoittaa yhden viestin (kierros 0). Pahimmassa tapauksessa
+// jokainen botti vastaa jokaiseen toisen lähettämään viestiin, ja jokainen vastaus mainitsee seuraavan botin.
+// Suojat: owner = vain botti 0 vastaa ihmiselle; mentionOnly = botille vastataan vain maininnasta; hopLimit = laskurin raja.
+export type BotMsg = { from: number; mention: number; hops: number }; // from −1 = ihminen
+export function botLoop(o: { bots: number; rounds: number; owner: boolean; mentionOnly: boolean; hopLimit: number | null; cap?: number }) {
+  const cap = o.cap ?? 100_000, perRound: number[] = [];
+  let prev: BotMsg[] = [{ from: -1, mention: -1, hops: 0 }], last: BotMsg[] = [];
+  for (let k = 1; k <= o.rounds; k++) {
+    const next: BotMsg[] = [];
+    for (const m of prev) {
+      if (o.hopLimit !== null && m.hops >= o.hopLimit) continue;
+      for (let b = 0; b < o.bots; b++) {
+        if (b === m.from) continue;
+        if (m.from === -1 && o.owner && b !== 0) continue;
+        if (m.from !== -1 && o.mentionOnly && m.mention !== b) continue;
+        next.push({ from: b, mention: (b + 1) % o.bots, hops: m.hops + 1 });
+        if (next.length >= cap) break;
+      }
+      if (next.length >= cap) break;
+    }
+    perRound.push(next.length);
+    if (next.length) last = next;
+    prev = next;
+  }
+  return { perRound, total: perRound.reduce((a, b) => a + b, 0), last };
+}

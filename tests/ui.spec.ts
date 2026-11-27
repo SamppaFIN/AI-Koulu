@@ -13,7 +13,7 @@ const hydrated = async (page: Page, sel: string) => {
 };
 
 test.describe("Perusta", () => {
-  for (const path of ["", "ai-architecture/03-kontekstin-hallinta/", "ai-architecture/15-autonomiset-agentit/", "aikakehae/", "sanasto/", "haku/"]) {
+  for (const path of ["", "ai-architecture/03-kontekstin-hallinta/", "ai-architecture/15-autonomiset-agentit/", "ai-architecture/16-botit-ja-graafit/", "aikakehae/", "sanasto/", "haku/"]) {
     test(`ei konsolivirheitä, ulkoisia pyyntöjä eikä vaakavieritystä: /${path}`, async ({ page }) => {
       const errors: string[] = [], external: string[] = [];
       page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
@@ -231,6 +231,7 @@ const DEMO_PAGES: [string, string, "range" | { click: string } | "radio"][] = [
   ["ai-architecture/13-luotettavuus/", "BackoffSimulator", "range"],
   ["ai-architecture/14-viitearkkitehtuurit/", "ArchitecturePicker", { click: "Tehtävä vaatii useita askeleita" }],
   ["ai-architecture/15-autonomiset-agentit/", "ChainReliability", "range"],
+  ["ai-architecture/16-botit-ja-graafit/", "BotLoopSimulator", { click: "Yksi omistaja vastaa ihmiselle" }],
   ["ui-ux/01-hcd/", "ProblemDiscovery", "range"],
   ["ui-ux/06-modern-ui/", "ContainerQueryDemo", "range"],
   ["ui-ux/07-ai-ux/", "StreamingDemo", "range"],

@@ -1,0 +1,17 @@
+---
+import Flow from "../diagrams/Flow.astro";
+---
+<div data-attn="fig:BotGraphDiagram">
+  <Flow
+    caption="Botti tilagraafina. Solmut tekevät työn, ja ehdolliset kaaret päättävät, mitä ajetaan seuraavaksi. Silmukan katkaisu on Suodata-solmusta lähtevä kaari loppuun."
+    lanes={[
+      { steps: [
+        { title: "Herätys", text: "Käyttäjän viesti, rutiinin aikataulu, tapahtuma tai toisen botin viesti", kind: "data" },
+        { title: "Suodata", text: "Onko viesti osoitettu tälle botille? Onko lähettäjä botti? Onko hyppylaskuri alle rajan? Jos ei, kaari vie loppuun.", kind: "process" },
+        { title: "Agenttisilmukka", text: "Malli ja työkalut yhden herätyksen sisällä (luku 8)", kind: "model" },
+        { title: "Hyväksyntä", text: "Ulospäin näkyvä toimi keskeyttää graafin ja odottaa ihmistä", kind: "tool" },
+        { title: "Vastaa ja tallenna", text: "Vastaus tallennetaan alkuperäisen viestin avaimella; tarkistuspiste tallentaa tilan", kind: "store" },
+      ], loop: "Vastaus voi herättää toisen botin, jolloin ketju palaa Herätys-solmuun. Ilman Suodata-solmun ehtoa graafi pyörii askelrajaan asti." },
+    ]}
+  />
+</div>
