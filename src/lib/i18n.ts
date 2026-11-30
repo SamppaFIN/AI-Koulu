@@ -27,7 +27,7 @@ const VENUE_EN: [RegExp, string][] = [
   [/päivitetty/g, "updated"], [/sivu estää automaattisen haun; sisältö tarkistettu hakukoneen otteista ja swebench\.comista/g, "the page blocks automated fetching; content checked from search engine excerpts and swebench.com"],
   [/sivu estää automaattisen haun; sisältö tarkistettu hakukoneen otteista/g, "the page blocks automated fetching; content checked from search engine excerpts"],
   [/työluonnos 10\.9\.2026/g, "working draft 2026-09-10"], [/asetustekstin toisinto/g, "copy of the regulation text"], [/\(tila: /g, "(status: "],
-  [/\(marraskuu 2026\)/g, "(November 2026)"], [/\(11\.8\.2026\)/g, "(2026-08-11)"], [/\(20\.11\.2026\)/g, "(2026-11-20)"],
+  [/\(marraskuu 2026\)/g, "(November 2026)"], [/\(syyskuu 2026\)/g, "(September 2026)"], [/\(11\.8\.2026\)/g, "(2026-08-11)"], [/\(20\.11\.2026\)/g, "(2026-11-20)"],
 ];
 export function refIn<T extends Ref>(r: T, lang: Lang): T {
   if (lang === "fi") return r;

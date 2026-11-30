@@ -3,7 +3,7 @@
     "schema_version": "1.2",
     "generated_at": "2026-11-30T19:51:16Z",
     "generated_by": "Väinämöinen (Claude Opus 5.5), editointikierros 11/2026",
-    "git_commit": "10b9e81",
+    "git_commit": "5fd0d49",
     "git_branch": "uudistus-2026-11",
     "language": "fi",
     "priority_scale": {
@@ -11,7 +11,8 @@
       "P2": "Normaali järjestys",
       "P3": "Voi odottaa; ei vaikuta lukijaan"
     },
-    "progress_rule": "Epicin progress on sen tarinoiden progress-arvojen keskiarvo. Tarina on done vasta, kun Infinite on hyväksynyt sen testitiketin."
+    "progress_rule": "Epicin progress on sen tarinoiden progress-arvojen keskiarvo. Tarina on done vasta, kun Infinite on hyväksynyt sen testitiketin.",
+    "generated": "2026-11-30"
   },
   "project": {
     "name": "AI-Koulu",
@@ -149,7 +150,7 @@
         "STORY-027",
         "STORY-028"
       ],
-      "progress": 80
+      "progress": 100
     }
   ],
   "stories": [
@@ -806,16 +807,16 @@
       "depends_on": [
         "STORY-022"
       ],
-      "status": "todo",
+      "status": "review",
       "acceptance_criteria": [
         "Luvun 16.1 Grok Bot -tiedot on tarkistettu lähteistä, ja muuttuneet tiedot on korjattu lähteineen",
         "Issue #2 on suljettu viittauksella lukuun 16"
       ],
-      "progress": 0,
+      "progress": 100,
       "linked": {
         "plan": "PLAN-001",
         "implementation": "TICKET-IMPL-005",
-        "testing": null
+        "testing": "TICKET-TEST-009"
       }
     },
     {
@@ -956,7 +957,7 @@
       "id": "TICKET-IMPL-005",
       "story": "STORY-027",
       "title": "Grok Bot -tietojen tarkistus",
-      "status": "todo",
+      "status": "done",
       "files": [
         "src/content/ai-architecture/16-botit-ja-graafit.mdx",
         "src/content/en/ai-architecture/16-botit-ja-graafit.mdx",
@@ -1503,6 +1504,62 @@
           },
           {
             "item": "Tilat vastaavat todellisuutta",
+            "checked": false
+          }
+        ],
+        "decision": null,
+        "signed_by": null,
+        "date": null
+      }
+    },
+    {
+      "id": "TICKET-TEST-009",
+      "story": "STORY-027",
+      "implementation_ticket": "TICKET-IMPL-005",
+      "status": "review",
+      "fix_summary": {
+        "problem_and_root_cause": "Issue #2 pyysi Grok Bot -osiota; se on luvun 16 osiossa 16.1 (julkaistu mainiin 679bea9). Faktantarkistus 30.11.2026 xAI:n dokumentaatiota ja uutisia vasten: väite \"versio 1.0 toi Team Botsit\" oli väärin, koska Team Bots tuli julkiseen betaan jo syyskuussa 2026; 1.0 vei botit Slackiin, Microsoft Teamsiin ja videopuheluihin ja toi oma-aloitteiset botit. Korjattu suomeksi ja englanniksi, uusi lähde xai-team-bots. Muut väitteet täsmäsivät: beta 11.8.2026, yhteinen pilvikone eikä tietoturvarajaa, 50 rutiinia ja 5 minuutin väli, 2–6 botin ryhmä, Auto Review ei laske sähköpostin tai verkkosivun tekstiä pyynnöksi, rutiinien sähköpostit jäävät luonnoksiksi, botti tarjoaa ensin ja kysyy ennen riskialttiita toimia. Rajat 300 ja 200 ajoa tunnissa löytyivät vain toisen käden lähteistä, koska docs.x.ai-sivun suora haku vaati hyväksyntää, jota ei saatu.",
+        "files_changed": [
+          "src/content/ai-architecture/16-botit-ja-graafit.mdx",
+          "src/content/en/ai-architecture/16-botit-ja-graafit.mdx",
+          "src/data/references.json",
+          "src/lib/i18n.ts"
+        ]
+      },
+      "ai_testing": {
+        "environment": "Linux, Node 22, Chromium (Playwright)",
+        "tooling": "Vitest, Playwright, @axe-core/playwright",
+        "cases": [
+          {
+            "steps": "Faktantarkistus: x.ai/news, docs.x.ai/grok-bot, cursor.com/help/grok-bot (hakukoneen otteet)",
+            "expected": "Luvun 16.1 väitteet vastaavat lähteitä",
+            "result": "Team Bots -ajoitus korjattu, muut täsmäävät",
+            "outcome": "pass"
+          },
+          {
+            "steps": "npm test (luvut, englanti, toistot, lähteet)",
+            "expected": "Kaikki läpi",
+            "result": "48/48",
+            "outcome": "pass"
+          },
+          {
+            "steps": "npx playwright test (UI + axe, desktop ja mobiili, molemmat kielet)",
+            "expected": "Kaikki läpi",
+            "result": "265 läpi, 5 ohitettu",
+            "outcome": "pass"
+          }
+        ],
+        "console_findings": [],
+        "screenshots": []
+      },
+      "human_acceptance": {
+        "checked_items": [
+          {
+            "item": "Luvun 16.1 Grok Bot -tiedot vastaavat xAI:n nykyistä dokumentaatiota",
+            "checked": false
+          },
+          {
+            "item": "Issue #2 on suljettu viittauksella lukuun 16",
             "checked": false
           }
         ],

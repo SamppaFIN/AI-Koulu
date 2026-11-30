@@ -194,7 +194,7 @@ kertaus, ei ainoa paikka.
 {
   "size_class": "Pieni",
   "users": "Ei mitattu (ei analytiikkaa). Julkinen staattinen sivusto.",
-  "data_volume": "25 MDX-lukua (AI 16, UI/UX 9) suomeksi ja englanniksi, glossary.json 72 termiä, quizzes.json 85 visaa (kumpikin myös englanniksi), references.json 178 lähdettä. Kasvaa lukujen mukana.",
+  "data_volume": "25 MDX-lukua (AI 16, UI/UX 9) suomeksi ja englanniksi, glossary.json 72 termiä, quizzes.json 85 visaa (kumpikin myös englanniksi), references.json 179 lähdettä. Kasvaa lukujen mukana.",
   "availability": "GitHub Pagesin taso, ei omaa vaatimusta",
   "performance_target": "Core Web Vitals hyvällä tasolla: LCP < 2,5 s, INP < 200 ms, CLS < 0,1. Sivusto opettaa nämä luvussa ui-ux/05, joten sen pitää itse läpäistä ne.",
   "outlook_12m": "Sisältö päivitetään noin puolen vuoden välein mallimaiseman mukana"
