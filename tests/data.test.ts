@@ -200,3 +200,17 @@ describe("backlog", () => {
     }
   });
 });
+
+// Termilista (CLAUDE.md, sääntö 10): kielletyt muodot sisällössä, datassa ja käyttöliittymän teksteissä
+describe("termit", () => {
+  const files = (dir: string, re: RegExp): string[] => fs.readdirSync(dir, { recursive: true }).map(String).filter((f) => re.test(f)).map((f) => path.join(dir, f));
+  const fi = [...files("src/content", /\.mdx$/).filter((f) => !f.includes(`${path.sep}en${path.sep}`)), ...files("src/data", /\.(json|ts)$/).filter((f) => !f.includes(`${path.sep}en${path.sep}`) && !f.endsWith("references.json")), ...files("src/components", /\.(astro|tsx)$/), ...files("src/pages", /\.astro$/), ...files("src/layouts", /\.astro$/)];
+  const en = [...files("src/content/en", /\.mdx$/), ...files("src/data/en", /\.(json|ts)$/)];
+  const WRONG_FI: [RegExp, string][] = [[/kontekstiikkun/i, "konteksti-ikkuna"], [/kompaktoi/i, "tiivistys"], [/ajoympäristö[^.\n]*\bharness/i, "valjaat"], [/\bprompti(?!ng)/i, "kehote"]];
+  const WRONG_EN: [RegExp, string][] = [[/runtime[^.\n]*\bharness/i, "harness"], [/context-window\b(?!")/i, "context window"]];
+  const hits = (list: string[], wrong: [RegExp, string][]) => list.flatMap((f) => fs.readFileSync(f, "utf8").split("\n").map((line, i) => ({ f, i, line })))
+    .filter(({ line }) => !/^tags:/.test(line))
+    .flatMap(({ f, i, line }) => wrong.filter(([re]) => re.test(line)).map(([re, right]) => `${f}:${i + 1} ${re} → ${right}`));
+  it("suomenkielisessä sisällössä ei ole kiellettyjä termimuotoja", () => expect(hits(fi, WRONG_FI)).toEqual([]));
+  it("englanninkielisessä sisällössä ei ole kiellettyjä termimuotoja", () => expect(hits(en, WRONG_EN)).toEqual([]));
+});

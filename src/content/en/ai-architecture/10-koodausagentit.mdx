@@ -13,7 +13,7 @@ This chapter uses Claude Code as the example; it became generally available in M
 
 ## 10.1 The model and its environment
 
-A coding agent has two parts: the model, which reasons, and the **agentic harness**, which provides the tools and manages what the model sees in its context <Reference id="claude-code-how" lang="en" />. The tools fall into five groups:
+A coding agent has two parts: the model, which reasons, and the <TermTooltip term="harness" lang="en">**harness**</TermTooltip> (agentic harness), which provides the tools and manages what the model sees in its context <Reference id="claude-code-how" lang="en" />. The tools fall into five groups:
 
 | Group | What the agent can do |
 |---|---|
@@ -58,11 +58,11 @@ The instruction file is loaded for every task, so each line takes a little of th
 The Claude Code documentation divides instructions into two kinds <Reference id="claude-code-best-practices" lang="en" />:
 
 - **Guidance** (non-deterministic): a prompt, `CLAUDE.md` or a skill. The model reads the guidance and decides how to act. Current models usually follow instructions, but there is no guarantee.
-- **Enforcement** (deterministic): a hook, a deny rule or a managed setting. The runtime executes it every time regardless of what the model decided.
+- **Enforcement** (deterministic): a hook, a deny rule or a managed setting. The harness executes it every time regardless of what the model decided.
 
 Most rules belong in guidance, because they have exceptions and the model sees the situation better than a rule written in advance. Enforcement is for a rule with no exceptions at all, such as "never read the .env file". If a line in the instruction file is forgotten again and again even when you emphasise it, it probably belongs in enforcement <Reference id="claude-code-best-practices" lang="en" />.
 
-A **hook** is a handler, most often a shell command, that runs automatically at a certain point in the agent's life cycle, for example before a tool call (`PreToolUse`) or after it (`PostToolUse`). The runtime gives the hook the event's details in JSON. If a `PreToolUse` hook ends with exit code 2, the tool call is blocked, and the message on standard error is passed to the model <Reference id="claude-code-hooks" lang="en" />:
+A **hook** is a handler, most often a shell command, that runs automatically at a certain point in the agent's life cycle, for example before a tool call (`PreToolUse`) or after it (`PostToolUse`). The harness gives the hook the event's details in JSON. If a `PreToolUse` hook ends with exit code 2, the tool call is blocked, and the message on standard error is passed to the model <Reference id="claude-code-hooks" lang="en" />:
 
 ```bash
 #!/bin/bash

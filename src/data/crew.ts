@@ -46,7 +46,7 @@ export const LINES: Record<string, Line[]> = {
   'ch:ai-architecture/03-kontekstin-hallinta': [
     k('Yleinen virhe: aikaleima järjestelmäkehotteen alussa. Etuliite muuttuu joka kutsulla, eikä välimuisti osu koskaan.'),
     h('Siirrä muuttuva tieto viimeiseen viestiin. Välimuisti vertaa etuliitettä, joten kaikki ennen ensimmäistä eroa voidaan lukea välimuistista.', 'Ktesibios'),
-    y('Kompaktointi on häviöllistä. Mitä tiivistelmästä puuttuu, sitä malli ei voi enää käyttää. Testaa samoilla tehtävillä ennen ja jälkeen.', 'Heron'),
+    y('Tiivistys on häviöllistä. Mitä tiivistelmästä puuttuu, sitä malli ei voi enää käyttää. Testaa samoilla tehtävillä ennen ja jälkeen.', 'Heron'),
   ],
   'demo:konteksti': [
     k('Lisää vuoroja, kunnes ikkuna täyttyy. Huomaa, että kehote kasvaa joka vuorolla, vaikka kysymys olisi lyhyt.'),

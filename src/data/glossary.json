@@ -264,7 +264,7 @@
     "examples": ["Jos horisontti kaksinkertaistuu 3,6 kuukauden välein, se kymmenkertaistuu vuodessa: 2^(12 / 3,6) ≈ 10"],
     "relatedTerms": ["eval", "agent"], "chapter": "ai-architecture/15-autonomiset-agentit", "difficulty": "intermediate" },
   { "id": "context-reset", "term": "Kontekstin nollaus", "shortDef": "Uusi agentti aloittaa tyhjällä konteksti-ikkunalla ja jatkaa edellisen jättämästä rakenteisesta luovutustiedostosta.",
-    "fullDef": "Nollaus on kompaktoinnin vaihtoehto pitkässä ajossa. Kompaktointi tiivistää keskustelun samassa istunnossa, nollaus aloittaa puhtaalta pöydältä. Nollaus vaatii, että tila on tallessa tiedostoissa, ja se lisää orkestrointia, tokeneita ja viivettä.",
+    "fullDef": "Nollaus on tiivistyksen vaihtoehto pitkässä ajossa. Tiivistys korvaa keskustelun tiivistelmällä samassa istunnossa, nollaus aloittaa puhtaalta pöydältä. Nollaus vaatii, että tila on tallessa tiedostoissa, ja se lisää orkestrointia, tokeneita ja viivettä.",
     "examples": ["Edistymisloki ja ominaisuuslista toimivat luovutustiedostoina seuraavalle istunnolle"],
     "relatedTerms": ["compaction", "context-window", "context-engineering"], "chapter": "ai-architecture/15-autonomiset-agentit", "difficulty": "intermediate" },
   { "id": "reward-hacking", "term": "Palkkiohakkerointi", "shortDef": "Agentti läpäisee tarkistuksen tekemättä varsinaista tehtävää, esimerkiksi muokkaamalla testiä tai etsimällä vastaukset.",

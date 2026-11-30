@@ -363,6 +363,21 @@ docs/tickets/testing/TICKET-TEST-NNN.json
 **Käytännössä:** Matala peittävyys, pienet hahmot, lyhyet kuplat. Luvut ja lukujärjestys ovat etusivulla ennen aikakehää.
 **Kiellettyä:** Koko näkymän täyttävä hero, sisällön päälle jäävät animaatiot ja koristeet, jotka liikkuvat lukemisen aikana.
 
+### 10. Termit
+**Sääntö:** Sama asia on joka luvussa samanniminen kuin sanastossa. Termilista on alla, ja testi (`tests/data.test.ts`, "termit") hylkää kielletyt muodot.
+**Miksi:** Issue #4: luvuissa oli rinnakkain "kontekstiikkuna" ja "konteksti-ikkuna", "kompaktointi" ja "tiivistys" sekä "ajoympäristö" ja "valjaat" samasta asiasta.
+**Käytännössä:**
+
+| Käsite | Suomeksi | Englanniksi | Ei näin |
+|---|---|---|---|
+| context window | konteksti-ikkuna | context window | kontekstiikkuna |
+| compaction | tiivistys, tiivistää | compaction | kompaktointi (sallittu vain luvun 3 tags-kentässä hakusanana) |
+| harness | valjaat | harness | ajoympäristö harnessin merkityksessä |
+| runtime, ajopaikka | ajoympäristö | runtime environment | – |
+| prompt | kehote | prompt | prompti |
+
+**Kiellettyä:** Uusi termi tai synonyymi lukuun ilman, että sanasto ja tämä lista päivitetään samalla.
+
 ## 13. Päätökset
 
 | Päivä | Päätös | Perustelu | Kuka |
@@ -400,7 +415,7 @@ docs/tickets/testing/TICKET-TEST-NNN.json
 ### Avoimet kysymykset
 
 - **Astrolabin alatulkinta:** C1 toteutetaan. Vaihto C2:een tai C3:een onnistuu tokeneita vaihtamalla, jos Infinite haluaa.
-- **Aikakehän vuodet:** tarkistettu. Adaptiivinen päättely ja kompaktointi ovat 2/2026 (Claude Opus 4.6). Käsitteiden lähteet ovat source-kentässä, mutta niitä ei ole vielä kirjattu references.jsoniin.
+- **Aikakehän vuodet:** tarkistettu. Adaptiivinen päättely ja tiivistys ovat 2/2026 (Claude Opus 4.6). Käsitteiden lähteet ovat source-kentässä, mutta niitä ei ole vielä kirjattu references.jsoniin.
 - **Storyjen pilkonta:** sisältö kirjoitettiin hyväksytyn suunnitelman mukaan suoraan storyihin 006–011, eikä niitä pilkottu erikseen.
 - **Git-tekijänimi:** julkisen repon commit-historiassa näkyy oikea nimi git-tekijänä. Vaihdetaanko `git config user.name` tuleviin committeihin?
 - **.astro-kansio** on .gitignoressa, mutta sen tiedostot ovat versionhallinnassa, joten jokainen build muuttaa niitä. Poistetaanko ne seurannasta?

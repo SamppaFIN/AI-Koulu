@@ -149,7 +149,7 @@
         "STORY-027",
         "STORY-028"
       ],
-      "progress": 20
+      "progress": 40
     }
   ],
   "stories": [
@@ -730,14 +730,14 @@
       "depends_on": [
         "STORY-023"
       ],
-      "status": "todo",
+      "status": "review",
       "acceptance_criteria": [
         "Termilista (termi ja sallitut vaihtoehdot) on CLAUDE.md:ssä",
         "\"Konteksti-ikkuna\" kirjoitetaan oikein kaikkialla, compaction on \"tiivistys\" ja harness \"valjaat\"; \"ajoympäristö\" tarkoittaa vain runtime-ympäristöä",
         "Korjaukset on tehty suomeksi ja englanniksi",
         "Testi hylkää kielletyt muodot luvuista, sanastosta, visoista ja datasta"
       ],
-      "progress": 0,
+      "progress": 100,
       "linked": {
         "plan": "PLAN-001",
         "implementation": "TICKET-IMPL-002",
@@ -916,7 +916,7 @@
       "id": "TICKET-IMPL-002",
       "story": "STORY-024",
       "title": "Termilista ja termikorjaukset",
-      "status": "todo",
+      "status": "done",
       "files": [
         "CLAUDE.md",
         "src/content/",
@@ -1263,15 +1263,54 @@
       "id": "TICKET-TEST-005",
       "story": "STORY-024",
       "implementation_ticket": "TICKET-IMPL-002",
-      "status": "todo",
+      "status": "in_progress",
       "fix_summary": {
-        "problem_and_root_cause": "Termiristiriidat luvuissa ja sanastossa.",
-        "files_changed": []
+        "problem_and_root_cause": "Termit eriytyivät, kun luvut kirjoitettiin eri aikaan: 'kontekstiikkuna' ilman yhdysmerkkiä, 'kompaktointi' ja 'tiivistys' rinnakkain sekä 'ajoympäristö' harnessin merkityksessä luvussa 10.",
+        "files_changed": [
+          "CLAUDE.md",
+          "src/content/ai-architecture/01-kielimalli.mdx",
+          "src/content/ai-architecture/02-mallimaisema.mdx",
+          "src/content/ai-architecture/03-kontekstin-hallinta.mdx",
+          "src/content/ai-architecture/07-multimodaalisuus.mdx",
+          "src/content/ai-architecture/10-koodausagentit.mdx",
+          "src/content/ai-architecture/13-luotettavuus.mdx",
+          "src/content/ai-architecture/15-autonomiset-agentit.mdx",
+          "src/content/en/ai-architecture/",
+          "src/data/aikakehae.ts",
+          "src/data/crew.ts",
+          "src/data/glossary.json",
+          "src/data/quizzes.json",
+          "src/components/demo/ContextDemo.tsx",
+          "src/layouts/Layout.astro",
+          "src/pages/index.astro",
+          "src/pages/haku.astro",
+          "tests/data.test.ts",
+          "tests/ui.spec.ts"
+        ]
       },
       "ai_testing": {
         "environment": "Linux, Node 22, Chromium (Playwright)",
         "tooling": "Vitest, Playwright, @axe-core/playwright",
-        "cases": [],
+        "cases": [
+          {
+            "steps": "npm test (termit)",
+            "expected": "Kielletyt muodot eivät löydy suomenkielisestä eikä englanninkielisestä sisällöstä",
+            "result": "42/42 läpi",
+            "outcome": "pass"
+          },
+          {
+            "steps": "Mutaatio: ennen korjauksia ajettu testi",
+            "expected": "Testi löytää vanhat muodot",
+            "result": "Löysi mm. glossary.jsonin 'few-shot-prompting'-osuman, joka ei ollut virhe; kuvio rajattiin (?!ng) ja references.json (alkuperäiset otsikot) jätettiin pois",
+            "outcome": "pass"
+          },
+          {
+            "steps": "npx playwright test tests/ui.spec.ts",
+            "expected": "Kysy-pikavalinta 'Mitä tiivistys on?' ja demon painike 'Tiivistä historia' toimivat",
+            "result": "95 läpi, 5 ohitettu",
+            "outcome": "pass"
+          }
+        ],
         "console_findings": [],
         "screenshots": []
       },

@@ -33,13 +33,13 @@
     "scenario": "Agentti on tehnyt 200 työkalukutsua, ja suurin osa historiasta on pitkiä hakutuloksia, joita ei enää tarvita.",
     "question": "Mikä menetelmä sopii tähän parhaiten?",
     "options": [
-      "Kompaktointi, koska se säilyttää kaikki yksityiskohdat",
+      "Tiivistys, koska se säilyttää kaikki yksityiskohdat",
       "Kontekstin siivous, joka poistaa vanhat työkalutulokset",
-      "Suurempi kontekstiikkuna, jolloin mitään ei tarvitse poistaa",
+      "Suurempi konteksti-ikkuna, jolloin mitään ei tarvitse poistaa",
       "Välimuistin eliniän pidentäminen tuntiin"
     ],
     "correctIndex": 1,
-    "explanation": "Kontekstin siivous karsii vanhoja työkalutuloksia, joita ei enää tarvita. Kompaktointi on häviöllistä tiivistämistä. Suurempi ikkuna lykkää ongelmaa ja kasvattaa kustannusta, ja välimuistin elinikä ei vaikuta siihen, kuinka paljon kontekstia on."
+    "explanation": "Kontekstin siivous karsii vanhoja työkalutuloksia, joita ei enää tarvita. Tiivistys on häviöllistä. Suurempi ikkuna lykkää ongelmaa ja kasvattaa kustannusta, ja välimuistin elinikä ei vaikuta siihen, kuinka paljon kontekstia on."
   },
   {
     "id": "q-01-kielimalli-1",
@@ -1096,10 +1096,10 @@
       "Kaiken, mitä agentti näkee, jotta mitään ei jää puuttumaan",
       "Vain epäonnistumiset",
       "Strategiat, suunnitelmat ja testatut säännöt; ei tilaa, jonka agentti voi lukea suoraan ympäristöstä",
-      "Ei mitään: kompaktointi korvaa muistin"
+      "Ei mitään: tiivistys korvaa muistin"
     ],
     "correctIndex": 2,
-    "explanation": "Ympäristöstä luettava tila vanhenee muistissa ja vie tilaa. Anthropicin kokeissa pelkkien epäonnistumisten kirjaaminen pienensi muistin hyötyä. Kompaktointi toimii vain yhden istunnon sisällä."
+    "explanation": "Ympäristöstä luettava tila vanhenee muistissa ja vie tilaa. Anthropicin kokeissa pelkkien epäonnistumisten kirjaaminen pienensi muistin hyötyä. Tiivistys toimii vain yhden istunnon sisällä."
   },
   {
     "id": "q-ai16-1",

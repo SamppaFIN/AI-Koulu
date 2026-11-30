@@ -101,7 +101,7 @@ Sama ajatus toistuu OpenAI:n Codex-tiimin kokemuksissa: yksi suuri `AGENTS.md` e
 
 Kun konteksti täyttyy, vaihtoehtoja on kaksi <Reference id="anthropic-harness-design" />:
 
-- <TermTooltip term="compaction">Kompaktointi</TermTooltip> tiivistää aiemman keskustelun samassa istunnossa. Jatkuvuus säilyy.
+- <TermTooltip term="compaction">Tiivistys</TermTooltip> korvaa aiemman keskustelun tiivistelmällä samassa istunnossa. Jatkuvuus säilyy.
 - <TermTooltip term="context-reset">Kontekstin nollaus</TermTooltip> aloittaa uuden agentin tyhjällä ikkunalla ja rakenteisella luovutustiedostolla. Pöytä on puhdas, mutta orkestrointi monimutkaistuu, ja tokeneita ja aikaa kuluu enemmän.
 
 Valinta riippuu mallista. Sonnet 4.5 alkoi lopetella työtä ennenaikaisesti, kun se arvioi kontekstin olevan lopussa, joten nollaus oli välttämätön. Opus 4.5:ssä tämä käyttäytyminen oli pääosin poissa, ja nollaus jätettiin valjaista pois <Reference id="anthropic-harness-design" />. Kun vaihdat mallia, testaa siis myös, mitkä valjaiden osat ovat yhä tarpeen.

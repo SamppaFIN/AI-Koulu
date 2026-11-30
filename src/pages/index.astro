@@ -89,7 +89,7 @@ const ai = await chapters("ai-architecture", { drafts: true });
       </div>
       <form class="ask-form" action={url("haku/")} method="get" style="max-width: 560px">
         <label for="home-q" class="visually-hidden"><T fi="Hae luvuista ja sanastosta" en="Search the chapters and the glossary" /></label>
-        <input id="home-q" name="q" type="search" {...i18n("placeholder", "esim. kompaktointi", "e.g. compaction")} />
+        <input id="home-q" name="q" type="search" {...i18n("placeholder", "esim. tiivistys", "e.g. compaction")} />
         <button class="btn btn-primary" type="submit"><T fi="Hae" en="Search" /></button>
       </form>
       <p style="margin-top: 14px"><a href={url("sanasto/")}><T fi="Koko sanasto" en="Full glossary" /></a></p>

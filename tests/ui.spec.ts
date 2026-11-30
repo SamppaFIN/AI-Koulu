@@ -208,7 +208,7 @@ test.describe("Insinöörit ja Kysy", () => {
   test("Kysy vastaa paikallisesti, tuntematon kysymys saa rehellisen vastauksen, piilotus tallentuu", async ({ page }) => {
     await page.goto(""); await ready(page);
     await page.locator("#ask-btn").click();
-    await page.locator("#ask-chips button", { hasText: "kompaktointi" }).click();
+    await page.locator("#ask-chips button", { hasText: "tiivistys" }).click();
     await expect(page.locator("#ask-log li").last()).toContainText("Kontekstin hallinta");
     await page.locator("#ask-q").fill("kuinka monta kuuta Jupiterilla on");
     await page.locator("#ask-q").press("Enter");
@@ -292,7 +292,7 @@ test.describe("Aikakehä ja demot", () => {
     await expect(status).toContainText("Syöte 58 % ikkunasta");
     await page.getByRole("button", { name: "Muuta järjestelmäkehotetta" }).click();
     await expect(status).toContainText("josta välimuistista 0 %");
-    await page.getByRole("button", { name: "Kompaktoi historia" }).click();
+    await page.getByRole("button", { name: "Tiivistä historia" }).click();
     await expect(status).toContainText("josta välimuistista 22 %");
   });
 

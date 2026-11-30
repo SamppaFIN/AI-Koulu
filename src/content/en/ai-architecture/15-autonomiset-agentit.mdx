@@ -101,7 +101,7 @@ The same idea recurs in the experiences of OpenAI's Codex team: one large `AGENT
 
 When the context fills up, there are two options <Reference id="anthropic-harness-design" lang="en" />:
 
-- <TermTooltip term="compaction" lang="en">Compaction</TermTooltip> condenses the earlier conversation within the same session. Continuity is preserved.
+- <TermTooltip term="compaction" lang="en">Compaction</TermTooltip> replaces the earlier conversation with a summary within the same session. Continuity is preserved.
 - A <TermTooltip term="context-reset" lang="en">context reset</TermTooltip> starts a new agent with an empty window and a structured handoff file. The slate is clean, but orchestration becomes more complex, and more tokens and time are spent.
 
 The choice depends on the model. Sonnet 4.5 started wrapping up its work prematurely when it judged the context to be running out, so a reset was necessary. In Opus 4.5 this behaviour was largely gone, and the reset was dropped from the harness <Reference id="anthropic-harness-design" lang="en" />. So when you change models, also test which parts of the harness are still needed.

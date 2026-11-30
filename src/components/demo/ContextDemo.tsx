@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 
 // Kontekstidemo: yhden mallikutsun syöte palasina. Näyttää, miten historia kasvattaa syötettä,
-// mitä kompaktointi tekee ja mikä osa etuliitteestä voidaan lukea välimuistista.
+// mitä tiivistys tekee ja mikä osa etuliitteestä voidaan lukea välimuistista.
 // Osuudet ovat havainnollistus, eivät mittaus.
 
 const SYS = 10, TOOLS = 12, TURN = 8, SUM = 6, MSG = 4;
@@ -11,12 +11,12 @@ type Seg = { key: string; label: string; short: string; w: number; c: string; ca
 
 const TEXT = {
   fi: { sys: ["Järjestelmäkehote", "Ohje"], tools: ["Työkalujen kuvaukset", "Työkalut"], sum: ["Tiivistelmä vanhasta historiasta", "Tiiv."], turn: "Vuoro", msg: "Uusi viesti",
-    full: "Ikkuna on täynnä. Kompaktoi historia tai aloita uusi keskustelu.", prefix: "Järjestelmäkehote muuttui, joten etuliite eroaa heti alusta. Välimuisti ei osu mihinkään.",
+    full: "Ikkuna on täynnä. Tiivistä historia tai aloita uusi keskustelu.", prefix: "Järjestelmäkehote muuttui, joten etuliite eroaa heti alusta. Välimuisti ei osu mihinkään.",
     compacted: "Historia korvattiin tiivistelmällä. Vain järjestelmäkehote ja työkalut ovat ennallaan ja osuvat välimuistiin.", off: "Välimuisti on pois, joten koko syöte käsitellään joka kutsulla.",
-    filling: "Ikkuna täyttyy. Kompaktointi kannattaa pian.", hit: "Edellisen kutsun etuliite luetaan välimuistista. Vain uusin vuoro ja uusi viesti käsitellään.",
+    filling: "Ikkuna täyttyy. Tiivistys kannattaa pian.", hit: "Edellisen kutsun etuliite luetaan välimuistista. Vain uusin vuoro ja uusi viesti käsitellään.",
     title: "Kontekstidemo", note: "Osuudet ovat havainnollistus, eivät mittaus", limit: "ikkunan raja 100 %", zero: "0 %", p: (x: number) => `${x} %`,
     used: (u: number, c: number) => `Syöte ${u} % ikkunasta, josta välimuistista ${c} %.`, hist: (n: number) => `Keskusteluhistoria, ${n} ${n === 1 ? "vuoro" : "vuoroa"}`, fromCache: " · välimuistista",
-    add: "Lisää keskusteluvuoro", compact: "Kompaktoi historia", change: "Muuta järjestelmäkehotetta", cache: (on: boolean) => `Välimuisti: ${on ? "päällä" : "pois"}`, reset: "Aloita alusta" },
+    add: "Lisää keskusteluvuoro", compact: "Tiivistä historia", change: "Muuta järjestelmäkehotetta", cache: (on: boolean) => `Välimuisti: ${on ? "päällä" : "pois"}`, reset: "Aloita alusta" },
   en: { sys: ["System prompt", "Prompt"], tools: ["Tool descriptions", "Tools"], sum: ["Summary of the old history", "Sum."], turn: "Turn", msg: "New message",
     full: "The window is full. Compact the history or start a new conversation.", prefix: "The system prompt changed, so the prefix differs from the very start. The cache hits nothing.",
     compacted: "The history was replaced with a summary. Only the system prompt and the tools are unchanged and hit the cache.", off: "The cache is off, so the whole input is processed on every call.",

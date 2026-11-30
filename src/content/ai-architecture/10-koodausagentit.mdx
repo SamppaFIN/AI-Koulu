@@ -13,7 +13,7 @@ Esimerkkinä käytetään tässä luvussa Claude Codea, joka tuli yleisesti saat
 
 ## 10.1 Malli ja sen ympäristö
 
-Koodausagentissa on kaksi osaa: malli, joka päättelee, ja **ajoympäristö** (agentic harness), joka tarjoaa työkalut ja hallitsee sitä, mitä malli näkee kontekstissaan <Reference id="claude-code-how" />. Työkalut jakautuvat viiteen ryhmään:
+Koodausagentissa on kaksi osaa: malli, joka päättelee, ja <TermTooltip term="harness">**valjaat**</TermTooltip> (agentic harness), jotka tarjoavat työkalut ja hallitsevat sitä, mitä malli näkee kontekstissaan <Reference id="claude-code-how" />. Työkalut jakautuvat viiteen ryhmään:
 
 | Ryhmä | Mitä agentti voi tehdä |
 |---|---|
@@ -58,11 +58,11 @@ Ohjetiedosto ladataan joka tehtävään, joten jokainen rivi vie hieman mallin h
 Claude Coden dokumentaatio jakaa ohjeet kahteen lajiin <Reference id="claude-code-best-practices" />:
 
 - **Ohje** (ei-deterministinen): kehote, `CLAUDE.md` tai taito. Malli lukee ohjeen ja päättää, miten toimii. Nykymallit noudattavat ohjeita yleensä, mutta takuuta ei ole.
-- **Pakote** (deterministinen): hook, kieltosääntö tai hallinnoitu asetus. Ajoympäristö suorittaa sen joka kerta riippumatta siitä, mitä malli päätti.
+- **Pakote** (deterministinen): hook, kieltosääntö tai hallinnoitu asetus. Valjaat suorittavat sen joka kerta riippumatta siitä, mitä malli päätti.
 
 Valtaosa säännöistä kuuluu ohjeisiin, koska niillä on poikkeuksia ja malli näkee tilanteen paremmin kuin etukäteen kirjoitettu sääntö. Pakote on sääntöä varten, jolla ei ole yhtään poikkeusta, kuten "älä koskaan lue .env-tiedostoa". Jos ohjetiedoston rivi unohtuu yhä uudelleen, vaikka sitä korostaa, se kuuluu luultavasti pakotteeksi <Reference id="claude-code-best-practices" />.
 
-**Hook** on käsittelijä, tavallisimmin komentotulkin komento, joka ajetaan automaattisesti tietyssä kohdassa agentin elinkaarta, esimerkiksi ennen työkalukutsua (`PreToolUse`) tai sen jälkeen (`PostToolUse`). Ajoympäristö antaa hookille tapahtuman tiedot JSON-muodossa. Jos `PreToolUse`-hook päättyy paluukoodiin 2, työkalukutsu estetään, ja virhetulosteen viesti välitetään mallille <Reference id="claude-code-hooks" />:
+**Hook** on käsittelijä, tavallisimmin komentotulkin komento, joka ajetaan automaattisesti tietyssä kohdassa agentin elinkaarta, esimerkiksi ennen työkalukutsua (`PreToolUse`) tai sen jälkeen (`PostToolUse`). Valjaat antavat hookille tapahtuman tiedot JSON-muodossa. Jos `PreToolUse`-hook päättyy paluukoodiin 2, työkalukutsu estetään, ja virhetulosteen viesti välitetään mallille <Reference id="claude-code-hooks" />:
 
 ```bash
 #!/bin/bash

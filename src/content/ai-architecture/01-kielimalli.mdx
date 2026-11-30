@@ -13,7 +13,7 @@ Kielimalli laskee todennäköisyysjakauman seuraavalle tokenille sen perusteella
 
 <TermTooltip term="token">Token</TermTooltip> on tekstin pala, jonka tokenisaattori tuottaa. Tavallinen menetelmä on byte pair encoding (BPE): yleiset merkkijonot yhdistetään yhdeksi tokeniksi ja harvinaiset pilkotaan pienempiin osiin <Reference id="sennrich2016" />. Malli ei näe kirjaimia vaan tokenien numeroita.
 
-Tokenimäärä ratkaisee sekä hinnan että sen, mahtuuko teksti kontekstiikkunaan (luvut 2 ja 3). Määrä riippuu kielestä: tokenisaattori, joka on opetettu pääosin englanninkielisellä datalla, pilkkoo monia muita kieliä useampaan tokeniin saman sisällön osalta <Reference id="petrov2023" />. Mittaa siksi oma suomenkielinen aineistosi palvelun tokenilaskurilla äläkä arvioi sitä sanamäärästä.
+Tokenimäärä ratkaisee sekä hinnan että sen, mahtuuko teksti konteksti-ikkunaan (luvut 2 ja 3). Määrä riippuu kielestä: tokenisaattori, joka on opetettu pääosin englanninkielisellä datalla, pilkkoo monia muita kieliä useampaan tokeniin saman sisällön osalta <Reference id="petrov2023" />. Mittaa siksi oma suomenkielinen aineistosi palvelun tokenilaskurilla äläkä arvioi sitä sanamäärästä.
 
 Alla oleva demo on yksinkertaistettu havainnollistus pilkkomisesta. Se ei käytä minkään oikean mallin tokenisaattoria, joten sen tokenimäärät eivät vastaa todellisia.
 

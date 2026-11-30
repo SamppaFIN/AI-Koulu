@@ -1,17 +1,17 @@
 ---
 title: "Kontekstin hallinta"
-description: "Kontekstiikkuna, prompt-välimuisti, kompaktointi ja kontekstin suunnittelu: mitä yhteen mallikutsuun mahtuu ja mitä siitä maksetaan."
+description: "Konteksti-ikkuna, prompt-välimuisti, tiivistys ja kontekstin suunnittelu: mitä yhteen mallikutsuun mahtuu ja mitä siitä maksetaan."
 order: 3
 section: "Perusteet"
 part: 1
-tags: ["konteksti", "prompt-välimuisti", "kompaktointi", "tokenit"]
+tags: ["konteksti", "prompt-välimuisti", "tiivistys", "kompaktointi", "tokenit"]
 ---
 
 Kielimalli on tilaton. Se näkee vain sen, mitä sovellus lähettää yhdessä kutsussa, eikä muista edellisiä kutsuja. Kaikki, mitä mallin halutaan "muistavan", on lähetettävä uudelleen joka kerta. Tämä luku käsittelee sitä, mitä tuohon kutsuun mahtuu, mitä se maksaa ja miten sen sisältöä hallitaan.
 
-## 3.1 Kontekstiikkuna
+## 3.1 Konteksti-ikkuna
 
-<TermTooltip term="context-window">**Kontekstiikkuna**</TermTooltip> on suurin tokenimäärä, jonka malli pystyy käsittelemään yhdellä kutsulla. <TermTooltip term="token">Token</TermTooltip> on tekstin pala, jonka tokenisaattori tuottaa. Luvun 1 tokenisointidemosta näet, miten teksti pilkkoutuu.
+<TermTooltip term="context-window">**Konteksti-ikkuna**</TermTooltip> on suurin tokenimäärä, jonka malli pystyy käsittelemään yhdellä kutsulla. <TermTooltip term="token">Token</TermTooltip> on tekstin pala, jonka tokenisaattori tuottaa. Luvun 1 tokenisointidemosta näet, miten teksti pilkkoutuu.
 
 Yksi kutsu koostuu tyypillisesti viidestä osasta:
 
@@ -78,24 +78,24 @@ Välimuistin osuman voi tarkistaa vastauksen käyttötiedoista. Claude API:ssa `
 
 Muilla palveluilla välimuisti voi toimia automaattisesti ja kertoimet voivat olla erilaiset. Periaate on silti sama: pysyvä sisältö alkuun ja muuttuva loppuun.
 
-## 3.3 Kompaktointi ja kontekstin siivous
+## 3.3 Tiivistys ja kontekstin siivous
 
 Kun keskustelu kasvaa lähelle ikkunan rajaa, jotain on poistettava. Siihen on kaksi perustapaa.
 
-**Kompaktointi** tiivistää vanhan historian yhteenvedoksi. Claude API:n kompaktointi on beta-ominaisuus: kun keskustelu ylittää asetetun kynnyksen (oletuksena 150 000 tokenia), palvelu tiivistää aiemman historian ja palauttaa tiivistelmän erillisenä lohkona <Reference id="anthropic-compaction" />. Sovelluksen on lähetettävä tämä lohko takaisin seuraavassa kutsussa, eli koko vastauksen sisältö on lisättävä historiaan, ei pelkkää tekstiä.
+<TermTooltip term="compaction">**Tiivistys**</TermTooltip> korvaa vanhan historian yhteenvedolla. Claude API:n tiivistys (compaction) on beta-ominaisuus: kun keskustelu ylittää asetetun kynnyksen (oletuksena 150 000 tokenia), palvelu tiivistää aiemman historian ja palauttaa tiivistelmän erillisenä lohkona <Reference id="anthropic-compaction" />. Sovelluksen on lähetettävä tämä lohko takaisin seuraavassa kutsussa, eli koko vastauksen sisältö on lisättävä historiaan, ei pelkkää tekstiä.
 
 **Kontekstin siivous** (context editing) ei tiivistä vaan poistaa: se karsii keskustelusta vanhoja työkalujen tuloksia tai päättelylohkoja ennen kuin malli näkee kutsun <Reference id="anthropic-context-editing" />. Se sopii agenteille, joiden historia koostuu pääosin pitkistä työkalutuloksista.
 
 | Menetelmä | Mitä tekee | Mitä menetetään |
 |---|---|---|
-| Kompaktointi | Korvaa vanhan historian tiivistelmällä | Yksityiskohdat, joita tiivistelmä ei mainitse |
+| Tiivistys | Korvaa vanhan historian tiivistelmällä | Yksityiskohdat, joita tiivistelmä ei mainitse |
 | Kontekstin siivous | Poistaa vanhoja työkalutuloksia tai päättelyä | Poistettu sisältö kokonaan |
 | Haku tarpeen mukaan (RAG) | Ei tuo kaikkea kontekstiin, vaan hakee vain tarvittavan | Tieto, jota haku ei löydä |
 
 Molemmat ensimmäiset muuttavat historiaa, joten välimuisti osuu niiden jälkeen vain siihen etuliitteeseen, joka pysyi ennallaan: tyypillisesti järjestelmäkehotteeseen ja työkaluihin. Näet tämän yllä olevassa demossa.
 
 <WhyItMatters>
-  Kompaktointi on häviöllistä. Jos tiivistelmästä puuttuu käyttäjän alussa antama rajaus, malli ei voi enää noudattaa sitä. Pidä pysyvät ohjeet järjestelmäkehotteessa, jota ei tiivistetä, ja testaa samoilla tehtävillä ennen ja jälkeen kompaktoinnin.
+  Tiivistys on häviöllistä. Jos tiivistelmästä puuttuu käyttäjän alussa antama rajaus, malli ei voi enää noudattaa sitä. Pidä pysyvät ohjeet järjestelmäkehotteessa, jota ei tiivistetä, ja testaa samoilla tehtävillä ennen ja jälkeen tiivistyksen.
 </WhyItMatters>
 
 ## 3.4 Kontekstin suunnittelu
@@ -107,6 +107,6 @@ Kontekstia kannattaa suunnitella kuin tietorakennetta: mitä siihen otetaan, mis
 3. **Deterministinen sarjallistus:** sama avainjärjestys ja sama työkalulista joka kutsulla.
 4. **Vain tarvittava tieto:** haettu tieto rajataan kysymykseen, ja vanhat työkalutulokset karsitaan tai tiivistetään.
 5. **Mittaa, älä arvaa:** lue syöte-, välimuisti- ja tulostokenit vastauksen käyttötiedoista ja seuraa niitä tuotannossa.
-6. **Testaa tiivistys:** aja samat testitehtävät ennen kompaktointia ja sen jälkeen.
+6. **Testaa tiivistys:** aja samat testitehtävät ennen tiivistystä ja sen jälkeen.
 
 <ChapterQuiz chapterSlug="03-kontekstin-hallinta" />

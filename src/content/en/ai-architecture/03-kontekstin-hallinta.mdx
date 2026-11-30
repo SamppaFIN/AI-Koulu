@@ -82,7 +82,7 @@ On other services caching may work automatically and the multipliers may differ.
 
 When a conversation grows close to the window limit, something has to go. There are two basic ways to do it.
 
-**Compaction** condenses the old history into a summary. Compaction in the Claude API is a beta feature: when the conversation exceeds a set threshold (150,000 tokens by default), the service summarises the earlier history and returns the summary as a separate block <Reference id="anthropic-compaction" lang="en" />. The application must send this block back in the next call, which means the whole content of the response has to be added to the history, not just the text.
+<TermTooltip term="compaction" lang="en">**Compaction**</TermTooltip> replaces the old history with a summary. Compaction in the Claude API is a beta feature: when the conversation exceeds a set threshold (150,000 tokens by default), the service summarises the earlier history and returns the summary as a separate block <Reference id="anthropic-compaction" lang="en" />. The application must send this block back in the next call, which means the whole content of the response has to be added to the history, not just the text.
 
 **Context editing** does not summarise but removes: it prunes old tool results or reasoning blocks from the conversation before the model sees the call <Reference id="anthropic-context-editing" lang="en" />. It suits agents whose history consists mostly of long tool results.
 
