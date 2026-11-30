@@ -1,19 +1,20 @@
 import { useMemo, useState } from "react";
 import { CONCEPTS as CONCEPTS_FI, LINKS, RINGS as RINGS_FI, RING_R, angleOf, polar, type Concept } from "../../data/aikakehae";
-import { CONCEPTS_EN, RINGS_EN, sourceEn } from "../../data/en/aikakehae";
+import { CONCEPTS_EN, RINGS_EN } from "../../data/en/aikakehae";
+import { Sources, type Cite } from "./kit";
 
 // Tekoälyn aikakehä: vuosirengas, jonka käsitteet syttyvät julkaisuvuoden mukaan.
 // Kaikki tila on täällä; kehä piirretään SVG:nä, ja sama sisältö on listana näppäimistölle ja ruudunlukijalle.
 
 // lang valitsee tekstit; labelsEn antaa englanninkieliset lukuotsikot polun mukaan ("Chapter 5 · RAG")
-type Props = { base: string; published: string[]; lang?: "fi" | "en"; labelsEn?: Record<string, string> };
+type Props = { base: string; published: string[]; lang?: "fi" | "en"; labelsEn?: Record<string, string>; sources?: Record<string, Cite> };
 const CX = 450, CY = 490, LIMB = 400;
 const GOLD = "oklch(0.82 0.13 85)", HOLO = "oklch(0.84 0.11 200)", TEXT = "oklch(0.94 0.03 85)", MUTED = "oklch(0.80 0.035 85)", BG = "oklch(0.13 0.045 262)", DIM = "oklch(0.55 0.04 262)";
 const f = (v: number) => v.toFixed(1);
 
-export default function TimeDial({ base, published, lang = "fi", labelsEn = {} }: Props) {
+export default function TimeDial({ base, published, lang = "fi", labelsEn = {}, sources = {} }: Props) {
   const en = lang === "en", sfx = en ? "-en" : "";
-  const CONCEPTS = useMemo(() => (en ? CONCEPTS_FI.map((c) => ({ ...c, ...CONCEPTS_EN[c.id], source: sourceEn(c.source), chapterLabel: labelsEn[c.chapter] ?? c.chapterLabel })) : CONCEPTS_FI), [en, labelsEn]);
+  const CONCEPTS = useMemo(() => (en ? CONCEPTS_FI.map((c) => ({ ...c, ...CONCEPTS_EN[c.id], chapterLabel: labelsEn[c.chapter] ?? c.chapterLabel })) : CONCEPTS_FI), [en, labelsEn]);
   const RINGS = en ? RINGS_EN : RINGS_FI;
   const sorted = useMemo(() => [...CONCEPTS].sort((a, b) => a.y - b.y), [CONCEPTS]);
   const t = en
@@ -103,7 +104,7 @@ export default function TimeDial({ base, published, lang = "fi", labelsEn = {} }
           <h2 id={`kehae-h${sfx}`} style={{ fontSize: "1.6rem" }}>{cur.title}</h2>
           <p>{cur.text}</p>
           <p className="muted" style={{ fontSize: "0.9375rem" }}>{t.taught}: {href ? <a href={href}>{cur.chapterLabel}</a> : <>{cur.chapterLabel} ({t.soon})</>}</p>
-          <p className="muted" style={{ fontSize: "0.9375rem" }}>{t.source}: {cur.source}</p>
+          <Sources ids={cur.refs} sources={sources} label={t.source} />
           {cur.flag && <p className="chip" style={{ alignSelf: "flex-start", borderStyle: "dashed" }}>{t.flag}</p>}
         </section>
 

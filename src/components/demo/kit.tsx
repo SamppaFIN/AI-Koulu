@@ -108,3 +108,15 @@ export function Stack({ parts }: { parts: { label: string; value: number; color:
     </>
   );
 }
+
+// Lähdelinkit datasta (aikakehä, visat). Viitteet ratkaistaan Astro-puolella, ja saareke saa vain tarvitsemansa.
+export type Cite = { id: string; label: string; url: string; title: string };
+export function Sources({ ids, sources, label }: { ids?: string[]; sources: Record<string, Cite>; label: string }) {
+  const list = (ids ?? []).map((id) => sources[id]).filter(Boolean);
+  if (list.length === 0) return null;
+  return (
+    <p className="muted" style={{ fontSize: "0.875rem", margin: "0.5rem 0 0" }}>
+      {label}: {list.map((c, i) => <span key={c.id}>{i > 0 && ", "}<a className="ref" href={c.url} title={c.title}>{c.label}</a></span>)}
+    </p>
+  );
+}

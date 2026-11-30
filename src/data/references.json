@@ -63,24 +63,6 @@
     "doi": "10.48550/arXiv.2107.03374"
   },
   {
-    "id": "openai2023",
-    "authors": "OpenAI",
-    "title": "GPT-4 Technical Report",
-    "year": 2023,
-    "venue": "arXiv",
-    "url": "https://arxiv.org/abs/2303.08774",
-    "doi": "10.48550/arXiv.2303.08774"
-  },
-  {
-    "id": "anil2023",
-    "authors": "Anil, R. et al.",
-    "title": "PaLM 2 Technical Report",
-    "year": 2023,
-    "venue": "arXiv",
-    "url": "https://arxiv.org/abs/2305.10403",
-    "doi": "10.48550/arXiv.2305.10403"
-  },
-  {
     "id": "touvron2023",
     "authors": "Touvron, H. et al.",
     "title": "LLaMA: Open and Efficient Foundation Language Models",
@@ -1370,5 +1352,97 @@
     "venue": "arXiv",
     "url": "https://arxiv.org/abs/2404.16130",
     "doi": "10.48550/arXiv.2404.16130"
+  },
+  {
+    "id": "turing1950",
+    "authors": "Turing, A. M.",
+    "title": "Computing Machinery and Intelligence",
+    "year": 1950,
+    "venue": "Mind 59(236), 433–460",
+    "url": "https://doi.org/10.1093/mind/LIX.236.433",
+    "doi": "10.1093/mind/LIX.236.433"
+  },
+  {
+    "id": "rosenblatt1958",
+    "authors": "Rosenblatt, F.",
+    "title": "The perceptron: A probabilistic model for information storage and organization in the brain",
+    "year": 1958,
+    "venue": "Psychological Review 65(6), 386–408",
+    "url": "https://doi.org/10.1037/h0042519",
+    "doi": "10.1037/h0042519"
+  },
+  {
+    "id": "rumelhart1986",
+    "authors": "Rumelhart, D. E., Hinton, G. E. & Williams, R. J.",
+    "title": "Learning representations by back-propagating errors",
+    "year": 1986,
+    "venue": "Nature 323, 533–536",
+    "url": "https://doi.org/10.1038/323533a0",
+    "doi": "10.1038/323533a0"
+  },
+  {
+    "id": "krizhevsky2012",
+    "authors": "Krizhevsky, A., Sutskever, I. & Hinton, G. E.",
+    "title": "ImageNet Classification with Deep Convolutional Neural Networks",
+    "year": 2012,
+    "venue": "NeurIPS 25",
+    "url": "https://papers.nips.cc/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html"
+  },
+  {
+    "id": "mikolov2013",
+    "authors": "Mikolov, T. et al.",
+    "title": "Efficient Estimation of Word Representations in Vector Space",
+    "year": 2013,
+    "venue": "arXiv",
+    "url": "https://arxiv.org/abs/1301.3781",
+    "doi": "10.48550/arXiv.1301.3781"
+  },
+  {
+    "id": "openai-chatgpt",
+    "authors": "OpenAI",
+    "title": "Introducing ChatGPT",
+    "year": 2022,
+    "venue": "OpenAI",
+    "url": "https://openai.com/index/chatgpt/"
+  },
+  {
+    "id": "autogpt",
+    "authors": "Significant Gravitas",
+    "title": "AutoGPT",
+    "year": 2023,
+    "venue": "GitHub",
+    "url": "https://github.com/Significant-Gravitas/AutoGPT"
+  },
+  {
+    "id": "openai-function-calling",
+    "authors": "OpenAI",
+    "title": "Function calling and other API updates",
+    "year": 2023,
+    "venue": "OpenAI",
+    "url": "https://openai.com/index/function-calling-and-other-api-updates/"
+  },
+  {
+    "id": "anthropic-prompt-caching-2024",
+    "authors": "Anthropic",
+    "title": "Prompt caching with Claude",
+    "year": 2024,
+    "venue": "Anthropic",
+    "url": "https://www.anthropic.com/news/prompt-caching"
+  },
+  {
+    "id": "anthropic-claude-37",
+    "authors": "Anthropic",
+    "title": "Claude 3.7 Sonnet and Claude Code",
+    "year": 2025,
+    "venue": "Anthropic",
+    "url": "https://www.anthropic.com/news/claude-3-7-sonnet"
+  },
+  {
+    "id": "openai-codex-2025",
+    "authors": "OpenAI",
+    "title": "Introducing Codex",
+    "year": 2025,
+    "venue": "OpenAI",
+    "url": "https://openai.com/index/introducing-codex/"
   }
 ]

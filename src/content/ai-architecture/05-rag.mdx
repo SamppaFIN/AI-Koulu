@@ -38,6 +38,8 @@ Koko aineiston voi joskus lähettää kontekstissa (luku 3). Haku on silti usein
 
 **Kontekstuaalinen haku.** Yksittäinen pala menettää usein asiayhteytensä: lause "liikevaihto kasvoi 3 %" ei kerro, minkä yrityksen tai minkä vuoden luvusta on kyse. Anthropicin menetelmässä kielimalli kirjoittaa jokaiselle palalle lyhyen kuvauksen sen paikasta dokumentissa, ja kuvaus lisätään palan alkuun ennen upotusta ja BM25-indeksointia. Julkaistuissa kokeissa 20 parhaan palan joukosta puuttuvien osumien osuus pieneni 35 % kontekstuaalisilla upotuksilla, 49 %, kun mukana oli myös kontekstuaalinen BM25, ja 67 %, kun lisäksi käytettiin uudelleenjärjestystä <Reference id="anthropic-contextual-retrieval" />.
 
+Katsausartikkelissa Gao ym. kutsuvat pelkkää hae ja tuota -ketjua naiiviksi RAGiksi. Kehittynyt RAG lisää vaiheita ennen hakua ja sen jälkeen, kuten kyselyn uudelleenkirjoituksen ja uudelleenjärjestyksen, ja modulaarinen RAG kokoaa järjestelmän vaihdettavista osista <Reference id="gao2023" />.
+
 ## 5.4 Vastauksen muodostaminen
 
 Haetut palat lisätään kehotteeseen ohjeen kanssa: vastaa vain annetun aineiston perusteella, kerro lähde ja sano, jos vastausta ei löydy. Lähdeviittaus tekee vastauksesta tarkistettavan. Jos aineistoa ei löydy, rehellinen "en löydä tätä aineistosta" on parempi kuin uskottava arvaus.
@@ -58,6 +60,8 @@ Haku ja vastaus arvioidaan erikseen, koska virhe voi olla kummassa tahansa.
 | Vastaus | Relevanssi | Vastaako vastaus kysymykseen |
 
 Vastauksen mittarit voi laskea automaattisesti kielimallin avulla, esimerkiksi RAGAS-kehyksellä <Reference id="es2023" />. Automaattinen arvio on kuitenkin itsekin mittari, jonka luotettavuus tarkistetaan vertaamalla sitä ihmisen arvioihin (luku 11).
+
+Menetelmiä verrataan julkisilla testijoukoilla. Esimerkiksi Natural Questionsin kysymykset ovat oikeita Google-hakuja, ja vastaukset on merkitty Wikipedia-artikkeleista <Reference id="kwiatkowski2019" />. Julkinen testijoukko ei kuitenkaan kerro, toimiiko haku omilla dokumenteilla, joten oma testijoukko kootaan omista dokumenteista ja käyttäjien kysymyksistä.
 
 ## 5.6 Vikatilat
 

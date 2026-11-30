@@ -149,7 +149,7 @@
         "STORY-027",
         "STORY-028"
       ],
-      "progress": 60
+      "progress": 80
     }
   ],
   "stories": [
@@ -781,14 +781,14 @@
       "depends_on": [
         "STORY-025"
       ],
-      "status": "todo",
+      "status": "review",
       "acceptance_criteria": [
         "references.jsonissa ei ole lähdettä, jota ei käytetä",
         "Jokaisella aikakehän käsitteellä on ref-kenttä, joka osoittaa references.jsoniin, ja uudet lähteet on tarkistettu",
         "Visojen ja sanaston tekstiviitteet (esim. \"Zheng ym. 2023\") ovat linkkejä",
         "Testit tarkistavat edellä mainitut"
       ],
-      "progress": 0,
+      "progress": 100,
       "linked": {
         "plan": "PLAN-001",
         "implementation": "TICKET-IMPL-004",
@@ -941,7 +941,7 @@
       "id": "TICKET-IMPL-004",
       "story": "STORY-026",
       "title": "Lähteiden linkitys",
-      "status": "todo",
+      "status": "done",
       "files": [
         "src/data/references.json",
         "src/data/aikakehae.ts",
@@ -1397,15 +1397,53 @@
       "id": "TICKET-TEST-007",
       "story": "STORY-026",
       "implementation_ticket": "TICKET-IMPL-004",
-      "status": "todo",
+      "status": "review",
       "fix_summary": {
-        "problem_and_root_cause": "Osa lähteistä on vain tekstinä tai käyttämättä.",
-        "files_changed": []
+        "problem_and_root_cause": "Kuusi references.jsonin lähdettä oli käyttämättä, aikakehän lähteet olivat vapaata tekstiä (source-kenttä) ilman linkkiä, ja sanaston ja visojen viittaukset olivat tekstissä muodossa \"(Tekijä ym. vuosi)\" ilman linkkiä. Juurisyy: datalle ei ollut viitekenttää eikä testiä, joka sitoo datan references.jsoniin. Korjaus: refs-kenttä aikakehään (28/28 käsitettä), sanastoon (47 termiä) ja visoihin (49 kysymystä) molemmilla kielillä; 11 uutta tarkistettua lähdettä (Turing 1950, Rosenblatt 1958, Rumelhart 1986, Krizhevsky 2012, Mikolov 2013, ChatGPT 2022, AutoGPT 2023, OpenAI function calling 2023, Anthropic prompt caching 2024, Claude 3.7 Sonnet ja Claude Code 2025, OpenAI Codex 2025); gao2023, kwiatkowski2019, wang2023 ja xi2023 viitataan luvuissa 5 ja 8; openai2023 ja anil2023 poistettu, koska mikään väite ei nojannut niihin. Lähdelinkit ratkaistaan build-vaiheessa (src/lib/refs.ts), joten saarekkeet saavat vain tarvitsemansa viitteet.",
+        "files_changed": [
+          "src/data/references.json",
+          "src/data/aikakehae.ts, src/data/en/aikakehae.ts",
+          "src/data/glossary.json, src/data/en/glossary.json",
+          "src/data/quizzes.json, src/data/en/quizzes.json",
+          "src/lib/refs.ts (uusi)",
+          "src/components/mdx/Reference.astro",
+          "src/components/demo/kit.tsx (Sources), TimeDial.tsx, ChapterQuiz.tsx",
+          "src/components/wrappers/ChapterQuiz.astro",
+          "src/pages/aikakehae.astro, src/pages/sanasto.astro",
+          "src/content/ai-architecture/05, 08 (fi + en)",
+          "tests/data.test.ts, tests/ui.spec.ts",
+          "CLAUDE.md"
+        ]
       },
       "ai_testing": {
         "environment": "Linux, Node 22, Chromium (Playwright)",
         "tooling": "Vitest, Playwright, @axe-core/playwright",
-        "cases": [],
+        "cases": [
+          {
+            "steps": "npm test (lähdeviitteet)",
+            "expected": "Datan refs löytyvät references.jsonista, jokaisella aikakehän käsitteellä on lähde, tekstissä ei ole (Tekijä ym. vuosi) -viittauksia ja jokaiseen lähteeseen viitataan",
+            "result": "48/48 läpi",
+            "outcome": "pass"
+          },
+          {
+            "steps": "npm test (englanti)",
+            "expected": "Sanaston ja visojen refs ovat samat molemmilla kielillä",
+            "result": "läpi",
+            "outcome": "pass"
+          },
+          {
+            "steps": "Playwright: aikakehä 2017 → Seuraava käsite, sanasto #react, luvun 1 visa",
+            "expected": "Lähdelinkit Anthropic 2025, OpenAI 2025; Yao 2022; Petrov 2023",
+            "result": "läpi desktop 1440 ja mobiili 390",
+            "outcome": "pass"
+          },
+          {
+            "steps": "npx playwright test (UI + axe, molemmat kielet)",
+            "expected": "Kaikki läpi",
+            "result": "265 läpi, 5 ohitettu",
+            "outcome": "pass"
+          }
+        ],
         "console_findings": [],
         "screenshots": []
       },

@@ -11,7 +11,10 @@
       "Välimuisti tyhjenee pysyvästi koko tililtä"
     ],
     "correctIndex": 1,
-    "explanation": "Välimuisti vertaa etuliitettä. Kun jo järjestelmäkehotteen alku vaihtuu, kaikki sen jälkeen tuleva on eri merkkijono. Korjaus: siirrä aikaleima viimeiseen viestiin. Huomaa, että Claude API:ssa työkalut tulevat ennen järjestelmäkehotetta, joten niiden osuus voi silti osua, mutta keskusteluhistoria ei."
+    "explanation": "Välimuisti vertaa etuliitettä. Kun jo järjestelmäkehotteen alku vaihtuu, kaikki sen jälkeen tuleva on eri merkkijono. Korjaus: siirrä aikaleima viimeiseen viestiin. Huomaa, että Claude API:ssa työkalut tulevat ennen järjestelmäkehotetta, joten niiden osuus voi silti osua, mutta keskusteluhistoria ei.",
+    "refs": [
+      "anthropic-caching"
+    ]
   },
   {
     "id": "q-03-konteksti-2",
@@ -39,7 +42,11 @@
       "Välimuistin eliniän pidentäminen tuntiin"
     ],
     "correctIndex": 1,
-    "explanation": "Kontekstin siivous karsii vanhoja työkalutuloksia, joita ei enää tarvita. Tiivistys on häviöllistä. Suurempi ikkuna lykkää ongelmaa ja kasvattaa kustannusta, ja välimuistin elinikä ei vaikuta siihen, kuinka paljon kontekstia on."
+    "explanation": "Kontekstin siivous karsii vanhoja työkalutuloksia, joita ei enää tarvita. Tiivistys on häviöllistä. Suurempi ikkuna lykkää ongelmaa ja kasvattaa kustannusta, ja välimuistin elinikä ei vaikuta siihen, kuinka paljon kontekstia on.",
+    "refs": [
+      "anthropic-context-editing",
+      "anthropic-compaction"
+    ]
   },
   {
     "id": "q-01-kielimalli-1",
@@ -53,7 +60,10 @@
       "Tokenimäärä on kaikilla kielillä sama, joten arvio on oikea"
     ],
     "correctIndex": 1,
-    "explanation": "Pääosin englanninkielisellä datalla opetettu tokenisaattori pilkkoo monia muita kieliä useampaan tokeniin saman sisällön osalta (Petrov ym. 2023). Mittaa oma aineisto palvelun tokenilaskurilla."
+    "explanation": "Pääosin englanninkielisellä datalla opetettu tokenisaattori pilkkoo monia muita kieliä useampaan tokeniin saman sisällön osalta. Mittaa oma aineisto palvelun tokenilaskurilla.",
+    "refs": [
+      "petrov2023"
+    ]
   },
   {
     "id": "q-01-kielimalli-2",
@@ -80,7 +90,10 @@
       "API vaihtaa automaattisesti pienempään malliin"
     ],
     "correctIndex": 2,
-    "explanation": "API-versiosta 2026-10-21 alkaen Claude API palauttaa virheen, jos pyynnössä on temperature, top_p tai top_k. Vaihtelu hallitaan mittaamalla otoksilla (luku 11) ja rajaamalla tulosteen muoto (luku 4)."
+    "explanation": "API-versiosta 2026-10-21 alkaen Claude API palauttaa virheen, jos pyynnössä on temperature, top_p tai top_k. Vaihtelu hallitaan mittaamalla otoksilla (luku 11) ja rajaamalla tulosteen muoto (luku 4).",
+    "refs": [
+      "anthropic-api-2026-10-21"
+    ]
   },
   {
     "id": "q-02-mallimaisema-1",
@@ -136,7 +149,10 @@
       "API palauttaa JSONia vain lyhyille vastauksille"
     ],
     "correctIndex": 0,
-    "explanation": "Tarkista stop_reason ennen kuin luet vastauksen. Arvo max_tokens tarkoittaa, että vastaus on kesken. Nosta rajaa, pyydä lyhyempi vastaus tai käytä rakenteista tulostetta."
+    "explanation": "Tarkista stop_reason ennen kuin luet vastauksen. Arvo max_tokens tarkoittaa, että vastaus on kesken. Nosta rajaa, pyydä lyhyempi vastaus tai käytä rakenteista tulostetta.",
+    "refs": [
+      "anthropic-messages"
+    ]
   },
   {
     "id": "q-04-api-2",
@@ -150,7 +166,10 @@
       "Aloitetaan uusi keskustelu ilman epäonnistunutta työkalua"
     ],
     "correctIndex": 2,
-    "explanation": "Kaikki saman vastauksen työkalutulokset palautetaan yhdessä viestissä. Virhe palautetaan tuloksena, jotta malli tietää, mitä tapahtui, ja voi korjata tai kiertää sen."
+    "explanation": "Kaikki saman vastauksen työkalutulokset palautetaan yhdessä viestissä. Virhe palautetaan tuloksena, jotta malli tietää, mitä tapahtui, ja voi korjata tai kiertää sen.",
+    "refs": [
+      "anthropic-tool-use"
+    ]
   },
   {
     "id": "q-04-api-3",
@@ -178,7 +197,11 @@
       "Palojen päällekkäisyyden poistaminen"
     ],
     "correctIndex": 2,
-    "explanation": "BM25 pisteyttää yhteisten sanojen perusteella ja löytää tarkat termit, kuten koodit ja nimet, joita upotus voi hukata. Hybridihaku yhdistää molemmat, ja RRF yhdistää tulosjoukot sijoitusten perusteella."
+    "explanation": "BM25 pisteyttää yhteisten sanojen perusteella ja löytää tarkat termit, kuten koodit ja nimet, joita upotus voi hukata. Hybridihaku yhdistää molemmat, ja RRF yhdistää tulosjoukot sijoitusten perusteella.",
+    "refs": [
+      "robertson2009",
+      "cormack2009"
+    ]
   },
   {
     "id": "q-05-rag-2",
@@ -234,7 +257,10 @@
       "16 777 216"
     ],
     "correctIndex": 2,
-    "explanation": "LoRA kouluttaa matriisit B (d × r) ja A (r × k): r · (d + k) = 8 · (4 096 + 4 096) = 65 536. Täysi hienosäätö kouluttaisi kaikki 4 096 · 4 096 = 16 777 216 parametria."
+    "explanation": "LoRA kouluttaa matriisit B (d × r) ja A (r × k): r · (d + k) = 8 · (4 096 + 4 096) = 65 536. Täysi hienosäätö kouluttaisi kaikki 4 096 · 4 096 = 16 777 216 parametria.",
+    "refs": [
+      "hu2021"
+    ]
   },
   {
     "id": "q-06-hienosaato-3",
@@ -247,7 +273,11 @@
       "Kouluttaa pienen mallin suuren mallin vastauksilla"
     ],
     "correctIndex": 0,
-    "explanation": "QLoRA pienentää perusmallin muistitarvetta kvantisoimalla sen. Menetelmällä hienosäädettiin 65 miljardin parametrin malli yhdellä 48 gigatavun GPU:lla (Dettmers ym. 2023). Palkkiomallin poistaa DPO, ja pienen mallin opettaminen suuren vastauksilla on tislausta."
+    "explanation": "QLoRA pienentää perusmallin muistitarvetta kvantisoimalla sen. Menetelmällä hienosäädettiin 65 miljardin parametrin malli yhdellä 48 gigatavun GPU:lla. Palkkiomallin poistaa DPO, ja pienen mallin opettaminen suuren vastauksilla on tislausta.",
+    "refs": [
+      "dettmers2023",
+      "rafailov2023"
+    ]
   },
   {
     "id": "q-07-multimodaali-1",
@@ -260,7 +290,10 @@
       "Kuvat ja tekstit tallennetaan samaan tietokantatauluun"
     ],
     "correctIndex": 1,
-    "explanation": "Kontrastiivinen oppiminen vetää kuvan ja sen kuvatekstin vektorit lähelle toisiaan ja väärät parit kauas. Tekstihaun vektori voidaan siksi verrata suoraan kuvien vektoreihin."
+    "explanation": "Kontrastiivinen oppiminen vetää kuvan ja sen kuvatekstin vektorit lähelle toisiaan ja väärät parit kauas. Tekstihaun vektori voidaan siksi verrata suoraan kuvien vektoreihin.",
+    "refs": [
+      "radford2021"
+    ]
   },
   {
     "id": "q-07-multimodaali-2",
@@ -302,7 +335,10 @@
       "Yksi kutsu ilman tarkistuksia"
     ],
     "correctIndex": 1,
-    "explanation": "Kun askeleet tiedetään etukäteen, koodi ohjaa ne luotettavammin, halvemmin ja testattavammin kuin malli. Agentti kannattaa vasta, kun askelia ei voi tietää etukäteen."
+    "explanation": "Kun askeleet tiedetään etukäteen, koodi ohjaa ne luotettavammin, halvemmin ja testattavammin kuin malli. Agentti kannattaa vasta, kun askelia ei voi tietää etukäteen.",
+    "refs": [
+      "anthropic-effective-agents"
+    ]
   },
   {
     "id": "q-08-agentit-2",
@@ -330,7 +366,10 @@
       "Kaikki kannattaa tehdä yhdellä kutsulla"
     ],
     "correctIndex": 2,
-    "explanation": "Samassa raportissa monen agentin järjestelmä paransi tulosta sisäisessä tutkimustehtävien evalissa, mutta hinta kasvoi samalla. Hyöty ja hinta kasvavat yhdessä."
+    "explanation": "Samassa raportissa monen agentin järjestelmä paransi tulosta sisäisessä tutkimustehtävien evalissa, mutta hinta kasvoi samalla. Hyöty ja hinta kasvavat yhdessä.",
+    "refs": [
+      "anthropic-multi-agent"
+    ]
   },
   {
     "id": "q-09-tyokalut-1",
@@ -344,7 +383,10 @@
       "Riittää, että palvelin käyttää Streamable HTTP -kuljetusta"
     ],
     "correctIndex": 2,
-    "explanation": "Spesifikaation mukaan kuvaukset ja annotaatiot ovat epäluotettavia, ellei palvelin ole luotettu, eikä MCP voi valvoa turvaperiaatteita protokollatasolla. Asiakkaan pitää näyttää syötteet ennen kutsua ja käyttäjän voida estää se."
+    "explanation": "Spesifikaation mukaan kuvaukset ja annotaatiot ovat epäluotettavia, ellei palvelin ole luotettu, eikä MCP voi valvoa turvaperiaatteita protokollatasolla. Asiakkaan pitää näyttää syötteet ennen kutsua ja käyttäjän voida estää se.",
+    "refs": [
+      "mcp-tools"
+    ]
   },
   {
     "id": "q-09-tyokalut-2",
@@ -358,7 +400,10 @@
       "Tyhjällä tuloksella"
     ],
     "correctIndex": 0,
-    "explanation": "Suoritusvirhe, jonka malli voi korjata, palautetaan tuloksena. Protokollavirhe on tarkoitettu esimerkiksi tuntemattomalle työkalulle tai väärin muodostetulle pyynnölle, eikä malli yleensä pysty korjaamaan sitä."
+    "explanation": "Suoritusvirhe, jonka malli voi korjata, palautetaan tuloksena. Protokollavirhe on tarkoitettu esimerkiksi tuntemattomalle työkalulle tai väärin muodostetulle pyynnölle, eikä malli yleensä pysty korjaamaan sitä.",
+    "refs": [
+      "mcp-tools"
+    ]
   },
   {
     "id": "q-09-tyokalut-3",
@@ -372,7 +417,10 @@
       "Jokaisen taidon nimi ja kuvaus; SKILL.md luetaan, kun tehtävä vastaa kuvausta"
     ],
     "correctIndex": 3,
-    "explanation": "Taidot ladataan porrastetusti: ensin nimi ja kuvaus, sitten SKILL.md tarvittaessa ja lopuksi muut tiedostot vain, jos niitä tarvitaan. Siksi taitoja voi olla paljon ilman, että konteksti täyttyy."
+    "explanation": "Taidot ladataan porrastetusti: ensin nimi ja kuvaus, sitten SKILL.md tarvittaessa ja lopuksi muut tiedostot vain, jos niitä tarvitaan. Siksi taitoja voi olla paljon ilman, että konteksti täyttyy.",
+    "refs": [
+      "anthropic-skills"
+    ]
   },
   {
     "id": "q-10-koodaus-1",
@@ -386,7 +434,10 @@
       "Vaihdetaan suurempaan malliin"
     ],
     "correctIndex": 2,
-    "explanation": "Ohjetiedosto on ohje, jota malli yleensä mutta ei aina noudattaa. Sääntö, jolla ei ole poikkeuksia, kuuluu pakotteeksi, jonka ajoympäristö suorittaa joka kerta."
+    "explanation": "Ohjetiedosto on ohje, jota malli yleensä mutta ei aina noudattaa. Sääntö, jolla ei ole poikkeuksia, kuuluu pakotteeksi, jonka valjaat suorittavat joka kerta.",
+    "refs": [
+      "claude-code-hooks"
+    ]
   },
   {
     "id": "q-10-koodaus-2",
@@ -413,7 +464,10 @@
       "Kun kaikki FAIL_TO_PASS- ja PASS_TO_PASS-testit menevät läpi"
     ],
     "correctIndex": 3,
-    "explanation": "FAIL_TO_PASS-testit todentavat, että issue ratkesi, ja PASS_TO_PASS-testit, ettei mikään muu hajonnut. Molempien pitää mennä läpi."
+    "explanation": "FAIL_TO_PASS-testit todentavat, että issue ratkesi, ja PASS_TO_PASS-testit, ettei mikään muu hajonnut. Molempien pitää mennä läpi.",
+    "refs": [
+      "jimenez2023"
+    ]
   },
   {
     "id": "q-11-evalit-1",
@@ -427,7 +481,10 @@
       "45 %"
     ],
     "correctIndex": 1,
-    "explanation": "pass^5 = 0,9⁵ ≈ 0,59. Vaihtoehto 99,999 % on pass@5 = 1 − 0,1⁵, eli todennäköisyys, että ainakin yksi viidestä onnistuu. Asiakkaalle näkyvässä agentissa merkitsee pass^k."
+    "explanation": "pass^5 = 0,9⁵ ≈ 0,59. Vaihtoehto 99,999 % on pass@5 = 1 − 0,1⁵, eli todennäköisyys, että ainakin yksi viidestä onnistuu. Asiakkaalle näkyvässä agentissa merkitsee pass^k.",
+    "refs": [
+      "anthropic-evals"
+    ]
   },
   {
     "id": "q-11-evalit-2",
@@ -469,7 +526,10 @@
       "Arvioijan effort-tason nostaminen"
     ],
     "correctIndex": 2,
-    "explanation": "Tämä on sijaintivinouma (Zheng ym. 2023). Kun järjestys vaihdetaan ja vaaditaan sama tulos, järjestys ei voi ratkaista arviota. Saman mallin käyttö toisi lisäksi oman tuotoksen vinouman."
+    "explanation": "Tämä on sijaintivinouma. Kun järjestys vaihdetaan ja vaaditaan sama tulos, järjestys ei voi ratkaista arviota. Saman mallin käyttö toisi lisäksi oman tuotoksen vinouman.",
+    "refs": [
+      "zheng2023"
+    ]
   },
   {
     "id": "q-12-infra-1",
@@ -497,7 +557,11 @@
       "300"
     ],
     "correctIndex": 1,
-    "explanation": "262 144 tavua · 100 000 ≈ 26,2 Gt keskustelua kohden. 80 / 26,2 ≈ 3. Pitkä konteksti rajoittaa samanaikaisia käyttäjiä, ja siksi GQA ja PagedAttention ovat tärkeitä."
+    "explanation": "262 144 tavua · 100 000 ≈ 26,2 Gt keskustelua kohden. 80 / 26,2 ≈ 3. Pitkä konteksti rajoittaa samanaikaisia käyttäjiä, ja siksi GQA ja PagedAttention ovat tärkeitä.",
+    "refs": [
+      "ainslie2023",
+      "kwon2023"
+    ]
   },
   {
     "id": "q-12-infra-3",
@@ -525,7 +589,10 @@
       "Pienennät max_tokens-arvoa"
     ],
     "correctIndex": 1,
-    "explanation": "Nopeusrajan 429 sisältää yleensä retry-after-otsakkeen. Kulukaton 429:ssä sitä ei ole, ja uudelleenyritykset, myös SDK:n automaattiset, epäonnistuvat, kunnes käyttö jatkuu."
+    "explanation": "Nopeusrajan 429 sisältää yleensä retry-after-otsakkeen. Kulukaton 429:ssä sitä ei ole, ja uudelleenyritykset, myös SDK:n automaattiset, epäonnistuvat, kunnes käyttö jatkuu.",
+    "refs": [
+      "anthropic-rate-limits"
+    ]
   },
   {
     "id": "q-13-luotettavuus-1",
@@ -539,7 +606,10 @@
       "Ongelma ratkeaa tiukemmalla kehotteella"
     ],
     "correctIndex": 2,
-    "explanation": "URL-haku on myös ulospäin viestimistä, koska dataa voi liittää osoitteeseen. Sähköpostiin kirjoitettu ohje voi saada agentin lukemaan rekisteriä ja lähettämään sen hyökkääjälle. Poista yksi kolmesta osasta."
+    "explanation": "URL-haku on myös ulospäin viestimistä, koska dataa voi liittää osoitteeseen. Sähköpostiin kirjoitettu ohje voi saada agentin lukemaan rekisteriä ja lähettämään sen hyökkääjälle. Poista yksi kolmesta osasta.",
+    "refs": [
+      "willison2025"
+    ]
   },
   {
     "id": "q-13-luotettavuus-2",
@@ -553,7 +623,10 @@
       "Riski koskee vain järjestelmäkehotetta"
     ],
     "correctIndex": 0,
-    "explanation": "Kontekstiin päätynyt hyökkääjän teksti voi päätyä vastaukseen. Käsittele tulostetta kuten käyttäjän syötettä: escapoi tai puhdista se ennen näyttämistä (OWASP LLM05)."
+    "explanation": "Kontekstiin päätynyt hyökkääjän teksti voi päätyä vastaukseen. Käsittele tulostetta kuten käyttäjän syötettä: escapoi tai puhdista se ennen näyttämistä (OWASP LLM05).",
+    "refs": [
+      "owasp-llm-2025"
+    ]
   },
   {
     "id": "q-13-luotettavuus-3",
@@ -567,7 +640,10 @@
       "Useampi samanaikainen yritys"
     ],
     "correctIndex": 1,
-    "explanation": "Samaan aikaan alkaneet asiakkaat yrittävät uudelleen samoina hetkinä ja kuormittavat palvelua aaltoina. Satunnaisuus levittää yritykset tasaisemmin, ja AWS:n kokeessa se vähensi kutsujen määrää yli puolella."
+    "explanation": "Samaan aikaan alkaneet asiakkaat yrittävät uudelleen samoina hetkinä ja kuormittavat palvelua aaltoina. Satunnaisuus levittää yritykset tasaisemmin, ja AWS:n kokeessa se vähensi kutsujen määrää yli puolella.",
+    "refs": [
+      "brooker2015"
+    ]
   },
   {
     "id": "q-13-luotettavuus-4",
@@ -581,7 +657,11 @@
       "Tekoäly ei saa vastata asiakkaille lainkaan"
     ],
     "correctIndex": 1,
-    "explanation": "50 artiklan läpinäkyvyysvelvoitteet soveltuvat 2.8.2026 alkaen. Muutosasetus 2026/1744 siirsi suuririskisten järjestelmien määräaikoja, mutta ei tätä velvoitetta. Tarkista velvoitteet asetustekstistä."
+    "explanation": "50 artiklan läpinäkyvyysvelvoitteet soveltuvat 2.8.2026 alkaen. Muutosasetus 2026/1744 siirsi suuririskisten järjestelmien määräaikoja, mutta ei tätä velvoitetta. Tarkista velvoitteet asetustekstistä.",
+    "refs": [
+      "aiact-art50",
+      "aiact-timeline"
+    ]
   },
   {
     "id": "q-14-viite-1",
@@ -637,7 +717,10 @@
       "Kaikki"
     ],
     "correctIndex": 1,
-    "explanation": "1 − (1 − 0,31)³ = 1 − 0,69³ ≈ 1 − 0,33 = 0,67. Seuraavat käyttäjät löytävät enimmäkseen samoja ongelmia, joten pienet toistuvat testit ovat tehokkaampia kuin yksi suuri."
+    "explanation": "1 − (1 − 0,31)³ = 1 − 0,69³ ≈ 1 − 0,33 = 0,67. Seuraavat käyttäjät löytävät enimmäkseen samoja ongelmia, joten pienet toistuvat testit ovat tehokkaampia kuin yksi suuri.",
+    "refs": [
+      "nielsen2000"
+    ]
   },
   {
     "id": "q-ui01-2",
@@ -693,7 +776,10 @@
       "WCAG 3 on työluonnos, eikä sen kontrastialgoritmia ole päätetty; voimassa on WCAG 2.2:n kontrastisuhde"
     ],
     "correctIndex": 3,
-    "explanation": "WCAG 3:n työluonnoksessa (10.9.2026) kontrastivaatimuksen mittari on vielä auki. Mittaa WCAG 2.2:n kaavalla."
+    "explanation": "WCAG 3:n työluonnoksessa (10.9.2026) kontrastivaatimuksen mittari on vielä auki. Mittaa WCAG 2.2:n kaavalla.",
+    "refs": [
+      "wcag3-wd"
+    ]
   },
   {
     "id": "q-ui02-3",
@@ -721,7 +807,10 @@
       "B, koska aika on kääntäen verrannollinen leveyteen"
     ],
     "correctIndex": 2,
-    "explanation": "MT = a + b · log₂(D/W + 1). Leveyden kolminkertaistaminen pienentää vaikeusindeksiä logaritmisesti, ei lineaarisesti."
+    "explanation": "MT = a + b · log₂(D/W + 1). Leveyden kolminkertaistaminen pienentää vaikeusindeksiä logaritmisesti, ei lineaarisesti.",
+    "refs": [
+      "mackenzie1992"
+    ]
   },
   {
     "id": "q-ui03-2",
@@ -735,7 +824,10 @@
       "Kentät pitää vain suurentaa"
     ],
     "correctIndex": 0,
-    "explanation": "WCAG 3.3.2 vaatii kentälle nimen tai ohjeen. Kun käyttäjä alkaa kirjoittaa, paikkamerkki katoaa, eikä hän enää näe, mitä kenttään kuului."
+    "explanation": "WCAG 3.3.2 vaatii kentälle nimen tai ohjeen. Kun käyttäjä alkaa kirjoittaa, paikkamerkki katoaa, eikä hän enää näe, mitä kenttään kuului.",
+    "refs": [
+      "w3c2023"
+    ]
   },
   {
     "id": "q-ui03-3",
@@ -749,7 +841,10 @@
       "Selaimen alert()-ikkuna"
     ],
     "correctIndex": 2,
-    "explanation": "Modaali on päätöksille, joita ilman ei voi jatkaa. Tilaviesti ei vaadi päätöstä. WCAG 4.1.3 vaatii, että ruudunlukija ilmoittaa sen ilman fokuksen siirtoa."
+    "explanation": "Modaali on päätöksille, joita ilman ei voi jatkaa. Tilaviesti ei vaadi päätöstä. WCAG 4.1.3 vaatii, että ruudunlukija ilmoittaa sen ilman fokuksen siirtoa.",
+    "refs": [
+      "w3c2023"
+    ]
   },
   {
     "id": "q-ui03-4",
@@ -763,7 +858,10 @@
       "Se nelinkertaistuu"
     ],
     "correctIndex": 1,
-    "explanation": "T = b · log₂(n + 1). Vaihtoehtojen määrän kaksinkertaistuminen lisää logaritmiin yhden bitin."
+    "explanation": "T = b · log₂(n + 1). Vaihtoehtojen määrän kaksinkertaistuminen lisää logaritmiin yhden bitin.",
+    "refs": [
+      "hick1952"
+    ]
   },
   {
     "id": "q-ui04-1",
@@ -777,7 +875,10 @@
       "Fokusoitavuus sekä Enter- ja välilyöntikäsittely; käytä button-elementtiä"
     ],
     "correctIndex": 3,
-    "explanation": "ARIA muuttaa vain sen, mitä apuväline kuulee, ei elementin toimintaa. ARIA:n ensimmäinen sääntö: käytä natiivia elementtiä, jos sellainen on."
+    "explanation": "ARIA muuttaa vain sen, mitä apuväline kuulee, ei elementin toimintaa. ARIA:n ensimmäinen sääntö: käytä natiivia elementtiä, jos sellainen on.",
+    "refs": [
+      "using-aria"
+    ]
   },
   {
     "id": "q-ui04-2",
@@ -791,7 +892,11 @@
       "Vain, jos kauppa myy sähköisiä kirjoja"
     ],
     "correctIndex": 0,
-    "explanation": "Julkista sektoria koskee saavutettavuusdirektiivi 2016/2102. Esteettömyysdirektiivi koskee tiettyjä yksityisiäkin tuotteita ja palveluja, kuten verkkokauppaa. Palveluja tarjoavat mikroyritykset on rajattu palveluvaatimusten ulkopuolelle."
+    "explanation": "Julkista sektoria koskee saavutettavuusdirektiivi 2016/2102. Esteettömyysdirektiivi koskee tiettyjä yksityisiäkin tuotteita ja palveluja, kuten verkkokauppaa. Palveluja tarjoavat mikroyritykset on rajattu palveluvaatimusten ulkopuolelle.",
+    "refs": [
+      "eu-wad",
+      "eu-eaa-text"
+    ]
   },
   {
     "id": "q-ui04-3",
@@ -819,7 +924,10 @@
       "Siirrä laskenta Web Workeriin"
     ],
     "correctIndex": 0,
-    "explanation": "Laiska lataus viivästää juuri sitä kuvaa, jota LCP mittaa. Runkonäkymä ei nopeuta kuvan piirtoa, eikä Web Worker liity kuvan lataukseen."
+    "explanation": "Laiska lataus viivästää juuri sitä kuvaa, jota LCP mittaa. Runkonäkymä ei nopeuta kuvan piirtoa, eikä Web Worker liity kuvan lataukseen.",
+    "refs": [
+      "webdev-lcp"
+    ]
   },
   {
     "id": "q-ui05-2",
@@ -833,7 +941,11 @@
       "Ei vaikutusta, koska laskenta tapahtuu painalluksen jälkeen"
     ],
     "correctIndex": 2,
-    "explanation": "INP mitataan vuorovaikutuksesta seuraavan ruudun piirtoon. Yli 50 ms kestävä tehtävä on pitkä. Pilko se esimerkiksi scheduler.yield()- tai setTimeout-kutsuilla."
+    "explanation": "INP mitataan vuorovaikutuksesta seuraavan ruudun piirtoon. Yli 50 ms kestävä tehtävä on pitkä. Pilko se esimerkiksi scheduler.yield()- tai setTimeout-kutsuilla.",
+    "refs": [
+      "webdev-inp",
+      "webdev-long-tasks"
+    ]
   },
   {
     "id": "q-ui05-3",
@@ -847,7 +959,10 @@
       "LCP:llä ei ole raja-arvoa"
     ],
     "correctIndex": 2,
-    "explanation": "Core Web Vitals arvioidaan 75. persentiilistä, jotta hitaiden laitteiden ja yhteyksien käyttäjät näkyvät tuloksessa."
+    "explanation": "Core Web Vitals arvioidaan 75. persentiilistä, jotta hitaiden laitteiden ja yhteyksien käyttäjät näkyvät tuloksessa.",
+    "refs": [
+      "google2024"
+    ]
   },
   {
     "id": "q-ui06-1",
@@ -889,7 +1004,10 @@
       "Komponenttien yhdistäminen yhdeksi suureksi komponentiksi"
     ],
     "correctIndex": 1,
-    "explanation": "Kun komponentit käyttävät vain muuttujia, muutos tehdään yhteen paikkaan. Viittaukset, esimerkiksi {color.brand}, pitävät käyttötarkoitukset ajan tasalla."
+    "explanation": "Kun komponentit käyttävät vain muuttujia, muutos tehdään yhteen paikkaan. Viittaukset, esimerkiksi {color.brand}, pitävät käyttötarkoitukset ajan tasalla.",
+    "refs": [
+      "design-tokens"
+    ]
   },
   {
     "id": "q-ui07-1",
@@ -903,7 +1021,10 @@
       "Kysyä tarkentava kysymys"
     ],
     "correctIndex": 3,
-    "explanation": "Ohje G10: rajaa palvelu epävarmassa tilanteessa. Tarkentava kysymys on halvempi kuin väärä raportti."
+    "explanation": "Ohje G10: rajaa palvelu epävarmassa tilanteessa. Tarkentava kysymys on halvempi kuin väärä raportti.",
+    "refs": [
+      "amershi2019"
+    ]
   },
   {
     "id": "q-ui07-2",
@@ -917,7 +1038,11 @@
       "Ei mitään"
     ],
     "correctIndex": 0,
-    "explanation": "Ohje G16 ja MCP-spesifikaatio: käyttäjä näkee toiminnon syötteet ja seuraukset ennen hyväksyntää. Muuten hyväksyntä on pelkkä muodollisuus."
+    "explanation": "Ohje G16 ja MCP-spesifikaatio: käyttäjä näkee toiminnon syötteet ja seuraukset ennen hyväksyntää. Muuten hyväksyntä on pelkkä muodollisuus.",
+    "refs": [
+      "amershi2019",
+      "mcp-tools"
+    ]
   },
   {
     "id": "q-ui07-3",
@@ -931,7 +1056,10 @@
       "Lisätä kehotteeseen \"älä kirjoita haitallista koodia\""
     ],
     "correctIndex": 1,
-    "explanation": "Mallin tuloste on epäluotettavaa dataa. MCP Apps näyttää käyttöliittymän eristetyssä iframessa, ja valmiit komponentit pitävät ulkoasun ja saavutettavuuden sovelluksen hallinnassa."
+    "explanation": "Mallin tuloste on epäluotettavaa dataa. MCP Apps näyttää käyttöliittymän eristetyssä iframessa, ja valmiit komponentit pitävät ulkoasun ja saavutettavuuden sovelluksen hallinnassa.",
+    "refs": [
+      "mcp-apps"
+    ]
   },
   {
     "id": "q-ui08-1",
@@ -945,7 +1073,10 @@
       "75"
     ],
     "correctIndex": 3,
-    "explanation": "Parittomat: 4 − 1 = 3, viisi väittämää, yhteensä 15. Parilliset: 5 − 2 = 3, yhteensä 15. Summa 30 · 2,5 = 75."
+    "explanation": "Parittomat: 4 − 1 = 3, viisi väittämää, yhteensä 15. Parilliset: 5 − 2 = 3, yhteensä 15. Summa 30 · 2,5 = 75.",
+    "refs": [
+      "sus"
+    ]
   },
   {
     "id": "q-ui08-2",
@@ -1029,7 +1160,10 @@
       "Korkeampi effort-taso"
     ],
     "correctIndex": 1,
-    "explanation": "Ominaisuuslista näyttää koko laajuuden jokaiselle istunnolle, ja koska agentti saa muuttaa vain läpäisytietoa, se ei voi kutistaa tehtävää. Kehotteen kielto on ohje, ei pakote."
+    "explanation": "Ominaisuuslista näyttää koko laajuuden jokaiselle istunnolle, ja koska agentti saa muuttaa vain läpäisytietoa, se ei voi kutistaa tehtävää. Kehotteen kielto on ohje, ei pakote.",
+    "refs": [
+      "anthropic-long-running"
+    ]
   },
   {
     "id": "q-ai15-2",
@@ -1043,7 +1177,10 @@
       "L5, tarkkailija"
     ],
     "correctIndex": 2,
-    "explanation": "Tasolla L4 agentti ottaa käyttäjän mukaan vain riskialttiissa tai ennalta määritellyissä tilanteissa. Tasolla L5 käyttäjä vain valvoo, ja tasolla L3 agentti kysyy asiantuntemusta ja mieltymyksiä."
+    "explanation": "Tasolla L4 agentti ottaa käyttäjän mukaan vain riskialttiissa tai ennalta määritellyissä tilanteissa. Tasolla L5 käyttäjä vain valvoo, ja tasolla L3 agentti kysyy asiantuntemusta ja mieltymyksiä.",
+    "refs": [
+      "feng2025"
+    ]
   },
   {
     "id": "q-ai15-3",
@@ -1071,7 +1208,10 @@
       "Otetaan käyttöön luokitin, joka etsii kehotteesta hyökkäyksiä"
     ],
     "correctIndex": 1,
-    "explanation": "Jos käyttäjä itse antaa haitallisen ohjeen, mallitason suojilla ei ole mitään poikkeavaa havaittavaa. Ympäristön rajat estävät vuodon riippumatta siitä, mitä malli päättää, ja vähentävät samalla kyselyjä."
+    "explanation": "Jos käyttäjä itse antaa haitallisen ohjeen, mallitason suojilla ei ole mitään poikkeavaa havaittavaa. Ympäristön rajat estävät vuodon riippumatta siitä, mitä malli päättää, ja vähentävät samalla kyselyjä.",
+    "refs": [
+      "anthropic-sandboxing"
+    ]
   },
   {
     "id": "q-ai15-5",
@@ -1085,7 +1225,10 @@
       "Kun agenteilla ei ole yhteistä versionhallintaa"
     ],
     "correctIndex": 1,
-    "explanation": "Rinnakkaiset agentit tarvitsevat riippumattomia osatehtäviä. Yhdessä suuressa virheessä ne juuttuvat samaan kohtaan, ja tokenikulut moninkertaistuvat. C-kääntäjäkokeessa suuri tehtävä piti ensin jakaa osiin."
+    "explanation": "Rinnakkaiset agentit tarvitsevat riippumattomia osatehtäviä. Yhdessä suuressa virheessä ne juuttuvat samaan kohtaan, ja tokenikulut moninkertaistuvat. C-kääntäjäkokeessa suuri tehtävä piti ensin jakaa osiin.",
+    "refs": [
+      "anthropic-c-compiler"
+    ]
   },
   {
     "id": "q-ai15-6",
@@ -1099,7 +1242,10 @@
       "Ei mitään: tiivistys korvaa muistin"
     ],
     "correctIndex": 2,
-    "explanation": "Ympäristöstä luettava tila vanhenee muistissa ja vie tilaa. Anthropicin kokeissa pelkkien epäonnistumisten kirjaaminen pienensi muistin hyötyä. Tiivistys toimii vain yhden istunnon sisällä."
+    "explanation": "Ympäristöstä luettava tila vanhenee muistissa ja vie tilaa. Anthropicin kokeissa pelkkien epäonnistumisten kirjaaminen pienensi muistin hyötyä. Tiivistys toimii vain yhden istunnon sisällä.",
+    "refs": [
+      "anthropic-agent-memory"
+    ]
   },
   {
     "id": "q-ai16-1",
@@ -1155,7 +1301,10 @@
       "Kyllä, jos automaattinen arvio on päällä"
     ],
     "correctIndex": 1,
-    "explanation": "Dokumentaation mukaan kaikki käyttäjän botit jakavat yhden pilvikoneen, eikä erillisiä botteja saa käyttää tietoturvarajana."
+    "explanation": "Dokumentaation mukaan kaikki käyttäjän botit jakavat yhden pilvikoneen, eikä erillisiä botteja saa käyttää tietoturvarajana.",
+    "refs": [
+      "xai-bot-approvals"
+    ]
   },
   {
     "id": "q-ai16-5",
@@ -1169,7 +1318,10 @@
       "Askelraja ylittyy aina keskeytyksessä"
     ],
     "correctIndex": 1,
-    "explanation": "Tarkistuspisteet tallennetaan superaskelten rajoilla, ja keskeytyksen jälkeen solmu ajetaan uudelleen alusta. Siksi keskeytystä edeltävien sivuvaikutusten on oltava idempotentteja."
+    "explanation": "Tarkistuspisteet tallennetaan superaskelten rajoilla, ja keskeytyksen jälkeen solmu ajetaan uudelleen alusta. Siksi keskeytystä edeltävien sivuvaikutusten on oltava idempotentteja.",
+    "refs": [
+      "langgraph-graph-api"
+    ]
   },
   {
     "id": "q-ai16-6",
@@ -1183,6 +1335,9 @@
       "Kielimalli ei osaa tiivistää"
     ],
     "correctIndex": 1,
-    "explanation": "Koko aineistoa koskeva kysymys on tiivistämistehtävä, ei hakutehtävä. GraphRAG tiivistää tietograafin yhteisöt etukäteen ja kokoaa vastauksen osavastauksista."
+    "explanation": "Koko aineistoa koskeva kysymys on tiivistämistehtävä, ei hakutehtävä. GraphRAG tiivistää tietograafin yhteisöt etukäteen ja kokoaa vastauksen osavastauksista.",
+    "refs": [
+      "edge2024"
+    ]
   }
 ]

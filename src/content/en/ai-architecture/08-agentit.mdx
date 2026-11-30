@@ -14,6 +14,8 @@ When one model call is not enough, calls are chained. Anthropic distinguishes tw
 
 A workflow is more predictable, cheaper and easier to test. An agent suits tasks whose steps cannot be known in advance.
 
+Two broad surveys divide an agent into parts in slightly different ways. Wang et al. distinguish profile, memory, planning and action <Reference id="wang2023" lang="en" />, while Xi et al. distinguish brain, perception and action <Reference id="xi2023" lang="en" />. The design patterns in this chapter and the tools in chapter 9 implement these parts.
+
 ## 8.1 The ReAct loop
 
 In the <TermTooltip term="react" lang="en">ReAct</TermTooltip> pattern, reasoning and acting alternate: the model decides a step, uses a tool, reads the result and decides the next step <Reference id="yao2022" lang="en" />. In current APIs the loop is implemented with tool calls (chapter 4).

@@ -194,7 +194,7 @@ kertaus, ei ainoa paikka.
 {
   "size_class": "Pieni",
   "users": "Ei mitattu (ei analytiikkaa). Julkinen staattinen sivusto.",
-  "data_volume": "25 MDX-lukua (AI 16, UI/UX 9) suomeksi ja englanniksi, glossary.json 72 termiä, quizzes.json 85 visaa (kumpikin myös englanniksi), references.json 169 lähdettä. Kasvaa lukujen mukana.",
+  "data_volume": "25 MDX-lukua (AI 16, UI/UX 9) suomeksi ja englanniksi, glossary.json 72 termiä, quizzes.json 85 visaa (kumpikin myös englanniksi), references.json 178 lähdettä. Kasvaa lukujen mukana.",
   "availability": "GitHub Pagesin taso, ei omaa vaatimusta",
   "performance_target": "Core Web Vitals hyvällä tasolla: LCP < 2,5 s, INP < 200 ms, CLS < 0,1. Sivusto opettaa nämä luvussa ui-ux/05, joten sen pitää itse läpäistä ne.",
   "outlook_12m": "Sisältö päivitetään noin puolen vuoden välein mallimaiseman mukana"
@@ -267,6 +267,9 @@ tarpeen.
 6. **Aikasidonnainen fakta tarvitsee lähteen.** Sisältöstory ei ole valmis, jos
    uudella malli-, hinta- tai versioväitteellä ei ole merkintää
    references.jsonissa.
+   Datassa (aikakehä, sanasto, visat) lähde merkitään `refs`-kenttään
+   references.jsonin tunnisteella, ei tekstiin muodossa "(Tekijä ym. vuosi)".
+   Jokaiseen references.jsonin lähteeseen viitataan jossakin; testi tarkistaa.
 7. **Testit odottavat tilaa, eivät kiinteitä viiveitä.** Käytä
    `waitForFunction`- tai `expect.poll`-odotusta sivun tilaan, ei
    `waitForTimeout`-kutsua. SwiftShader rasteroi WebGL:n hitaasti.
@@ -415,7 +418,7 @@ docs/tickets/testing/TICKET-TEST-NNN.json
 ### Avoimet kysymykset
 
 - **Astrolabin alatulkinta:** C1 toteutetaan. Vaihto C2:een tai C3:een onnistuu tokeneita vaihtamalla, jos Infinite haluaa.
-- **Aikakehän vuodet:** tarkistettu. Adaptiivinen päättely ja tiivistys ovat 2/2026 (Claude Opus 4.6). Käsitteiden lähteet ovat source-kentässä, mutta niitä ei ole vielä kirjattu references.jsoniin.
+- **Aikakehän vuodet:** tarkistettu. Adaptiivinen päättely ja tiivistys ovat 2/2026 (Claude Opus 4.6). Ratkaistu 30.11.2026: jokaisen käsitteen lähde on references.jsonissa (`refs`-kenttä).
 - **Storyjen pilkonta:** sisältö kirjoitettiin hyväksytyn suunnitelman mukaan suoraan storyihin 006–011, eikä niitä pilkottu erikseen.
 - **Git-tekijänimi:** julkisen repon commit-historiassa näkyy oikea nimi git-tekijänä. Vaihdetaanko `git config user.name` tuleviin committeihin?
 - **.astro-kansio** on .gitignoressa, mutta sen tiedostot ovat versionhallinnassa, joten jokainen build muuttaa niitä. Poistetaanko ne seurannasta?

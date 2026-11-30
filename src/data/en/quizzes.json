@@ -11,7 +11,10 @@
       "The cache is cleared permanently for the whole account"
     ],
     "correctIndex": 1,
-    "explanation": "The cache compares the prefix. When even the start of the system prompt changes, everything after it is a different string. The fix: move the timestamp to the last message. Note that in the Claude API the tools come before the system prompt, so their part can still hit, but the conversation history cannot."
+    "explanation": "The cache compares the prefix. When even the start of the system prompt changes, everything after it is a different string. The fix: move the timestamp to the last message. Note that in the Claude API the tools come before the system prompt, so their part can still hit, but the conversation history cannot.",
+    "refs": [
+      "anthropic-caching"
+    ]
   },
   {
     "id": "q-03-konteksti-2",
@@ -39,7 +42,11 @@
       "Extending the cache lifetime to an hour"
     ],
     "correctIndex": 1,
-    "explanation": "Context editing prunes old tool results that are no longer needed. Compaction is lossy summarisation. A larger window postpones the problem and raises the cost, and the cache lifetime does not affect how much context there is."
+    "explanation": "Context editing prunes old tool results that are no longer needed. Compaction is lossy summarisation. A larger window postpones the problem and raises the cost, and the cache lifetime does not affect how much context there is.",
+    "refs": [
+      "anthropic-context-editing",
+      "anthropic-compaction"
+    ]
   },
   {
     "id": "q-01-kielimalli-1",
@@ -53,7 +60,10 @@
       "The token count is the same in every language, so the estimate is right"
     ],
     "correctIndex": 1,
-    "explanation": "A tokenizer trained mostly on English data splits many other languages into more tokens for the same content (Petrov et al. 2023). Measure your own material with the service's token counter."
+    "explanation": "A tokenizer trained mostly on English data splits many other languages into more tokens for the same content. Measure your own material with the service's token counter.",
+    "refs": [
+      "petrov2023"
+    ]
   },
   {
     "id": "q-01-kielimalli-2",
@@ -80,7 +90,10 @@
       "The API automatically switches to a smaller model"
     ],
     "correctIndex": 2,
-    "explanation": "From API version 2026-10-21, the Claude API returns an error if the request contains temperature, top_p or top_k. Variation is handled by measuring with samples (chapter 11) and constraining the output format (chapter 4)."
+    "explanation": "From API version 2026-10-21, the Claude API returns an error if the request contains temperature, top_p or top_k. Variation is handled by measuring with samples (chapter 11) and constraining the output format (chapter 4).",
+    "refs": [
+      "anthropic-api-2026-10-21"
+    ]
   },
   {
     "id": "q-02-mallimaisema-1",
@@ -136,7 +149,10 @@
       "The API returns JSON only for short responses"
     ],
     "correctIndex": 0,
-    "explanation": "Check stop_reason before reading the response. The value max_tokens means the response is incomplete. Raise the limit, ask for a shorter response or use structured output."
+    "explanation": "Check stop_reason before reading the response. The value max_tokens means the response is incomplete. Raise the limit, ask for a shorter response or use structured output.",
+    "refs": [
+      "anthropic-messages"
+    ]
   },
   {
     "id": "q-04-api-2",
@@ -150,7 +166,10 @@
       "Start a new conversation without the failed tool"
     ],
     "correctIndex": 2,
-    "explanation": "All tool results for the same response are returned in one message. The error is returned as a result so that the model knows what happened and can fix it or work around it."
+    "explanation": "All tool results for the same response are returned in one message. The error is returned as a result so that the model knows what happened and can fix it or work around it.",
+    "refs": [
+      "anthropic-tool-use"
+    ]
   },
   {
     "id": "q-04-api-3",
@@ -178,7 +197,11 @@
       "Removing chunk overlap"
     ],
     "correctIndex": 2,
-    "explanation": "BM25 scores by shared words and finds exact terms such as codes and names that an embedding can lose. Hybrid search combines both, and RRF merges the result sets by their ranks."
+    "explanation": "BM25 scores by shared words and finds exact terms such as codes and names that an embedding can lose. Hybrid search combines both, and RRF merges the result sets by their ranks.",
+    "refs": [
+      "robertson2009",
+      "cormack2009"
+    ]
   },
   {
     "id": "q-05-rag-2",
@@ -234,7 +257,10 @@
       "16,777,216"
     ],
     "correctIndex": 2,
-    "explanation": "LoRA trains the matrices B (d × r) and A (r × k): r · (d + k) = 8 · (4,096 + 4,096) = 65,536. Full fine-tuning would train all 4,096 · 4,096 = 16,777,216 parameters."
+    "explanation": "LoRA trains the matrices B (d × r) and A (r × k): r · (d + k) = 8 · (4,096 + 4,096) = 65,536. Full fine-tuning would train all 4,096 · 4,096 = 16,777,216 parameters.",
+    "refs": [
+      "hu2021"
+    ]
   },
   {
     "id": "q-06-hienosaato-3",
@@ -247,7 +273,11 @@
       "It trains a small model on a large model's answers"
     ],
     "correctIndex": 0,
-    "explanation": "QLoRA reduces the base model's memory needs by quantising it. The method fine-tuned a 65-billion-parameter model on a single 48 GB GPU (Dettmers et al. 2023). DPO removes the reward model, and teaching a small model with a large one's answers is distillation."
+    "explanation": "QLoRA reduces the base model's memory needs by quantising it. The method fine-tuned a 65-billion-parameter model on a single 48 GB GPU. DPO removes the reward model, and teaching a small model with a large one's answers is distillation.",
+    "refs": [
+      "dettmers2023",
+      "rafailov2023"
+    ]
   },
   {
     "id": "q-07-multimodaali-1",
@@ -260,7 +290,10 @@
       "Images and texts are stored in the same database table"
     ],
     "correctIndex": 1,
-    "explanation": "Contrastive learning pulls the vectors of an image and its caption close together and pushes wrong pairs apart. A text query's vector can therefore be compared directly with the image vectors."
+    "explanation": "Contrastive learning pulls the vectors of an image and its caption close together and pushes wrong pairs apart. A text query's vector can therefore be compared directly with the image vectors.",
+    "refs": [
+      "radford2021"
+    ]
   },
   {
     "id": "q-07-multimodaali-2",
@@ -302,7 +335,10 @@
       "A single call with no checks"
     ],
     "correctIndex": 1,
-    "explanation": "When the steps are known in advance, code drives them more reliably, more cheaply and more testably than the model. An agent is worth it only when the steps cannot be known in advance."
+    "explanation": "When the steps are known in advance, code drives them more reliably, more cheaply and more testably than the model. An agent is worth it only when the steps cannot be known in advance.",
+    "refs": [
+      "anthropic-effective-agents"
+    ]
   },
   {
     "id": "q-08-agentit-2",
@@ -330,7 +366,10 @@
       "Everything should be done with a single call"
     ],
     "correctIndex": 2,
-    "explanation": "In the same report the multi-agent system improved the result on an internal eval of research tasks, but the price grew at the same time. Benefit and price grow together."
+    "explanation": "In the same report the multi-agent system improved the result on an internal eval of research tasks, but the price grew at the same time. Benefit and price grow together.",
+    "refs": [
+      "anthropic-multi-agent"
+    ]
   },
   {
     "id": "q-09-tyokalut-1",
@@ -344,7 +383,10 @@
       "It is enough that the server uses the Streamable HTTP transport"
     ],
     "correctIndex": 2,
-    "explanation": "According to the specification, descriptions and annotations are untrusted unless the server is trusted, and MCP cannot enforce security principles at the protocol level. The client should show the inputs before the call, and the user should be able to block it."
+    "explanation": "According to the specification, descriptions and annotations are untrusted unless the server is trusted, and MCP cannot enforce security principles at the protocol level. The client should show the inputs before the call, and the user should be able to block it.",
+    "refs": [
+      "mcp-tools"
+    ]
   },
   {
     "id": "q-09-tyokalut-2",
@@ -358,7 +400,10 @@
       "With an empty result"
     ],
     "correctIndex": 0,
-    "explanation": "An execution error that the model can fix is returned as a result. A protocol error is meant for cases such as an unknown tool or a malformed request, and the model usually cannot fix it."
+    "explanation": "An execution error that the model can fix is returned as a result. A protocol error is meant for cases such as an unknown tool or a malformed request, and the model usually cannot fix it.",
+    "refs": [
+      "mcp-tools"
+    ]
   },
   {
     "id": "q-09-tyokalut-3",
@@ -372,7 +417,10 @@
       "Each skill's name and description; SKILL.md is read when the task matches the description"
     ],
     "correctIndex": 3,
-    "explanation": "Skills are loaded progressively: first the name and description, then SKILL.md when needed and finally other files only if they are needed. That is why there can be many skills without filling the context."
+    "explanation": "Skills are loaded progressively: first the name and description, then SKILL.md when needed and finally other files only if they are needed. That is why there can be many skills without filling the context.",
+    "refs": [
+      "anthropic-skills"
+    ]
   },
   {
     "id": "q-10-koodaus-1",
@@ -386,7 +434,10 @@
       "Switch to a larger model"
     ],
     "correctIndex": 2,
-    "explanation": "An instruction file is guidance that the model usually but not always follows. A rule with no exceptions belongs in an enforcement that the runtime executes every time."
+    "explanation": "An instruction file is guidance that the model usually but not always follows. A rule with no exceptions belongs in an enforcement that the harness executes every time.",
+    "refs": [
+      "claude-code-hooks"
+    ]
   },
   {
     "id": "q-10-koodaus-2",
@@ -413,7 +464,10 @@
       "When all FAIL_TO_PASS and PASS_TO_PASS tests pass"
     ],
     "correctIndex": 3,
-    "explanation": "The FAIL_TO_PASS tests verify that the issue was resolved, and the PASS_TO_PASS tests that nothing else broke. Both must pass."
+    "explanation": "The FAIL_TO_PASS tests verify that the issue was resolved, and the PASS_TO_PASS tests that nothing else broke. Both must pass.",
+    "refs": [
+      "jimenez2023"
+    ]
   },
   {
     "id": "q-11-evalit-1",
@@ -427,7 +481,10 @@
       "45%"
     ],
     "correctIndex": 1,
-    "explanation": "pass^5 = 0.9⁵ ≈ 0.59. The 99.999% option is pass@5 = 1 − 0.1⁵, the probability that at least one of five succeeds. For a customer-facing agent, pass^k is what counts."
+    "explanation": "pass^5 = 0.9⁵ ≈ 0.59. The 99.999% option is pass@5 = 1 − 0.1⁵, the probability that at least one of five succeeds. For a customer-facing agent, pass^k is what counts.",
+    "refs": [
+      "anthropic-evals"
+    ]
   },
   {
     "id": "q-11-evalit-2",
@@ -469,7 +526,10 @@
       "Raising the grader's effort level"
     ],
     "correctIndex": 2,
-    "explanation": "This is position bias (Zheng et al. 2023). When the order is swapped and the same result is required, the order cannot decide the grade. Using the same model would add self-preference bias on top."
+    "explanation": "This is position bias. When the order is swapped and the same result is required, the order cannot decide the grade. Using the same model would add self-preference bias on top.",
+    "refs": [
+      "zheng2023"
+    ]
   },
   {
     "id": "q-12-infra-1",
@@ -497,7 +557,11 @@
       "300"
     ],
     "correctIndex": 1,
-    "explanation": "262,144 bytes · 100,000 ≈ 26.2 GB per conversation. 80 / 26.2 ≈ 3. Long context limits concurrent users, which is why GQA and PagedAttention matter."
+    "explanation": "262,144 bytes · 100,000 ≈ 26.2 GB per conversation. 80 / 26.2 ≈ 3. Long context limits concurrent users, which is why GQA and PagedAttention matter.",
+    "refs": [
+      "ainslie2023",
+      "kwon2023"
+    ]
   },
   {
     "id": "q-12-infra-3",
@@ -525,7 +589,10 @@
       "Lower the max_tokens value"
     ],
     "correctIndex": 1,
-    "explanation": "A rate-limit 429 usually includes a retry-after header. A spend-limit 429 does not, and retries, including the SDK's automatic ones, fail until usage can resume."
+    "explanation": "A rate-limit 429 usually includes a retry-after header. A spend-limit 429 does not, and retries, including the SDK's automatic ones, fail until usage can resume.",
+    "refs": [
+      "anthropic-rate-limits"
+    ]
   },
   {
     "id": "q-13-luotettavuus-1",
@@ -539,7 +606,10 @@
       "A stricter prompt solves the problem"
     ],
     "correctIndex": 2,
-    "explanation": "URL fetching is also external communication, because data can be attached to the address. An instruction written in an email can make the agent read the register and send it to the attacker. Remove one of the three parts."
+    "explanation": "URL fetching is also external communication, because data can be attached to the address. An instruction written in an email can make the agent read the register and send it to the attacker. Remove one of the three parts.",
+    "refs": [
+      "willison2025"
+    ]
   },
   {
     "id": "q-13-luotettavuus-2",
@@ -553,7 +623,10 @@
       "The risk concerns only the system prompt"
     ],
     "correctIndex": 0,
-    "explanation": "Attacker text that reached the context can end up in the answer. Treat the output like user input: escape or sanitise it before displaying it (OWASP LLM05)."
+    "explanation": "Attacker text that reached the context can end up in the answer. Treat the output like user input: escape or sanitise it before displaying it (OWASP LLM05).",
+    "refs": [
+      "owasp-llm-2025"
+    ]
   },
   {
     "id": "q-13-luotettavuus-3",
@@ -567,7 +640,10 @@
       "More concurrent attempts"
     ],
     "correctIndex": 1,
-    "explanation": "Clients that started at the same time retry at the same moments and load the service in waves. Randomness spreads the attempts more evenly, and in AWS's experiment it cut the number of calls by more than half."
+    "explanation": "Clients that started at the same time retry at the same moments and load the service in waves. Randomness spreads the attempts more evenly, and in AWS's experiment it cut the number of calls by more than half.",
+    "refs": [
+      "brooker2015"
+    ]
   },
   {
     "id": "q-13-luotettavuus-4",
@@ -581,7 +657,11 @@
       "AI must not answer customers at all"
     ],
     "correctIndex": 1,
-    "explanation": "The transparency obligations of Article 50 apply from 2 August 2026. Amending regulation 2026/1744 moved the deadlines for high-risk systems, but not this obligation. Check the obligations in the regulation text."
+    "explanation": "The transparency obligations of Article 50 apply from 2 August 2026. Amending regulation 2026/1744 moved the deadlines for high-risk systems, but not this obligation. Check the obligations in the regulation text.",
+    "refs": [
+      "aiact-art50",
+      "aiact-timeline"
+    ]
   },
   {
     "id": "q-14-viite-1",
@@ -637,7 +717,10 @@
       "All of them"
     ],
     "correctIndex": 1,
-    "explanation": "1 − (1 − 0.31)³ = 1 − 0.69³ ≈ 1 − 0.33 = 0.67. Further users mostly find the same problems, so small repeated tests are more effective than one large one."
+    "explanation": "1 − (1 − 0.31)³ = 1 − 0.69³ ≈ 1 − 0.33 = 0.67. Further users mostly find the same problems, so small repeated tests are more effective than one large one.",
+    "refs": [
+      "nielsen2000"
+    ]
   },
   {
     "id": "q-ui01-2",
@@ -693,7 +776,10 @@
       "WCAG 3 is a working draft, and its contrast algorithm has not been decided; the WCAG 2.2 contrast ratio applies"
     ],
     "correctIndex": 3,
-    "explanation": "In the WCAG 3 working draft (2026-09-10) the metric for the contrast requirement is still open. Measure with the WCAG 2.2 formula."
+    "explanation": "In the WCAG 3 working draft (2026-09-10) the metric for the contrast requirement is still open. Measure with the WCAG 2.2 formula.",
+    "refs": [
+      "wcag3-wd"
+    ]
   },
   {
     "id": "q-ui02-3",
@@ -721,7 +807,10 @@
       "B, because time is inversely proportional to width"
     ],
     "correctIndex": 2,
-    "explanation": "MT = a + b · log₂(D/W + 1). Tripling the width reduces the index of difficulty logarithmically, not linearly."
+    "explanation": "MT = a + b · log₂(D/W + 1). Tripling the width reduces the index of difficulty logarithmically, not linearly.",
+    "refs": [
+      "mackenzie1992"
+    ]
   },
   {
     "id": "q-ui03-2",
@@ -735,7 +824,10 @@
       "The fields just need to be larger"
     ],
     "correctIndex": 0,
-    "explanation": "WCAG 3.3.2 requires a name or instruction for a field. When the user starts typing, the placeholder disappears, and they can no longer see what the field was for."
+    "explanation": "WCAG 3.3.2 requires a name or instruction for a field. When the user starts typing, the placeholder disappears, and they can no longer see what the field was for.",
+    "refs": [
+      "w3c2023"
+    ]
   },
   {
     "id": "q-ui03-3",
@@ -749,7 +841,10 @@
       "A browser alert() dialog"
     ],
     "correctIndex": 2,
-    "explanation": "A modal is for decisions without which the user cannot continue. A status message needs no decision. WCAG 4.1.3 requires a screen reader to announce it without moving focus."
+    "explanation": "A modal is for decisions without which the user cannot continue. A status message needs no decision. WCAG 4.1.3 requires a screen reader to announce it without moving focus.",
+    "refs": [
+      "w3c2023"
+    ]
   },
   {
     "id": "q-ui03-4",
@@ -763,7 +858,10 @@
       "It quadruples"
     ],
     "correctIndex": 1,
-    "explanation": "T = b · log₂(n + 1). Doubling the number of options adds one bit to the logarithm."
+    "explanation": "T = b · log₂(n + 1). Doubling the number of options adds one bit to the logarithm.",
+    "refs": [
+      "hick1952"
+    ]
   },
   {
     "id": "q-ui04-1",
@@ -777,7 +875,10 @@
       "Focusability and Enter and Space handling; use a button element"
     ],
     "correctIndex": 3,
-    "explanation": "ARIA changes only what assistive technology hears, not how the element behaves. The first rule of ARIA: use a native element if one exists."
+    "explanation": "ARIA changes only what assistive technology hears, not how the element behaves. The first rule of ARIA: use a native element if one exists.",
+    "refs": [
+      "using-aria"
+    ]
   },
   {
     "id": "q-ui04-2",
@@ -791,7 +892,11 @@
       "Only if the shop sells e-books"
     ],
     "correctIndex": 0,
-    "explanation": "The public sector is covered by the Web Accessibility Directive 2016/2102. The European Accessibility Act also covers certain private products and services, such as e-commerce. Microenterprises providing services are excluded from the service requirements."
+    "explanation": "The public sector is covered by the Web Accessibility Directive 2016/2102. The European Accessibility Act also covers certain private products and services, such as e-commerce. Microenterprises providing services are excluded from the service requirements.",
+    "refs": [
+      "eu-wad",
+      "eu-eaa-text"
+    ]
   },
   {
     "id": "q-ui04-3",
@@ -819,7 +924,10 @@
       "Move computation to a Web Worker"
     ],
     "correctIndex": 0,
-    "explanation": "Lazy loading delays exactly the image that LCP measures. A skeleton screen does not speed up painting the image, and a Web Worker has nothing to do with image loading."
+    "explanation": "Lazy loading delays exactly the image that LCP measures. A skeleton screen does not speed up painting the image, and a Web Worker has nothing to do with image loading.",
+    "refs": [
+      "webdev-lcp"
+    ]
   },
   {
     "id": "q-ui05-2",
@@ -833,7 +941,11 @@
       "No effect, because the computation happens after the click"
     ],
     "correctIndex": 2,
-    "explanation": "INP is measured from the interaction to the next painted frame. A task over 50 ms is long. Split it, for example with scheduler.yield() or setTimeout calls."
+    "explanation": "INP is measured from the interaction to the next painted frame. A task over 50 ms is long. Split it, for example with scheduler.yield() or setTimeout calls.",
+    "refs": [
+      "webdev-inp",
+      "webdev-long-tasks"
+    ]
   },
   {
     "id": "q-ui05-3",
@@ -847,7 +959,10 @@
       "LCP has no threshold"
     ],
     "correctIndex": 2,
-    "explanation": "Core Web Vitals are assessed at the 75th percentile so that users on slow devices and connections show up in the result."
+    "explanation": "Core Web Vitals are assessed at the 75th percentile so that users on slow devices and connections show up in the result.",
+    "refs": [
+      "google2024"
+    ]
   },
   {
     "id": "q-ui06-1",
@@ -889,7 +1004,10 @@
       "Merging the components into one large component"
     ],
     "correctIndex": 1,
-    "explanation": "When components use only variables, the change is made in one place. References such as {color.brand} keep the uses up to date."
+    "explanation": "When components use only variables, the change is made in one place. References such as {color.brand} keep the uses up to date.",
+    "refs": [
+      "design-tokens"
+    ]
   },
   {
     "id": "q-ui07-1",
@@ -903,7 +1021,10 @@
       "Ask a clarifying question"
     ],
     "correctIndex": 3,
-    "explanation": "Guideline G10: scope services when in doubt. A clarifying question is cheaper than the wrong report."
+    "explanation": "Guideline G10: scope services when in doubt. A clarifying question is cheaper than the wrong report.",
+    "refs": [
+      "amershi2019"
+    ]
   },
   {
     "id": "q-ui07-2",
@@ -917,7 +1038,11 @@
       "Nothing"
     ],
     "correctIndex": 0,
-    "explanation": "Guideline G16 and the MCP specification: the user sees the action's inputs and consequences before approving. Otherwise approval is a mere formality."
+    "explanation": "Guideline G16 and the MCP specification: the user sees the action's inputs and consequences before approving. Otherwise approval is a mere formality.",
+    "refs": [
+      "amershi2019",
+      "mcp-tools"
+    ]
   },
   {
     "id": "q-ui07-3",
@@ -931,7 +1056,10 @@
       "Add \"do not write malicious code\" to the prompt"
     ],
     "correctIndex": 1,
-    "explanation": "The model's output is untrusted data. MCP Apps shows the interface in a sandboxed iframe, and ready-made components keep the look and accessibility under the application's control."
+    "explanation": "The model's output is untrusted data. MCP Apps shows the interface in a sandboxed iframe, and ready-made components keep the look and accessibility under the application's control.",
+    "refs": [
+      "mcp-apps"
+    ]
   },
   {
     "id": "q-ui08-1",
@@ -945,7 +1073,10 @@
       "75"
     ],
     "correctIndex": 3,
-    "explanation": "Odd: 4 − 1 = 3, five statements, 15 in total. Even: 5 − 2 = 3, 15 in total. The sum 30 · 2.5 = 75."
+    "explanation": "Odd: 4 − 1 = 3, five statements, 15 in total. Even: 5 − 2 = 3, 15 in total. The sum 30 · 2.5 = 75.",
+    "refs": [
+      "sus"
+    ]
   },
   {
     "id": "q-ui08-2",
@@ -1029,7 +1160,10 @@
       "A higher effort level"
     ],
     "correctIndex": 1,
-    "explanation": "The feature list shows the full scope to every session, and because the agent may change only the pass field, it cannot shrink the task. A ban in the prompt is guidance, not enforcement."
+    "explanation": "The feature list shows the full scope to every session, and because the agent may change only the pass field, it cannot shrink the task. A ban in the prompt is guidance, not enforcement.",
+    "refs": [
+      "anthropic-long-running"
+    ]
   },
   {
     "id": "q-ai15-2",
@@ -1043,7 +1177,10 @@
       "L5, observer"
     ],
     "correctIndex": 2,
-    "explanation": "At level L4 the agent involves the user only in risky or predefined situations. At level L5 the user only monitors, and at level L3 the agent asks for expertise and preferences."
+    "explanation": "At level L4 the agent involves the user only in risky or predefined situations. At level L5 the user only monitors, and at level L3 the agent asks for expertise and preferences.",
+    "refs": [
+      "feng2025"
+    ]
   },
   {
     "id": "q-ai15-3",
@@ -1071,7 +1208,10 @@
       "Introduce a classifier that looks for attacks in the prompt"
     ],
     "correctIndex": 1,
-    "explanation": "If the user gives a harmful instruction themselves, model-level protections have nothing unusual to detect. Environment limits prevent the leak regardless of what the model decides, and they also reduce the prompts."
+    "explanation": "If the user gives a harmful instruction themselves, model-level protections have nothing unusual to detect. Environment limits prevent the leak regardless of what the model decides, and they also reduce the prompts.",
+    "refs": [
+      "anthropic-sandboxing"
+    ]
   },
   {
     "id": "q-ai15-5",
@@ -1085,7 +1225,10 @@
       "When the agents share no version control"
     ],
     "correctIndex": 1,
-    "explanation": "Parallel agents need independent subtasks. On one big bug they get stuck in the same place, and token costs multiply. In the C compiler experiment the large task first had to be split into parts."
+    "explanation": "Parallel agents need independent subtasks. On one big bug they get stuck in the same place, and token costs multiply. In the C compiler experiment the large task first had to be split into parts.",
+    "refs": [
+      "anthropic-c-compiler"
+    ]
   },
   {
     "id": "q-ai15-6",
@@ -1099,7 +1242,10 @@
       "Nothing: compaction replaces memory"
     ],
     "correctIndex": 2,
-    "explanation": "State readable from the environment goes stale in memory and takes up space. In Anthropic's experiments, recording only failures reduced the benefit of memory. Compaction works only within a single session."
+    "explanation": "State readable from the environment goes stale in memory and takes up space. In Anthropic's experiments, recording only failures reduced the benefit of memory. Compaction works only within a single session.",
+    "refs": [
+      "anthropic-agent-memory"
+    ]
   },
   {
     "id": "q-ai16-1",
@@ -1155,7 +1301,10 @@
       "Yes, if automatic review is on"
     ],
     "correctIndex": 1,
-    "explanation": "According to the documentation, all of a user's bots share one cloud machine, and separate bots must not be used as a security boundary."
+    "explanation": "According to the documentation, all of a user's bots share one cloud machine, and separate bots must not be used as a security boundary.",
+    "refs": [
+      "xai-bot-approvals"
+    ]
   },
   {
     "id": "q-ai16-5",
@@ -1169,7 +1318,10 @@
       "The step limit is always exceeded at an interrupt"
     ],
     "correctIndex": 1,
-    "explanation": "Checkpoints are saved at superstep boundaries, and after an interrupt the node runs again from the start. Side effects before the interrupt must therefore be idempotent."
+    "explanation": "Checkpoints are saved at superstep boundaries, and after an interrupt the node runs again from the start. Side effects before the interrupt must therefore be idempotent.",
+    "refs": [
+      "langgraph-graph-api"
+    ]
   },
   {
     "id": "q-ai16-6",
@@ -1183,6 +1335,9 @@
       "The language model cannot summarise"
     ],
     "correctIndex": 1,
-    "explanation": "A question about the whole material is a summarisation task, not a retrieval task. GraphRAG summarises the communities of a knowledge graph in advance and assembles the answer from partial answers."
+    "explanation": "A question about the whole material is a summarisation task, not a retrieval task. GraphRAG summarises the communities of a knowledge graph in advance and assembles the answer from partial answers.",
+    "refs": [
+      "edge2024"
+    ]
   }
 ]

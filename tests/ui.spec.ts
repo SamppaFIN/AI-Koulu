@@ -283,6 +283,25 @@ test.describe("Aikakehä ja demot", () => {
     await expect(page.locator("output[for=kehae-vuosi]")).toHaveText("2025");
   });
 
+  test("lähteet: aikakehän käsite, sanaston termi ja visan perustelu linkittävät references.jsonin lähteeseen", async ({ page }) => {
+    await page.goto("aikakehae/");
+    await hydrated(page, "#kehae-vuosi");
+    await page.locator("#kehae-vuosi").fill("2017");
+    await page.getByRole("button", { name: "Seuraava käsite" }).click();
+    await expect(page.locator(".kehae-card a.ref >> visible=true")).toHaveText(["Anthropic 2025", "OpenAI 2025"]);
+
+    await page.goto("sanasto/#react"); await ready(page);
+    await page.locator("#react summary").click();
+    await expect(page.locator("#react a.ref")).toHaveText(["Yao 2022"]);
+
+    await page.goto("ai-architecture/01-kielimalli/"); await ready(page);
+    const quiz = "[data-attn='quiz:ChapterQuiz'] >> visible=true";
+    await hydrated(page, "[data-attn='quiz:ChapterQuiz'] button");
+    await page.locator(quiz).getByRole("button", { name: "Aloita visa" }).click();
+    await page.locator(quiz).getByRole("button").first().click();
+    await expect(page.locator(quiz).locator("a.ref")).toHaveText(["Petrov 2023"]);
+  });
+
   test("Kontekstidemo: vuoro kasvattaa syötettä, kehotteen muutos nollaa välimuistin", async ({ page }) => {
     await page.goto("ai-architecture/03-kontekstin-hallinta/");
     await hydrated(page, ".demo");

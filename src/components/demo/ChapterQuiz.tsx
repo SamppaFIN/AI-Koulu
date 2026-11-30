@@ -3,6 +3,7 @@
 import { useState, useMemo } from "react";
 import quizData from "../../data/quizzes.json";
 import quizDataEn from "../../data/en/quizzes.json";
+import { Sources, type Cite } from "./kit";
 
 interface Question {
   id: string;
@@ -12,12 +13,13 @@ interface Question {
   options: string[];
   correctIndex: number;
   explanation: string;
-  adhdTip?: string;
+  refs?: string[];
 }
 
 interface ChapterQuizProps {
   chapterSlug: string;
   lang?: "fi" | "en";
+  sources?: Record<string, Cite>;
 }
 
 type QuizState = "intro" | "playing" | "finished";
@@ -37,13 +39,13 @@ function shuffleArray<T>(arr: T[]): T[] {
 const TEXT = {
   fi: { intro: (n: number) => `Visa · ${n} kysymystä`, sub: "Kysymykset ovat tilanteita, joissa sovellat luvun asioita. Jokaisen vastauksen jälkeen näet perustelun.", start: "Aloita visa",
     q: (a: number, b: number) => `Kysymys ${a}/${b}`, scen: "Tilanne", right: "✅ Oikein", wrong: "❌ Väärin", result: "Näytä tulos", next: "Seuraava →", score: (a: number, b: number) => `Tulos: ${a}/${b} oikein`,
-    perfect: "Kaikki oikein.", good: "Yli puolet oikein. Lue väärien vastausten perustelut alta.", more: "Alle puolet oikein. Lue perustelut alta ja palaa luvun kohtiin, joita ne käsittelevät.", correct: "Oikea vastaus", again: "Uudelleen" },
+    perfect: "Kaikki oikein.", good: "Yli puolet oikein. Lue väärien vastausten perustelut alta.", more: "Alle puolet oikein. Lue perustelut alta ja palaa luvun kohtiin, joita ne käsittelevät.", correct: "Oikea vastaus", again: "Uudelleen", src: "Lähteet" },
   en: { intro: (n: number) => `Quiz · ${n} questions`, sub: "The questions are situations in which you apply the chapter. After each answer you see the explanation.", start: "Start the quiz",
     q: (a: number, b: number) => `Question ${a}/${b}`, scen: "Situation", right: "✅ Correct", wrong: "❌ Wrong", result: "Show result", next: "Next →", score: (a: number, b: number) => `Score: ${a}/${b} correct`,
-    perfect: "All correct.", good: "More than half correct. Read the explanations of the wrong answers below.", more: "Less than half correct. Read the explanations below and return to the parts of the chapter they cover.", correct: "Correct answer", again: "Again" },
+    perfect: "All correct.", good: "More than half correct. Read the explanations of the wrong answers below.", more: "Less than half correct. Read the explanations below and return to the parts of the chapter they cover.", correct: "Correct answer", again: "Again", src: "Sources" },
 };
 
-export default function ChapterQuiz({ chapterSlug, lang = "fi" }: ChapterQuizProps) {
+export default function ChapterQuiz({ chapterSlug, lang = "fi", sources = {} }: ChapterQuizProps) {
   const L = TEXT[lang];
   const [state, setState] = useState<QuizState>("intro");
   const [current, setCurrent] = useState(0);
@@ -306,19 +308,7 @@ export default function ChapterQuiz({ chapterSlug, lang = "fi" }: ChapterQuizPro
               <p style={{ margin: 0, lineHeight: 1.6, fontSize: "0.9rem" }}>
                 {q.explanation}
               </p>
-              {q.adhdTip && (
-                <p
-                  style={{
-                    margin: "0.75rem 0 0 0",
-                    fontSize: "0.85rem",
-                    color: "var(--color-accent)",
-                    borderTop: "1px solid var(--color-border-light)",
-                    paddingTop: "0.75rem",
-                  }}
-                >
-                  {q.adhdTip}
-                </p>
-              )}
+              <Sources ids={q.refs} sources={sources} label={L.src} />
             </div>
           )}
 
@@ -394,9 +384,12 @@ export default function ChapterQuiz({ chapterSlug, lang = "fi" }: ChapterQuizPro
                         {L.correct}: {shuffledOptions[i]?.[shuffledIdx] || question.options[question.correctIndex]}
                       </p>
                     )}
-                    <p style={{ margin: "0.25rem 0 0 0", fontSize: "0.8rem", color: "var(--color-text-muted)" }}>
-                      {question.adhdTip || question.explanation.slice(0, 100) + "..."}
-                    </p>
+                    {!isCorrect && (
+                      <p style={{ margin: "0.25rem 0 0 0", fontSize: "0.85rem", color: "var(--color-text-secondary)" }}>
+                        {question.explanation}
+                      </p>
+                    )}
+                    {!isCorrect && <Sources ids={question.refs} sources={sources} label={L.src} />}
                   </div>
                 </div>
               );

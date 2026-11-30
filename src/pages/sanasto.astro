@@ -3,11 +3,12 @@ import Layout from "../layouts/Layout.astro";
 import T from "../components/site/T.astro";
 import glossary from "../data/glossary.json";
 import glossaryEn from "../data/en/glossary.json";
-type G = { id: string; term: string; shortDef: string; fullDef: string; examples: string[] };
+import { cite } from "../lib/refs";
+type G = { id: string; term: string; shortDef: string; fullDef: string; examples: string[]; refs?: string[] };
 // Kummallakin kielellä oma aakkosjärjestys; englanninkielisten termien ankkurit alkavat "en-"
 const lists = [
-  { l: "fi", terms: (glossary as G[]).slice().sort((a, b) => a.term.localeCompare(b.term, "fi")), more: "Tarkemmin", pre: "" },
-  { l: "en", terms: (glossaryEn as G[]).slice().sort((a, b) => a.term.localeCompare(b.term, "en")), more: "More", pre: "en-" },
+  { l: "fi", terms: (glossary as G[]).slice().sort((a, b) => a.term.localeCompare(b.term, "fi")), more: "Tarkemmin", pre: "", src: "Lähteet" },
+  { l: "en", terms: (glossaryEn as G[]).slice().sort((a, b) => a.term.localeCompare(b.term, "en")), more: "More", pre: "en-", src: "Sources" },
 ];
 const n = glossary.length;
 ---
@@ -18,7 +19,7 @@ const n = glossary.length;
     <p class="lead"><T fi="Termit ovat samat kuin luvuissa. Lyhyt määritelmä ensin, tarkennus sen jälkeen." en="The terms are the same as in the chapters. A short definition first, the details after it." /></p>
   </div></div>
   <div class="wrap" style="padding-block: 32px 96px" data-attn="sanasto">
-    {lists.map(({ l, terms, more, pre }) => (
+    {lists.map(({ l, terms, more, pre, src }) => (
       <ul class="glossary" data-l={l} lang={l}>
         {terms.map((t) => (
           <li id={pre + t.id}>
@@ -26,6 +27,7 @@ const n = glossary.length;
             <p>{t.shortDef}</p>
             <details><summary class="muted" style="cursor: pointer; min-height: 32px">{more}</summary><p style="margin-top: 6px">{t.fullDef}</p>
               {t.examples.length > 0 && <ul style="margin: 8px 0 0; padding-left: 1.2em">{t.examples.map((e) => <li class="muted">{e}</li>)}</ul>}
+              {t.refs && <p class="muted" style="margin-top: 8px; font-size: 0.875rem">{src}: {t.refs.map((id, i) => { const c = cite(id, l as "fi" | "en")!; return <>{i > 0 && ", "}<a class="ref" href={c.url} title={c.title}>{c.label}</a></>; })}</p>}
             </details>
           </li>
         ))}

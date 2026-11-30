@@ -38,6 +38,8 @@ Sometimes the whole material can be sent in the context (chapter 3). Retrieval i
 
 **Contextual retrieval.** A single chunk often loses its context: the sentence "revenue grew 3%" does not say which company or which year it is about. In Anthropic's method, a language model writes a short description of each chunk's place in the document, and the description is prepended to the chunk before embedding and BM25 indexing. In the published experiments the share of hits missing from the top 20 chunks fell by 35% with contextual embeddings, by 49% when contextual BM25 was added, and by 67% when reranking was also used <Reference id="anthropic-contextual-retrieval" lang="en" />.
 
+In their survey, Gao et al. call the plain retrieve-then-generate chain naive RAG. Advanced RAG adds steps before and after retrieval, such as query rewriting and reranking, and modular RAG builds the system from interchangeable parts <Reference id="gao2023" lang="en" />.
+
 ## 5.4 Forming the answer
 
 The retrieved chunks are added to the prompt with an instruction: answer only from the given material, cite the source and say if the answer is not there. Citing the source makes the answer checkable. If nothing is found, an honest "I can't find this in the material" is better than a plausible guess.
@@ -58,6 +60,8 @@ Retrieval and the answer are evaluated separately, because the error can be in e
 | Answer | Relevance | Does the answer address the question |
 
 The answer metrics can be computed automatically with a language model, for example with the RAGAS framework <Reference id="es2023" lang="en" />. An automatic grade is itself a metric, however, whose reliability is checked by comparing it with human judgements (chapter 11).
+
+Methods are compared on public test sets. For example, the questions in Natural Questions are real Google searches, and the answers are annotated from Wikipedia articles <Reference id="kwiatkowski2019" lang="en" />. A public test set does not tell whether retrieval works on your own documents, however, so your own test set is built from your documents and your users' questions.
 
 ## 5.6 Failure modes
 

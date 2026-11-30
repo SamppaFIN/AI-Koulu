@@ -1,5 +1,10 @@
 ---
 import ChapterQuiz from "../demo/ChapterQuiz.tsx";
+import quizzes from "../../data/quizzes.json";
+import { cites } from "../../lib/refs";
+// Visan lähteet ratkaistaan tässä, jotta saareke saa vain oman lukunsa viitteet
+const { chapterSlug, lang = "fi" } = Astro.props;
+const ids = (quizzes as { chapterSlug: string; refs?: string[] }[]).filter((q) => q.chapterSlug === chapterSlug).flatMap((q) => q.refs ?? []);
 ---
 
-<div data-attn="quiz:ChapterQuiz"><ChapterQuiz chapterSlug={Astro.props.chapterSlug} lang={Astro.props.lang} client:visible /></div>
+<div data-attn="quiz:ChapterQuiz"><ChapterQuiz chapterSlug={chapterSlug} lang={lang} sources={cites(ids, lang)} client:visible /></div>

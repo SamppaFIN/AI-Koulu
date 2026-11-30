@@ -1,4 +1,4 @@
-// The AI time dial in English: ring names and concept texts by id. Years, rings and sources are in src/data/aikakehae.ts.
+// The AI time dial in English: ring names and concept texts by id. Years, rings and sources (refs) are in src/data/aikakehae.ts.
 export const RINGS_EN = ['Models', 'Knowledge and context', 'Agents and tools', 'Production and trust'] as const;
 
 export const CONCEPTS_EN: Record<string, { title: string; text: string }> = {
@@ -33,4 +33,3 @@ export const CONCEPTS_EN: Record<string, { title: string; text: string }> = {
 };
 
 // Lähde englanniksi: "ym." → "et al.", "ja" → "and", säädöksen nimi
-export const sourceEn = (s: string) => s.replace(/ ym\./g, ' et al.').replace(/ ja /g, ' and ').replace(/^Asetus \(EU\)/, 'Regulation (EU)');

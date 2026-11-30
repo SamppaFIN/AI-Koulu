@@ -6,11 +6,13 @@ import TimeDial from "../components/demo/TimeDial.tsx";
 import { chapters, english } from "../lib/chapters";
 import { CONCEPTS } from "../data/aikakehae";
 import { url } from "../lib/url";
+import { cites } from "../lib/refs";
 const ai = await chapters("ai-architecture"), ux = await chapters("ui-ux");
 const published = [...ai.map((c) => `ai-architecture/${c.id}`), ...ux.map((c) => `ui-ux/${c.id}`)];
 const aiEn = await english("ai-architecture");
 const labelsEn = Object.fromEntries(ai.map((c) => [`ai-architecture/${c.id}`, `Chapter ${c.data.order} · ${(aiEn.get(c.id) ?? c).data.title}`]));
 const n = CONCEPTS.length;
+const ids = CONCEPTS.flatMap((c) => c.refs);
 ---
 <Layout title="Tekoälyn aikakehä" titleEn="The AI time dial" description={`${n} tekoälyn käsitettä julkaisuvuoden mukaan 1950–2026`} descriptionEn={`${n} AI concepts by year of publication, 1950–2026`} nav="kehae">
   <div class="chapter-head"><div class="wrap">
@@ -20,8 +22,8 @@ const n = CONCEPTS.length;
     <p><TechTag id="kehae" label="paloittainen asteikko" labelEn="piecewise scale" /></p>
   </div></div>
   <div class="wrap" style="padding-block: 32px 96px" data-attn="kehae">
-    <div data-l="fi"><TimeDial client:visible base={url("")} published={published} /></div>
-    <div data-l="en" lang="en"><TimeDial client:visible base={url("")} published={published} lang="en" labelsEn={labelsEn} /></div>
+    <div data-l="fi"><TimeDial client:visible base={url("")} published={published} sources={cites(ids, "fi")} /></div>
+    <div data-l="en" lang="en"><TimeDial client:visible base={url("")} published={published} lang="en" labelsEn={labelsEn} sources={cites(ids, "en")} /></div>
     <p class="muted" style="margin-top: 24px; font-size: 0.9375rem"><T fi="Vuosi on käsitteen ensimmäisen julkaisun tai esittelyn ajankohta, tilanne 11/2026. Jokaisen käsitteen lähde näkyy sen tiedoissa." en="The year is when the concept was first published or presented, as of 11/2026. Each concept's source is shown in its details." /></p>
   </div>
 </Layout>

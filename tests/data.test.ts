@@ -32,6 +32,26 @@ describe("lähdeviitteet", () => {
   it("viitteiden tunnisteet ovat uniikkeja ja niillä on URL", () => {
     expect(new Set(refs.map((r) => r.id)).size).toBe(refs.length);
     expect(refs.filter((r) => !/^https:\/\//.test(r.url)).map((r) => r.id)).toEqual([]);
+  });  // Issue #1: data viittaa references.jsoniin tunnisteella, ja jokainen lähde on käytössä jossakin
+  const dataRefs: [string, string[] | undefined][] = [
+    ...glossary.map((g): [string, string[] | undefined] => [`sanasto ${g.id}`, (g as { refs?: string[] }).refs]),
+    ...quizzes.map((q): [string, string[] | undefined] => [`visa ${q.id}`, (q as { refs?: string[] }).refs]),
+    ...CONCEPTS.map((c): [string, string[] | undefined] => [`aikakehä ${c.id}`, c.refs]),
+  ];
+  it("sanaston, visojen ja aikakehän lähteet löytyvät references.jsonista", () => {
+    expect(dataRefs.flatMap(([k, rs]) => (rs ?? []).filter((id) => !known.has(id)).map((id) => `${k}: ${id}`))).toEqual([]);
+  });
+  it("jokaisella aikakehän käsitteellä on lähde", () => {
+    expect(CONCEPTS.filter((c) => c.refs.length === 0).map((c) => c.id)).toEqual([]);
+  });
+  it("sanaston ja visojen tekstissä ei ole viittausta muodossa (Tekijä ym. vuosi), vaan lähde on refs-kentässä", () => {
+    const inline = /\((?:[A-ZÅÄÖ][\w-]+ (?:ym\.|et al\.) \d{4})\)/;
+    const texts = [...glossary, ...glossaryEn].map((g) => [g.id, g.fullDef]).concat([...quizzes, ...quizzesEn].map((q) => [q.id, q.explanation]));
+    expect(texts.filter(([, t]) => inline.test(t)).map(([id]) => id)).toEqual([]);
+  });
+  it("jokaiseen references.jsonin lähteeseen viitataan luvuissa tai datassa", () => {
+    const used = new Set([...mdx.flatMap((m) => ids(/<Reference id="([^"]+)"/g, m.text)), ...dataRefs.flatMap(([, rs]) => rs ?? [])]);
+    expect(refs.map((r) => r.id).filter((id) => !used.has(id))).toEqual([]);
   });
 });
 
@@ -144,12 +164,12 @@ describe("englanti", () => {
     expect(missing).toEqual([]);
   });
   it("sanastossa on samat termit, yhteydet ja luvut", () => {
-    const key = (g: { id: string; relatedTerms: string[]; chapter: unknown; difficulty: unknown }) => JSON.stringify([g.id, g.relatedTerms, g.chapter, g.difficulty]);
+    const key = (g: { id: string; relatedTerms: string[]; chapter: unknown; difficulty: unknown; refs?: string[] }) => JSON.stringify([g.id, g.relatedTerms, g.chapter, g.difficulty, g.refs]);
     expect(glossaryEn.map(key)).toEqual(glossary.map(key));
     expect(new Set(glossaryEn.map((g) => g.term.toLowerCase())).size).toBe(glossaryEn.length);
   });
   it("visoissa on samat kysymykset, vaihtoehtojen määrät ja oikeat vastaukset", () => {
-    const key = (q: { id: string; chapterSlug: string; options: string[]; correctIndex: number; scenario?: string }) => JSON.stringify([q.id, q.chapterSlug, q.options.length, q.correctIndex, "scenario" in q]);
+    const key = (q: { id: string; chapterSlug: string; options: string[]; correctIndex: number; scenario?: string; refs?: string[] }) => JSON.stringify([q.id, q.chapterSlug, q.options.length, q.correctIndex, "scenario" in q, q.refs]);
     expect(quizzesEn.map(key)).toEqual(quizzes.map(key));
   });
   it("insinööreillä on samat keskustelut, puhujat ja vastaukset", () => {
