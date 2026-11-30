@@ -1,15 +1,21 @@
 {
   "_meta": {
-    "schema_version": "1.1",
-    "generated_at": "2026-11-04T00:50:01Z",
-    "generated_by": "init-project v1.0",
-    "git_commit": "8b9d997",
+    "schema_version": "1.2",
+    "generated_at": "2026-11-30T19:51:16Z",
+    "generated_by": "Väinämöinen (Claude Opus 5.5), editointikierros 11/2026",
+    "git_commit": "10b9e81",
     "git_branch": "uudistus-2026-11",
-    "language": "fi"
+    "language": "fi",
+    "priority_scale": {
+      "P1": "Tehdään ensin: virhe tai puute, joka näkyy lukijalle tai estää muuta työtä",
+      "P2": "Normaali järjestys",
+      "P3": "Voi odottaa; ei vaikuta lukijaan"
+    },
+    "progress_rule": "Epicin progress on sen tarinoiden progress-arvojen keskiarvo. Tarina on done vasta, kun Infinite on hyväksynyt sen testitiketin."
   },
   "project": {
     "name": "AI-Koulu",
-    "description": "Suomenkielinen interaktiivinen opetussivusto AI-arkkitehtuureista ja UI/UX-käytännöistä, marraskuun 2026 tasolla.",
+    "description": "Interaktiivinen opetussivusto AI-arkkitehtuureista ja UI/UX-käytännöistä suomeksi ja englanniksi, marraskuun 2026 tasolla.",
     "version": "0.1.0",
     "status": "in_development",
     "license": {
@@ -18,13 +24,10 @@
     },
     "stack": {
       "frontend": [
-        "Astro 5",
-        "MDX",
-        "React 19",
-        "React Flow",
-        "Recharts",
-        "Radix UI",
-        "motion"
+        "Astro 7",
+        "MDX (Sätteri)",
+        "React 19 (saarekkeet demoille)",
+        "Flow.astro (staattiset kaaviot)"
       ],
       "build": [
         "astro build",
@@ -79,19 +82,19 @@
         "STORY-020",
         "STORY-022"
       ],
-      "progress": 22
+      "progress": 100
     },
     {
       "id": "EPIC-003",
       "title": "UI/UX-käytännöt 11/2026",
       "icon": "🎨",
       "description": "UI/UX-luvut ovat virheettömiä, ja AI:n vaikutus käyttöliittymiin on kuvattu nykytasolla.",
-      "status": "todo",
+      "status": "in_progress",
       "stories": [
         "STORY-010",
         "STORY-011"
       ],
-      "progress": 0
+      "progress": 100
     },
     {
       "id": "EPIC-004",
@@ -105,7 +108,7 @@
         "STORY-014",
         "STORY-021"
       ],
-      "progress": 10
+      "progress": 90
     },
     {
       "id": "EPIC-005",
@@ -121,6 +124,32 @@
         "STORY-019"
       ],
       "progress": 90
+    },
+    {
+      "id": "EPIC-006",
+      "title": "Kaksikielisyys",
+      "icon": "🌐",
+      "description": "Koko sivusto on käytettävissä suomeksi ja englanniksi samassa osoitteessa.",
+      "status": "in_progress",
+      "stories": [
+        "STORY-023"
+      ],
+      "progress": 100
+    },
+    {
+      "id": "EPIC-007",
+      "title": "Editointikierros 11/2026",
+      "icon": "✍️",
+      "description": "Sisällön toistot, termit ja lähteet kuntoon issueiden #1–#5 mukaan, molemmilla kielillä.",
+      "status": "in_progress",
+      "stories": [
+        "STORY-024",
+        "STORY-025",
+        "STORY-026",
+        "STORY-027",
+        "STORY-028"
+      ],
+      "progress": 20
     }
   ],
   "stories": [
@@ -129,6 +158,7 @@
       "epic": "EPIC-001",
       "title": "README ja lisenssit",
       "type": "chore",
+      "priority": "P3",
       "narrative": "Ylläpitäjänä haluan README:n ja lisenssitiedostot, jotta repon voi ottaa käyttöön ja sisältöä voi käyttää opetukseen luvallisesti.",
       "effort": "S",
       "depends_on": [],
@@ -151,6 +181,7 @@
       "epic": "EPIC-001",
       "title": "Lähtötaso ja riippuvuudet",
       "type": "chore",
+      "priority": "P3",
       "narrative": "Ylläpitäjänä haluan mitatun lähtötason ja ajantasaiset riippuvuudet, jotta uudistus alkaa toimivasta ja turvallisesta pohjasta.",
       "effort": "M",
       "depends_on": [],
@@ -173,6 +204,7 @@
       "epic": "EPIC-001",
       "title": "Testit CI:hin ja käyttöliittymätestit",
       "type": "chore",
+      "priority": "P2",
       "narrative": "Ylläpitäjänä haluan, että testit ajetaan ennen jokaista julkaisua, jotta rikkinäinen sivu ei päädy verkkoon.",
       "effort": "M",
       "depends_on": [
@@ -197,6 +229,7 @@
       "epic": "EPIC-001",
       "title": "Viite- ja datatestit",
       "type": "chore",
+      "priority": "P3",
       "narrative": "Lukijana haluan, että jokainen viite ja visakysymys on eheä, jotta en opi keksittyä tai rikkinäistä tietoa.",
       "effort": "S",
       "depends_on": [],
@@ -218,6 +251,7 @@
       "epic": "EPIC-002",
       "title": "Sisältösuunnitelma",
       "type": "spike",
+      "priority": "P3",
       "narrative": "Ylläpitäjänä haluan nähdä uuden lukurakenteen ennen kirjoittamista, jotta valmiita lukuja ei tarvitse kirjoittaa kahdesti.",
       "effort": "S",
       "depends_on": [],
@@ -240,6 +274,7 @@
       "epic": "EPIC-002",
       "title": "Johdanto ja mallimaisema",
       "type": "story",
+      "priority": "P2",
       "narrative": "Lukijana haluan ajantasaisen johdannon kielimalleihin, jotta ymmärrän, miten nykyiset mallit toimivat ja mitä niiden käyttö maksaa.",
       "effort": "L",
       "depends_on": [
@@ -264,6 +299,7 @@
       "epic": "EPIC-002",
       "title": "Agentit, MCP ja Agent Skills",
       "type": "story",
+      "priority": "P2",
       "narrative": "Lukijana haluan ymmärtää nykyiset agenttirakenteet, jotta osaan valita kehyksen ja työkalurajapinnan omaan projektiini.",
       "effort": "L",
       "depends_on": [
@@ -287,6 +323,7 @@
       "epic": "EPIC-002",
       "title": "Koodausagentit, evalit ja kontekstin hallinta",
       "type": "story",
+      "priority": "P2",
       "narrative": "Lukijana haluan oppia, miten agentteja käytetään ohjelmistotyössä ja miten niiden laatua mitataan, jotta osaan luottaa niihin oikeassa määrin.",
       "effort": "L",
       "depends_on": [
@@ -310,6 +347,7 @@
       "epic": "EPIC-002",
       "title": "Muiden AI-lukujen päivitys",
       "type": "story",
+      "priority": "P2",
       "narrative": "Lukijana haluan, että API-, RAG-, hienosäätö-, multimodaali-, hybridi-, infra-, periaate- ja viitearkkitehtuuriluvut ovat ajan tasalla, jotta en opi vanhentuneita käytäntöjä.",
       "effort": "L",
       "depends_on": [
@@ -334,6 +372,7 @@
       "epic": "EPIC-003",
       "title": "UI/UX-lukujen tarkistus ja faktavirheet",
       "type": "story",
+      "priority": "P2",
       "narrative": "Lukijana haluan, että UI/UX-luvut ovat virheettömiä ja nykytasolla, jotta voin soveltaa niitä suoraan.",
       "effort": "M",
       "depends_on": [
@@ -357,6 +396,7 @@
       "epic": "EPIC-003",
       "title": "AI-UX: generatiivinen UI ja koodausagentit",
       "type": "story",
+      "priority": "P2",
       "narrative": "Lukijana haluan ymmärtää, miten AI muuttaa käyttöliittymiä, jotta osaan suunnitella chatin sisäisiä ja generoituja näkymiä.",
       "effort": "M",
       "depends_on": [
@@ -380,6 +420,7 @@
       "epic": "EPIC-004",
       "title": "Kaaviot ja RAG-kaavion juurisyy",
       "type": "story",
+      "priority": "P3",
       "narrative": "Lukijana haluan kaaviot, jotka näkyvät heti ja vastaavat tekstiä, jotta ymmärrän rakenteen yhdellä silmäyksellä.",
       "effort": "M",
       "depends_on": [
@@ -403,6 +444,7 @@
       "epic": "EPIC-004",
       "title": "Demojen päivitys",
       "type": "story",
+      "priority": "P2",
       "narrative": "Lukijana haluan kokeilla demoja, jotka käyttävät nykyisiä malleja ja käsitteitä, jotta kokeilu vastaa todellisuutta.",
       "effort": "M",
       "depends_on": [
@@ -414,7 +456,7 @@
         "Jokainen demo toimii näppäimistöllä, 390 px:n leveydellä ja prefers-reduced-motion-tilassa",
         "Muutetut ja uudet demot vastaavat hyväksyttyä sisältösuunnitelmaa"
       ],
-      "progress": 60,
+      "progress": 80,
       "linked": {
         "plan": null,
         "implementation": null,
@@ -426,6 +468,7 @@
       "epic": "EPIC-004",
       "title": "Sanasto ja visat linjassa lukujen kanssa",
       "type": "story",
+      "priority": "P1",
       "narrative": "Lukijana haluan sanaston ja visat, jotka vastaavat lukujen sisältöä, jotta kertaus vahvistaa oikeita asioita.",
       "effort": "M",
       "depends_on": [
@@ -437,13 +480,13 @@
         "STORY-010",
         "STORY-011"
       ],
-      "status": "review",
+      "status": "in_progress",
       "acceptance_criteria": [
         "Jokaisella luvulla on visa, jossa on vähintään 3 kysymystä",
         "Sanaston mallitermit vastaavat lukuja, ja vanhentuneet termit on poistettu tai merkitty historiaksi",
         "Viite- ja datatestit (STORY-004) menevät läpi"
       ],
-      "progress": 100,
+      "progress": 80,
       "linked": {
         "plan": null,
         "implementation": null,
@@ -455,6 +498,7 @@
       "epic": "EPIC-005",
       "title": "Käyttöliittymäsuunnitelma ja Design-canvas",
       "type": "spike",
+      "priority": "P3",
       "narrative": "Ylläpitäjänä haluan nähdä ja korjata koko ulkoasun canvaksessa ennen toteutusta, jotta live-sivulle ei tule palasittaisia muutoksia.",
       "effort": "M",
       "depends_on": [],
@@ -477,6 +521,7 @@
       "epic": "EPIC-005",
       "title": "Teema ja perusrakenne",
       "type": "story",
+      "priority": "P3",
       "narrative": "Lukijana haluan selkeän ja yhtenäisen ulkoasun, jotta voin keskittyä sisältöön.",
       "effort": "L",
       "depends_on": [
@@ -501,6 +546,7 @@
       "epic": "EPIC-005",
       "title": "WebGL-hero ja osioiden taustat",
       "type": "story",
+      "priority": "P3",
       "narrative": "Lukijana haluan elävän mutta kevyen näkymän, jotta teema välittyy ja sivua on mukava tutkia.",
       "effort": "L",
       "depends_on": [
@@ -525,6 +571,7 @@
       "epic": "EPIC-005",
       "title": "Kolme insinööriä: hahmot ja liike",
       "type": "story",
+      "priority": "P3",
       "narrative": "Lukijana haluan oppaat, jotka seuraavat sitä, mitä katson, jotta sivun tutkiminen tuntuu keskustelulta.",
       "effort": "L",
       "depends_on": [
@@ -549,6 +596,7 @@
       "epic": "EPIC-005",
       "title": "Insinöörien keskustelu ja Kysy",
       "type": "story",
+      "priority": "P3",
       "narrative": "Lukijana haluan kuulla kolmen näkökulman keskustelun luvusta tai demosta, jotta näen sudenkuopat, tekniikan ja rajat.",
       "effort": "L",
       "depends_on": [
@@ -574,6 +622,7 @@
       "epic": "EPIC-002",
       "title": "Autonomiset agenttijärjestelmät ja insinöörien vinkit",
       "type": "story",
+      "priority": "P2",
       "narrative": "Lukijana haluan oppia rakentamaan agentin, joka työskentelee tunteja ilman ihmisen ohjausta, ja saada insinööreiltä käytännön vinkkejä lukiessani, jotta osaan suunnitella valjaat, tarkistuksen ja eristyksen oikein.",
       "effort": "L",
       "depends_on": [
@@ -599,6 +648,7 @@
       "epic": "EPIC-004",
       "title": "Interaktiivinen demo jokaiseen lukuun",
       "type": "story",
+      "priority": "P2",
       "narrative": "Lukijana haluan kokeilla jokaisen luvun keskeistä mekanismia itse, jotta näen, miten kaava tai rakenne käyttäytyy, kun arvot muuttuvat.",
       "effort": "L",
       "depends_on": [
@@ -623,6 +673,7 @@
       "epic": "EPIC-002",
       "title": "Botit, bottisilmukat ja graafit",
       "type": "story",
+      "priority": "P2",
       "narrative": "Lukijana haluan ymmärtää, miten pysyvät botit kuten Grok Bot toimivat, miten bottien väliset silmukat syntyvät ja katkaistaan, ja miten silmukan voi mallintaa graafina, jotta osaan rakentaa botin, joka ei kuluta budjettia eikä toimi epäluotettavan sisällön ohjeilla.",
       "effort": "M",
       "depends_on": [
@@ -641,10 +692,291 @@
         "implementation": null,
         "testing": null
       }
+    },
+    {
+      "id": "STORY-023",
+      "epic": "EPIC-006",
+      "title": "Sivusto englanniksi ja kielivalitsin",
+      "type": "story",
+      "priority": "P2",
+      "narrative": "Englanninkielisenä lukijana haluan lukea samat luvut, demot, sanaston ja visat englanniksi samassa osoitteessa, jotta voin käyttää sivustoa ilman suomen kieltä.",
+      "effort": "L",
+      "depends_on": [
+        "STORY-021",
+        "STORY-022"
+      ],
+      "status": "review",
+      "acceptance_criteria": [
+        "Kaikki 25 lukua, sanasto, visat, insinöörien repliikit, tekniikkamuistiinpanot ja aikakehä ovat englanniksi",
+        "Kieli vaihtuu yläpalkin painikkeesta ilman sivunlatausta, ja valinta säilyy uudelleenlatauksessa",
+        "Sivulla ei ole päällekkäisiä id:itä, ja englanninkielinen sisällysluettelo osoittaa näkyviin otsikoihin",
+        "Testit tarkistavat kielten rakenteen vastaavuuden; axe läpi kummallakin kielellä desktopilla ja mobiilissa"
+      ],
+      "progress": 100,
+      "linked": {
+        "plan": null,
+        "implementation": "TICKET-IMPL-001",
+        "testing": "TICKET-TEST-004"
+      }
+    },
+    {
+      "id": "STORY-024",
+      "epic": "EPIC-007",
+      "title": "Termit yhtenäisiksi (issue #4)",
+      "type": "story",
+      "priority": "P1",
+      "narrative": "Lukijana haluan, että sama asia on joka luvussa samanniminen kuin sanastossa, jotta en luule kahta termiä eri asioiksi.",
+      "effort": "M",
+      "depends_on": [
+        "STORY-023"
+      ],
+      "status": "todo",
+      "acceptance_criteria": [
+        "Termilista (termi ja sallitut vaihtoehdot) on CLAUDE.md:ssä",
+        "\"Konteksti-ikkuna\" kirjoitetaan oikein kaikkialla, compaction on \"tiivistys\" ja harness \"valjaat\"; \"ajoympäristö\" tarkoittaa vain runtime-ympäristöä",
+        "Korjaukset on tehty suomeksi ja englanniksi",
+        "Testi hylkää kielletyt muodot luvuista, sanastosta, visoista ja datasta"
+      ],
+      "progress": 0,
+      "linked": {
+        "plan": "PLAN-001",
+        "implementation": "TICKET-IMPL-002",
+        "testing": "TICKET-TEST-005"
+      }
+    },
+    {
+      "id": "STORY-025",
+      "epic": "EPIC-007",
+      "title": "Toistot pois luvuista (issue #5)",
+      "type": "story",
+      "priority": "P1",
+      "narrative": "Lukijana haluan, että jokainen käsite selitetään yhdessä luvussa ja muut viittaavat siihen, jotta en lue samaa uudelleen ja huomaan, mikä on uutta.",
+      "effort": "L",
+      "depends_on": [
+        "STORY-024"
+      ],
+      "status": "todo",
+      "acceptance_criteria": [
+        "Jokaisella toistuvalla käsitteellä (esim. tappava kolmikko, ohje vai pakote, \"valmis näyttää valmiilta\") on yksi pääluku, ja muut luvut viittaavat siihen",
+        "Sudenkuopat-listat eivät toista luvun omaa tekstiä",
+        "Geneeriset loppulauseet ja vanhojen demojen DeepSeek-tyyliset tekstit on poistettu tai kirjoitettu uudelleen",
+        "Testi löytää lukujen väliset 8 sanan päällekkäisyydet (sallittu lista WCAG-kriteerien nimille)",
+        "Muutokset on tehty suomeksi ja englanniksi"
+      ],
+      "progress": 0,
+      "linked": {
+        "plan": "PLAN-001",
+        "implementation": "TICKET-IMPL-003",
+        "testing": "TICKET-TEST-006"
+      }
+    },
+    {
+      "id": "STORY-026",
+      "epic": "EPIC-007",
+      "title": "Lähteet linkitetyiksi (issue #1)",
+      "type": "story",
+      "priority": "P2",
+      "narrative": "Lukijana haluan avata jokaisen mainitun lähteen linkkinä, myös aikakehässä, sanastossa ja visoissa, jotta voin tarkistaa väitteen.",
+      "effort": "M",
+      "depends_on": [
+        "STORY-025"
+      ],
+      "status": "todo",
+      "acceptance_criteria": [
+        "references.jsonissa ei ole lähdettä, jota ei käytetä",
+        "Jokaisella aikakehän käsitteellä on ref-kenttä, joka osoittaa references.jsoniin, ja uudet lähteet on tarkistettu",
+        "Visojen ja sanaston tekstiviitteet (esim. \"Zheng ym. 2023\") ovat linkkejä",
+        "Testit tarkistavat edellä mainitut"
+      ],
+      "progress": 0,
+      "linked": {
+        "plan": "PLAN-001",
+        "implementation": "TICKET-IMPL-004",
+        "testing": "TICKET-TEST-007"
+      }
+    },
+    {
+      "id": "STORY-027",
+      "epic": "EPIC-007",
+      "title": "Grok Bot -osio tarkistettu (issue #2)",
+      "type": "story",
+      "priority": "P3",
+      "narrative": "Lukijana haluan, että Grok Botia koskevat tiedot ovat ajan tasalla, jotta luvun 16 esimerkki vastaa palvelua.",
+      "effort": "S",
+      "depends_on": [
+        "STORY-022"
+      ],
+      "status": "todo",
+      "acceptance_criteria": [
+        "Luvun 16.1 Grok Bot -tiedot on tarkistettu lähteistä, ja muuttuneet tiedot on korjattu lähteineen",
+        "Issue #2 on suljettu viittauksella lukuun 16"
+      ],
+      "progress": 0,
+      "linked": {
+        "plan": "PLAN-001",
+        "implementation": "TICKET-IMPL-005",
+        "testing": null
+      }
+    },
+    {
+      "id": "STORY-028",
+      "epic": "EPIC-007",
+      "title": "Backlog ajan tasalle (issue #3)",
+      "type": "story",
+      "priority": "P2",
+      "narrative": "Infinitenä haluan nähdä backlogista oikeat tilat ja prioriteetit, jotta tiedän, mitä hyväksyä ja mitä tehdä seuraavaksi.",
+      "effort": "M",
+      "depends_on": [],
+      "status": "review",
+      "acceptance_criteria": [
+        "Tarinoilla on prioriteetti P1–P3 ja _meta on ajan tasalla",
+        "Englanninkieliselle versiolle ja editointikierrokselle on tarinat, PLAN-001 sekä toteutus- ja testitiketit",
+        "Epicien tilat ja progress vastaavat tarinoita",
+        "Testi tarkistaa backlogin eheyden"
+      ],
+      "progress": 100,
+      "linked": {
+        "plan": "PLAN-001",
+        "implementation": "TICKET-IMPL-006",
+        "testing": "TICKET-TEST-008"
+      }
     }
   ],
-  "plans": [],
-  "implementation_tickets": [],
+  "plans": [
+    {
+      "id": "PLAN-001",
+      "title": "Editointikierros 11/2026 (issuet #1–#5)",
+      "status": "in_progress",
+      "created_at": "2026-11-30",
+      "stories": [
+        "STORY-028",
+        "STORY-024",
+        "STORY-025",
+        "STORY-026",
+        "STORY-027"
+      ],
+      "decisions": [
+        "Englanninkielinen versio tehdään ensin, ja editointi tehdään sitten molemmille kielille samassa commitissa (Infinite 30.11.)",
+        "Compactionin suomenkielinen termi on \"tiivistys\" (Infinite 30.11.)",
+        "Issue #2 suljetaan luvun 16 perusteella faktatarkistuksen jälkeen (Infinite 30.11.)",
+        "Tarinoille lisätään prioriteettikenttä P1–P3 (Infinite 30.11.)"
+      ],
+      "steps": [
+        {
+          "order": 1,
+          "story": "STORY-028",
+          "summary": "Backlog: prioriteetit, tarinat, suunnitelma, tiketit, tilat ja eheystesti"
+        },
+        {
+          "order": 2,
+          "story": "STORY-024",
+          "summary": "Termilista ensin, koska toistojen ja lähteiden korjaukset nojaavat siihen"
+        },
+        {
+          "order": 3,
+          "story": "STORY-025",
+          "summary": "Toistot luku kerrallaan; jokaiselle käsitteelle pääluku ja viittaukset muualla"
+        },
+        {
+          "order": 4,
+          "story": "STORY-026",
+          "summary": "Orvot lähteet, aikakehän ref-kenttä, visojen ja sanaston tekstiviitteet"
+        },
+        {
+          "order": 5,
+          "story": "STORY-027",
+          "summary": "Grok Botin tietojen tarkistus ja issuen #2 sulkeminen"
+        }
+      ],
+      "risks": [
+        "Toistojen poisto voi poistaa kontekstin, jota yksittäin luettu luku tarvitsee: viittaus pääluvun kohtaan jätetään aina tilalle",
+        "Englanninkielinen vastine voi jäädä jälkeen: rakenteen vastaavuustesti kaatuu, jos lähteet, termit tai komponentit eroavat"
+      ],
+      "release": "Commit issue kerrallaan haaraan uudistus-2026-11; main vasta Infiniten luvalla"
+    }
+  ],
+  "implementation_tickets": [
+    {
+      "id": "TICKET-IMPL-001",
+      "story": "STORY-023",
+      "title": "Kaksikielisyys: sisältö, data, demot ja kielivalitsin",
+      "status": "done",
+      "files": [
+        "src/content/en/",
+        "src/data/en/",
+        "src/lib/i18n.ts",
+        "src/lib/en-heading-ids.ts",
+        "src/layouts/Layout.astro",
+        "src/scripts/site.ts",
+        "src/components/demo/"
+      ],
+      "summary": "Commit 10b9e81. Molemmat kielet renderöidään; data-lang piilottaa toisen. Englanninkielisten otsikoiden id:t alkavat en-."
+    },
+    {
+      "id": "TICKET-IMPL-002",
+      "story": "STORY-024",
+      "title": "Termilista ja termikorjaukset",
+      "status": "todo",
+      "files": [
+        "CLAUDE.md",
+        "src/content/",
+        "src/data/",
+        "tests/data.test.ts"
+      ],
+      "summary": "Kontekstiikkuna → konteksti-ikkuna (9 kohtaa), kompaktointi → tiivistys, ajoympäristö (agentic harness) → valjaat luvussa 10."
+    },
+    {
+      "id": "TICKET-IMPL-003",
+      "story": "STORY-025",
+      "title": "Toistojen poisto",
+      "status": "todo",
+      "files": [
+        "src/content/",
+        "src/components/demo/",
+        "tests/data.test.ts"
+      ],
+      "summary": "Pääluku per käsite, viittaukset muualla, sudenkuopat vain uutta, vanhojen demojen tekstit."
+    },
+    {
+      "id": "TICKET-IMPL-004",
+      "story": "STORY-026",
+      "title": "Lähteiden linkitys",
+      "status": "todo",
+      "files": [
+        "src/data/references.json",
+        "src/data/aikakehae.ts",
+        "src/data/quizzes.json",
+        "src/data/glossary.json",
+        "src/components/demo/TimeDial.tsx",
+        "tests/data.test.ts"
+      ],
+      "summary": "6 orpoa lähdettä, aikakehän ref-kenttä, tekstiviitteet linkeiksi."
+    },
+    {
+      "id": "TICKET-IMPL-005",
+      "story": "STORY-027",
+      "title": "Grok Bot -tietojen tarkistus",
+      "status": "todo",
+      "files": [
+        "src/content/ai-architecture/16-botit-ja-graafit.mdx",
+        "src/content/en/ai-architecture/16-botit-ja-graafit.mdx",
+        "src/data/references.json"
+      ],
+      "summary": "Tarkistus xAI:n dokumentaatiosta; issue #2 suljetaan."
+    },
+    {
+      "id": "TICKET-IMPL-006",
+      "story": "STORY-028",
+      "title": "Backlogin päivitys",
+      "status": "done",
+      "files": [
+        "backlog.json",
+        "CLAUDE.md",
+        "tests/data.test.ts"
+      ],
+      "summary": "Prioriteetit, uudet tarinat, PLAN-001, tiketit, tilat ja eheystesti."
+    }
+  ],
   "testing_tickets": [
     {
       "id": "TICKET-TEST-001",
@@ -858,6 +1190,211 @@
         "checked_items": [
           {
             "item": "Datatestit kattavat tarpeelliset tarkistukset",
+            "checked": false
+          }
+        ],
+        "decision": null,
+        "signed_by": null,
+        "date": null
+      }
+    },
+    {
+      "id": "TICKET-TEST-004",
+      "story": "STORY-023",
+      "implementation_ticket": "TICKET-IMPL-001",
+      "status": "in_progress",
+      "fix_summary": {
+        "problem_and_root_cause": "Uusi ominaisuus: englanninkielinen versio.",
+        "files_changed": [
+          "src/content/en/",
+          "src/data/en/",
+          "tests/data.test.ts",
+          "tests/ui.spec.ts",
+          "tests/a11y.spec.ts"
+        ]
+      },
+      "ai_testing": {
+        "environment": "Linux, Node 22, Chromium (Playwright)",
+        "tooling": "Vitest, Playwright, @axe-core/playwright",
+        "cases": [
+          {
+            "steps": "npm test",
+            "expected": "Kielten rakennetestit läpi",
+            "result": "37/37 läpi (commit 10b9e81)",
+            "outcome": "pass"
+          },
+          {
+            "steps": "npx playwright test (desktop ja mobiili)",
+            "expected": "Käyttöliittymä- ja axe-testit läpi kummallakin kielellä",
+            "result": "263 läpi, 5 ohitettu (laitekohtaiset)",
+            "outcome": "pass"
+          },
+          {
+            "steps": "Duplikaatti-id:t kaikilta sivuilta",
+            "expected": "Ei päällekkäisiä id:itä",
+            "result": "0 sivua",
+            "outcome": "pass"
+          }
+        ],
+        "console_findings": [],
+        "screenshots": []
+      },
+      "human_acceptance": {
+        "checked_items": [
+          {
+            "item": "Käännösten kieli ja termit ovat luontevia",
+            "checked": false
+          },
+          {
+            "item": "Kielivalitsin toimii puhelimella",
+            "checked": false
+          },
+          {
+            "item": "Demot toimivat englanniksi",
+            "checked": false
+          }
+        ],
+        "decision": null,
+        "signed_by": null,
+        "date": null
+      }
+    },
+    {
+      "id": "TICKET-TEST-005",
+      "story": "STORY-024",
+      "implementation_ticket": "TICKET-IMPL-002",
+      "status": "todo",
+      "fix_summary": {
+        "problem_and_root_cause": "Termiristiriidat luvuissa ja sanastossa.",
+        "files_changed": []
+      },
+      "ai_testing": {
+        "environment": "Linux, Node 22, Chromium (Playwright)",
+        "tooling": "Vitest, Playwright, @axe-core/playwright",
+        "cases": [],
+        "console_findings": [],
+        "screenshots": []
+      },
+      "human_acceptance": {
+        "checked_items": [
+          {
+            "item": "Termilista on oikea",
+            "checked": false
+          },
+          {
+            "item": "Luvut käyttävät sanaston termejä",
+            "checked": false
+          }
+        ],
+        "decision": null,
+        "signed_by": null,
+        "date": null
+      }
+    },
+    {
+      "id": "TICKET-TEST-006",
+      "story": "STORY-025",
+      "implementation_ticket": "TICKET-IMPL-003",
+      "status": "todo",
+      "fix_summary": {
+        "problem_and_root_cause": "Sama käsite selitetään useassa luvussa; sudenkuopat toistavat tekstiä.",
+        "files_changed": []
+      },
+      "ai_testing": {
+        "environment": "Linux, Node 22, Chromium (Playwright)",
+        "tooling": "Vitest, Playwright, @axe-core/playwright",
+        "cases": [],
+        "console_findings": [],
+        "screenshots": []
+      },
+      "human_acceptance": {
+        "checked_items": [
+          {
+            "item": "Luvut ovat yhä ymmärrettäviä yksinään luettuina",
+            "checked": false
+          },
+          {
+            "item": "Toistoja ei ole jäljellä",
+            "checked": false
+          }
+        ],
+        "decision": null,
+        "signed_by": null,
+        "date": null
+      }
+    },
+    {
+      "id": "TICKET-TEST-007",
+      "story": "STORY-026",
+      "implementation_ticket": "TICKET-IMPL-004",
+      "status": "todo",
+      "fix_summary": {
+        "problem_and_root_cause": "Osa lähteistä on vain tekstinä tai käyttämättä.",
+        "files_changed": []
+      },
+      "ai_testing": {
+        "environment": "Linux, Node 22, Chromium (Playwright)",
+        "tooling": "Vitest, Playwright, @axe-core/playwright",
+        "cases": [],
+        "console_findings": [],
+        "screenshots": []
+      },
+      "human_acceptance": {
+        "checked_items": [
+          {
+            "item": "Aikakehän lähteet aukeavat",
+            "checked": false
+          },
+          {
+            "item": "Uudet lähteet ovat oikeita",
+            "checked": false
+          }
+        ],
+        "decision": null,
+        "signed_by": null,
+        "date": null
+      }
+    },
+    {
+      "id": "TICKET-TEST-008",
+      "story": "STORY-028",
+      "implementation_ticket": "TICKET-IMPL-006",
+      "status": "in_progress",
+      "fix_summary": {
+        "problem_and_root_cause": "Backlog oli 4.11. tilassa: ei prioriteetteja, tyhjät suunnitelmat ja tiketit.",
+        "files_changed": [
+          "backlog.json",
+          "tests/data.test.ts"
+        ]
+      },
+      "ai_testing": {
+        "environment": "Linux, Node 22, Chromium (Playwright)",
+        "tooling": "Vitest, Playwright, @axe-core/playwright",
+        "cases": [
+          {
+            "steps": "npm test",
+            "expected": "Backlogin eheystestit läpi",
+            "result": "40/40 läpi",
+            "outcome": "pass"
+          },
+          {
+            "steps": "Mutaatio: EPIC-001:n progress 92 (Pythonin pyöristys) vs. keskiarvo 92,5",
+            "expected": "Testi kaatuu",
+            "result": "Kaatui: expected 92 to be 93; korjattu",
+            "outcome": "pass"
+          }
+        ],
+        "console_findings": [],
+        "screenshots": []
+      },
+      "human_acceptance": {
+        "checked_items": [
+          {
+            "item": "Prioriteetit ovat oikeat",
+            "checked": false
+          },
+          {
+            "item": "Tilat vastaavat todellisuutta",
             "checked": false
           }
         ],

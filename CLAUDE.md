@@ -282,11 +282,16 @@ hakemisto.
 {
   "EPIC-001": { "title": "Perusta kuntoon", "status": "in_progress", "stories": ["STORY-001", "STORY-002", "STORY-003", "STORY-004"] },
   "EPIC-002": { "title": "AI-arkkitehtuurit 11/2026", "status": "in_progress", "stories": ["STORY-005", "STORY-006", "STORY-007", "STORY-008", "STORY-009", "STORY-020", "STORY-022"] },
-  "EPIC-003": { "title": "UI/UX-käytännöt 11/2026", "status": "todo", "stories": ["STORY-010", "STORY-011"] },
-  "EPIC-004": { "title": "Demot, kaaviot ja data", "status": "todo", "stories": ["STORY-012", "STORY-013", "STORY-014", "STORY-021"] },
-  "EPIC-005": { "title": "Aleksandrian kirjasto -käyttöliittymä", "status": "in_progress", "stories": ["STORY-015", "STORY-016", "STORY-017", "STORY-018", "STORY-019"] }
+  "EPIC-003": { "title": "UI/UX-käytännöt 11/2026", "status": "in_progress", "stories": ["STORY-010", "STORY-011"] },
+  "EPIC-004": { "title": "Demot, kaaviot ja data", "status": "in_progress", "stories": ["STORY-012", "STORY-013", "STORY-014", "STORY-021"] },
+  "EPIC-005": { "title": "Aleksandrian kirjasto -käyttöliittymä", "status": "in_progress", "stories": ["STORY-015", "STORY-016", "STORY-017", "STORY-018", "STORY-019"] },
+  "EPIC-006": { "title": "Kaksikielisyys", "status": "in_progress", "stories": ["STORY-023"] },
+  "EPIC-007": { "title": "Editointikierros 11/2026 (issuet #1–#5)", "status": "in_progress", "stories": ["STORY-024", "STORY-025", "STORY-026", "STORY-027", "STORY-028"] }
 }
 ```
+
+Tarinoilla on prioriteetti P1–P3 (`_meta.priority_scale`), ja epicin progress on
+sen tarinoiden keskiarvo. Testi `tests/data.test.ts` tarkistaa backlogin eheyden.
 
 **Tarkista `backlog.json`-tiedoston `_meta`-lohko ennen kuin nojaat tikettien
 tilatietoihin.** Jos leima on yli 7 päivää vanha tai `git_commit` ei vastaa

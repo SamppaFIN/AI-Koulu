@@ -12,6 +12,7 @@ import quizzesEn from "../src/data/en/quizzes.json";
 import { LINES_EN, PERSONAS_EN } from "../src/data/en/crew";
 import { TECH_EN } from "../src/data/en/tech";
 import { CONCEPTS_EN } from "../src/data/en/aikakehae";
+import backlog from "../backlog.json";
 
 // Datan eheys: jokainen viite, visa, termi ja repliikki osoittaa johonkin olemassa olevaan.
 const CONTENT = "src/content";
@@ -166,5 +167,36 @@ describe("englanti", () => {
   it("tekniikkamuistiinpanot ja aikakehän käsitteet on käännetty", () => {
     expect(Object.keys(TECH_EN).sort()).toEqual(Object.keys(TECH).sort());
     expect(Object.keys(CONCEPTS_EN).sort()).toEqual(CONCEPTS.map((c) => c.id).sort());
+  });
+});
+
+// Backlogin eheys: viittaukset osoittavat olemassa oleviin tunnisteisiin, ja epicin tila ja progress vastaavat tarinoita
+describe("backlog", () => {
+  const stories = new Map(backlog.stories.map((s) => [s.id, s]));
+  const impl = new Set(backlog.implementation_tickets.map((t) => t.id)), tests = new Set(backlog.testing_tickets.map((t) => t.id)), plans = new Set(backlog.plans.map((p) => p.id));
+  it("tunnisteet ovat uniikkeja, ja jokaisella tarinalla on prioriteetti P1–P3 ja koko S/M/L", () => {
+    expect(stories.size).toBe(backlog.stories.length);
+    expect(backlog.stories.filter((s) => !/^P[123]$/.test(s.priority) || !/^[SML]$/.test(s.effort)).map((s) => s.id)).toEqual([]);
+  });
+  it("riippuvuudet, epicit, suunnitelmat ja tiketit osoittavat olemassa oleviin tunnisteisiin", () => {
+    const epics = new Set(backlog.epics.map((e) => e.id));
+    const bad = backlog.stories.flatMap((s) => [
+      ...s.depends_on.filter((d) => !stories.has(d)).map((d) => `${s.id} → ${d}`),
+      ...(epics.has(s.epic) ? [] : [`${s.id} → ${s.epic}`]),
+      ...(s.linked.plan && !plans.has(s.linked.plan) ? [`${s.id} → ${s.linked.plan}`] : []),
+      ...(s.linked.implementation && !impl.has(s.linked.implementation) ? [`${s.id} → ${s.linked.implementation}`] : []),
+      ...(s.linked.testing && !tests.has(s.linked.testing) ? [`${s.id} → ${s.linked.testing}`] : []),
+    ]);
+    const tickets = [...backlog.implementation_tickets, ...backlog.testing_tickets].filter((t) => !stories.has(t.story)).map((t) => t.id);
+    const planStories = backlog.plans.flatMap((p) => p.stories.filter((s) => !stories.has(s)).map((s) => `${p.id} → ${s}`));
+    expect([...bad, ...tickets, ...planStories]).toEqual([]);
+  });
+  it("jokainen tarina kuuluu täsmälleen yhteen epiciin, ja epicin progress on tarinoiden keskiarvo", () => {
+    expect(backlog.epics.flatMap((e) => e.stories).sort()).toEqual([...stories.keys()].sort());
+    for (const e of backlog.epics) {
+      const ps = e.stories.map((id) => stories.get(id)!.progress);
+      expect(e.progress, e.id).toBe(Math.round(ps.reduce((a, b) => a + b, 0) / ps.length));
+      for (const id of e.stories) expect(stories.get(id)!.epic, id).toBe(e.id);
+    }
   });
 });
