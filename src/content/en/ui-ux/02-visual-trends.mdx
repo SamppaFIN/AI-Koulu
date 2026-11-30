@@ -1,0 +1,98 @@
+---
+title: "Visual design"
+description: "Typography and readability, colours and the contrast ratio, the OKLCH colour space, motion and prefers-reduced-motion, and the accessibility risks of effects."
+order: 2
+section: "Visuaalinen suunnittelu"
+tags: ["typography", "contrast", "OKLCH", "animation", "variable font"]
+published: true
+---
+
+The job of visual design is to make content readable and structure visible. This chapter covers three areas that come with measurable requirements: typography, colour and motion.
+
+## 2.1 Typography and readability
+
+WCAG 2.2 sets flexibility requirements for text. The page must withstand the user's own settings <Reference id="w3c2023" lang="en" />:
+
+| Criterion | Level | Requirement |
+|---|---|---|
+| 1.4.4 Resize Text | AA | Text can be enlarged to 200% without losing content or functionality |
+| 1.4.10 Reflow | AA | The content works at a width of 320 CSS pixels without horizontal scrolling |
+| 1.4.12 Text Spacing | AA | Nothing is lost when line height is 1.5 × the font size, paragraph spacing 2 ×, letter spacing 0.12 × and word spacing 0.16 × |
+| 1.4.8 Visual Presentation | AAA | Among other things, a line length of at most 80 characters |
+
+In practice the requirements are met when font sizes and spacing are given in relative units (`rem`, `em`), text containers are not given a fixed height and the layout adapts to the width.
+
+A **variable font** contains many variants of a typeface in one file instead of separate files. There are five registered axes: weight (`wght`), width (`wdth`), italic (`ital`), slant (`slnt`) and optical size (`opsz`) <Reference id="mdn-variable-fonts" lang="en" />. One file can replace separate downloads of several weights, which reduces requests (chapter 5).
+
+**Fluid typography** scales the size with the window width within limits:
+
+```css
+h1 { font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); }
+```
+
+`clamp(min, preferred, max)` keeps the size between 1.75 and 2.75 rem. Because the minimum and maximum are in `rem`, the user's font setting still affects the size.
+
+## 2.2 The contrast ratio
+
+WCAG defines the contrast ratio of two colours from their relative luminances *L₁* (the lighter) and *L₂* (the darker) <Reference id="wcag-contrast" lang="en" />:
+
+<div class="formula">contrast = (L₁ + 0.05) / (L₂ + 0.05),   range 1:1 … 21:1</div>
+
+| Target | AA requirement | Criterion |
+|---|---|---|
+| Body text | at least 4.5:1 | 1.4.3 |
+| Large text (at least 18 pt, or 14 pt bold) | at least 3:1 | 1.4.3 |
+| User interface components and graphics, for example a field border or a chart line | at least 3:1 | 1.4.11 |
+
+Low contrast is the most common automatically detected accessibility error: in the WebAIM Million 2026 analysis it was found on 83.9% of the home pages of the million most popular websites <Reference id="webaim-million" lang="en" />.
+
+WCAG 3 is still a working draft (2026-09-10), and its contrast algorithm has not been decided <Reference id="wcag3-wd" lang="en" />. The requirement in force is therefore the WCAG 2.2 contrast ratio.
+
+<ContrastTool lang="en" />
+
+## 2.3 The OKLCH colour space
+
+`oklch()` expresses a colour in the Oklab colour space with three coordinates: perceived lightness *L* (0–1), chroma *C*, the amount of colour (in practice 0–0.4), and the hue angle *H* <Reference id="mdn-oklch" lang="en" />. HSL lightness does not match perceived lightness: yellow and blue at the same HSL lightness look differently light. OKLCH's *L* is designed to match perceived lightness, so a colour scale is easier to build by changing only *L*.
+
+```css
+:root {
+  --brand-900: oklch(0.30 0.10 260);
+  --brand-500: oklch(0.60 0.15 260);
+  --brand-100: oklch(0.95 0.03 260);
+}
+```
+
+The feature has been supported in all major browsers since May 2023 <Reference id="mdn-oklch" lang="en" />. An even *L* does not, however, guarantee contrast, because the WCAG formula uses a different luminance model. Check every text–background pair with the contrast ratio.
+
+## 2.4 Motion
+
+Animation can tell where a new element came from or that an action succeeded. The same motion can, however, make some people feel sick or pull attention away from the text. WCAG sets two limits <Reference id="w3c2023" lang="en" />:
+
+- **2.2.2 Pause, Stop, Hide (A):** automatically moving content that lasts longer than five seconds must be possible to pause.
+- **2.3.3 Animation from Interactions (AAA):** motion triggered by interaction must be possible to disable.
+
+The operating system setting "reduce motion" appears in CSS as a media query:
+
+```css
+@media (prefers-reduced-motion: reduce) {
+  .hero-animation { animation: none; }
+  * { scroll-behavior: auto; }
+}
+```
+
+When the setting is on, remove especially large transitions, parallax and automatic scrolling. A small change in colour or opacity as a state indicator can stay.
+
+## 2.5 Effects and their risks
+
+- **Translucent surface** (`backdrop-filter: blur()`): text contrast depends on whatever happens to be beneath the surface, so it can fall below the requirement in part of the view. Add a sufficiently opaque background colour to the surface and check the contrast at the worst point.
+- **Embossed surfaces** (neumorphism): a button stands out from the background only by its shadow, so the 3:1 contrast requirement for components (1.4.11) is easily missed.
+- **Colour as the only cue:** WCAG 1.4.1 (A) forbids conveying information by colour alone. An invalid field also needs text or an icon.
+
+## Pitfalls
+
+- **Fixed pixel sizes and heights.** The text does not enlarge, or enlarged text is clipped.
+- **Contrast checked only for the main colour.** Also check grey helper texts, placeholders, links and state colours.
+- **An animation that cannot be turned off.** Respect the `prefers-reduced-motion` setting.
+- **A new standard too early.** The WCAG 3 draft is not a requirement. Measure according to WCAG 2.2.
+
+<ChapterQuiz chapterSlug="02-visual-trends" lang="en" />

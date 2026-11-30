@@ -1,26 +1,35 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import T from "../components/site/T.astro";
 import glossary from "../data/glossary.json";
+import glossaryEn from "../data/en/glossary.json";
 type G = { id: string; term: string; shortDef: string; fullDef: string; examples: string[] };
-const terms = (glossary as G[]).slice().sort((a, b) => a.term.localeCompare(b.term, "fi"));
+// Kummallakin kielellä oma aakkosjärjestys; englanninkielisten termien ankkurit alkavat "en-"
+const lists = [
+  { l: "fi", terms: (glossary as G[]).slice().sort((a, b) => a.term.localeCompare(b.term, "fi")), more: "Tarkemmin", pre: "" },
+  { l: "en", terms: (glossaryEn as G[]).slice().sort((a, b) => a.term.localeCompare(b.term, "en")), more: "More", pre: "en-" },
+];
+const n = glossary.length;
 ---
-<Layout title="Sanasto" description="AI-Koulun termit lyhyine määritelmineen" nav="sanasto">
+<Layout title="Sanasto" titleEn="Glossary" description="AI-Koulun termit lyhyine määritelmineen" descriptionEn="AI-Koulu terms with short definitions" nav="sanasto">
   <div class="chapter-head"><div class="wrap">
-    <p class="eyebrow">{terms.length} termiä</p>
-    <h1>Sanasto</h1>
-    <p class="lead">Termit ovat samat kuin luvuissa. Lyhyt määritelmä ensin, tarkennus sen jälkeen.</p>
+    <p class="eyebrow"><T fi={`${n} termiä`} en={`${n} terms`} /></p>
+    <h1><T fi="Sanasto" en="Glossary" /></h1>
+    <p class="lead"><T fi="Termit ovat samat kuin luvuissa. Lyhyt määritelmä ensin, tarkennus sen jälkeen." en="The terms are the same as in the chapters. A short definition first, the details after it." /></p>
   </div></div>
   <div class="wrap" style="padding-block: 32px 96px" data-attn="sanasto">
-    <ul class="glossary">
-      {terms.map((t) => (
-        <li id={t.id}>
-          <h2 style="font-size: 1.125rem">{t.term}</h2>
-          <p>{t.shortDef}</p>
-          <details><summary class="muted" style="cursor: pointer; min-height: 32px">Tarkemmin</summary><p style="margin-top: 6px">{t.fullDef}</p>
-            {t.examples.length > 0 && <ul style="margin: 8px 0 0; padding-left: 1.2em">{t.examples.map((e) => <li class="muted">{e}</li>)}</ul>}
-          </details>
-        </li>
-      ))}
-    </ul>
+    {lists.map(({ l, terms, more, pre }) => (
+      <ul class="glossary" data-l={l} lang={l}>
+        {terms.map((t) => (
+          <li id={pre + t.id}>
+            <h2 style="font-size: 1.125rem">{t.term}</h2>
+            <p>{t.shortDef}</p>
+            <details><summary class="muted" style="cursor: pointer; min-height: 32px">{more}</summary><p style="margin-top: 6px">{t.fullDef}</p>
+              {t.examples.length > 0 && <ul style="margin: 8px 0 0; padding-left: 1.2em">{t.examples.map((e) => <li class="muted">{e}</li>)}</ul>}
+            </details>
+          </li>
+        ))}
+      </ul>
+    ))}
   </div>
 </Layout>

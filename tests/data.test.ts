@@ -7,10 +7,15 @@ import glossary from "../src/data/glossary.json";
 import { CONCEPTS, LINKS, RING_R } from "../src/data/aikakehae";
 import { LINES, PERSONAS } from "../src/data/crew";
 import { TECH } from "../src/data/tech";
+import glossaryEn from "../src/data/en/glossary.json";
+import quizzesEn from "../src/data/en/quizzes.json";
+import { LINES_EN, PERSONAS_EN } from "../src/data/en/crew";
+import { TECH_EN } from "../src/data/en/tech";
+import { CONCEPTS_EN } from "../src/data/en/aikakehae";
 
 // Datan eheys: jokainen viite, visa, termi ja repliikki osoittaa johonkin olemassa olevaan.
 const CONTENT = "src/content";
-const mdx = fs.readdirSync(CONTENT).flatMap((dir) =>
+const mdx = fs.readdirSync(CONTENT).filter((dir) => dir !== "en").flatMap((dir) =>
   fs.readdirSync(path.join(CONTENT, dir)).filter((f) => f.endsWith(".mdx")).map((f) => {
     const text = fs.readFileSync(path.join(CONTENT, dir, f), "utf8");
     return { dir, slug: f.replace(/\.mdx$/, ""), text, published: !/^published:\s*false/m.test(text) };
@@ -107,5 +112,59 @@ describe("tekniikkamuistiinpanot", () => {
     const src = fs.readdirSync("src", { recursive: true }).filter((f) => /\.astro$/.test(String(f))).map((f) => fs.readFileSync(path.join("src", String(f)), "utf8")).join("\n");
     const used = ids(/<TechTag id="([^"]+)"/g, src);
     expect(used.filter((id) => !TECH[id])).toEqual([]);
+  });
+});
+
+// Englanninkielinen versio: sama rakenne kuin suomenkielisessä, jotta kielen vaihto ei muuta sivun sisältöä eikä insinöörien kohteita
+describe("englanti", () => {
+  const enText = (m: { dir: string; slug: string }) => {
+    const f = path.join(CONTENT, "en", m.dir, `${m.slug}.mdx`);
+    return fs.existsSync(f) ? fs.readFileSync(f, "utf8") : null;
+  };
+  // Koodilohkojen sisältö on esimerkkiä, ei komponentteja
+  const prose = (s: string) => s.replace(/```[\s\S]*?```/g, "");
+  const shape = (s: string) => {
+    const t = prose(s);
+    return {
+      refs: ids(/<Reference id="([^"]+)"/g, t), terms: ids(/<TermTooltip term="([^"]+)"/g, t), attn: ids(/data-attn="([^"]+)"/g, t),
+      components: ids(/<([A-Z]\w+)/g, t), headings: (t.match(/^#{2,3} /gm) ?? []).length,
+      front: ids(/^((?:order|section|part|published): .*)$/gm, t),
+    };
+  };
+  it("jokaisella luvulla on englanninkielinen vastine, jolla on samat lähteet, termit, kohteet, komponentit ja otsikkomäärä", () => {
+    for (const m of mdx) {
+      const en = enText(m);
+      expect(en, `${m.dir}/${m.slug}`).not.toBeNull();
+      expect(shape(en!), `${m.dir}/${m.slug}`).toEqual(shape(m.text));
+    }
+  });
+  it("englanninkielisen luvun komponentit saavat lang=\"en\"", () => {
+    const missing = mdx.flatMap((m) => [...prose(enText(m) ?? "").matchAll(/<([A-Z]\w+)([^>]*)>/g)].filter(([, , attrs]) => !/lang="en"/.test(attrs)).map(([, name]) => `${m.slug}: ${name}`));
+    expect(missing).toEqual([]);
+  });
+  it("sanastossa on samat termit, yhteydet ja luvut", () => {
+    const key = (g: { id: string; relatedTerms: string[]; chapter: unknown; difficulty: unknown }) => JSON.stringify([g.id, g.relatedTerms, g.chapter, g.difficulty]);
+    expect(glossaryEn.map(key)).toEqual(glossary.map(key));
+    expect(new Set(glossaryEn.map((g) => g.term.toLowerCase())).size).toBe(glossaryEn.length);
+  });
+  it("visoissa on samat kysymykset, vaihtoehtojen määrät ja oikeat vastaukset", () => {
+    const key = (q: { id: string; chapterSlug: string; options: string[]; correctIndex: number; scenario?: string }) => JSON.stringify([q.id, q.chapterSlug, q.options.length, q.correctIndex, "scenario" in q]);
+    expect(quizzesEn.map(key)).toEqual(quizzes.map(key));
+  });
+  it("insinööreillä on samat keskustelut, puhujat ja vastaukset", () => {
+    const names = Object.fromEntries(Object.entries(PERSONAS).map(([w, p]) => [p.name, PERSONAS_EN[w as keyof typeof PERSONAS_EN].name]));
+    expect(Object.keys(PERSONAS_EN).sort()).toEqual(Object.keys(PERSONAS).sort());
+    expect(Object.keys(LINES_EN).sort()).toEqual(Object.keys(LINES).sort());
+    for (const [k, ls] of Object.entries(LINES)) expect(LINES_EN[k].map((l) => [l.who, l.re]), k).toEqual(ls.map((l) => [l.who, l.re && names[l.re]]));
+  });
+  it("englanninkielinen repliikki ei toista luvun tekstiä (8 sanan pätkä)", () => {
+    const words = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter(Boolean);
+    const grams = (s: string) => { const w = words(s); return new Set(w.slice(0, Math.max(0, w.length - 7)).map((_, i) => w.slice(i, i + 8).join(" "))); };
+    const all = new Set(mdx.flatMap((m) => [...grams(enText(m) ?? "")]));
+    expect(Object.values(LINES_EN).flat().filter((l) => [...grams(l.text)].some((g) => all.has(g))).map((l) => l.text.slice(0, 60))).toEqual([]);
+  });
+  it("tekniikkamuistiinpanot ja aikakehän käsitteet on käännetty", () => {
+    expect(Object.keys(TECH_EN).sort()).toEqual(Object.keys(TECH).sort());
+    expect(Object.keys(CONCEPTS_EN).sort()).toEqual(CONCEPTS.map((c) => c.id).sort());
   });
 });

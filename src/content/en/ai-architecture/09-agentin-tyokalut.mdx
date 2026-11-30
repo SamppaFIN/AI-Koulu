@@ -1,0 +1,148 @@
+---
+title: "Agent tools"
+description: "MCP connects applications to tools, Agent Skills package working instructions and computer use operates programs through the screen. How each works and what it demands of security."
+order: 9
+section: "Agentit"
+part: 3
+tags: ["MCP", "Agent Skills", "computer use", "tools", "JSON-RPC"]
+---
+
+In chapter 4 a tool was defined directly in the API call: a name, a description and an input schema. That is enough when one application uses a few tools of its own. This chapter covers three situations where it is not enough:
+
+- **Many applications, many systems:** the same tool is wanted in several applications. The solution is a shared protocol, MCP.
+- **A multi-step way of working:** the agent needs to know how something is done, for example the house report template or the release process. The solution is a skill.
+- **A program without an API:** the only interface is the screen. The solution is computer use.
+
+## 9.1 MCP: a shared protocol for tools
+
+The **Model Context Protocol** (MCP) is an open protocol for connecting an LLM application to external data sources and tools <Reference id="mcp-spec" lang="en" />. Anthropic published it in November 2024. The announcement described the problem like this: every new data source requires its own implementation, which makes connected systems hard to scale <Reference id="anthropic-mcp" lang="en" />.
+
+The size of the problem can be calculated. If *M* applications are connected to *N* systems without a shared interface, at worst one integration is needed for every pair. With a shared protocol each application and each system implements the protocol once:
+
+<div class="formula">integrations without a protocol ≤ M · N   →   with a protocol M + N</div>
+
+The specification says it took inspiration from the Language Server Protocol (LSP), which did the same for programming language support in development tools <Reference id="mcp-spec" lang="en" />.
+
+<IntegrationGraph lang="en" />
+
+### Roles and messages
+
+MCP has three roles <Reference id="mcp-spec" lang="en" />:
+
+- The **host** is the LLM application, for example a chat application or a code editor.
+- The **client** is a connector inside the host that talks to one server.
+- The **server** is a service that provides context and capabilities.
+
+The messages are in JSON-RPC 2.0 format. There are two standard transports. **stdio**: the client starts the server as a subprocess, and the messages travel newline-delimited in its standard streams. **Streamable HTTP**: each message is an HTTP POST to a single MCP endpoint, and the response comes as a JSON object or a per-request SSE stream <Reference id="mcp-transports" lang="en" />. A local server usually uses stdio and a remote server HTTP.
+
+A server can offer three kinds of features <Reference id="mcp-spec" lang="en" />:
+
+| Feature | What it is | Who controls it |
+|---|---|---|
+| Tools | Functions the model can call | The model chooses, the user can block |
+| Resources | Data for the model's context, for example files or database schemas | The application decides how a resource is brought into the context |
+| Prompts | Ready-made message templates and workflows | The user chooses, for example with a slash command |
+
+The split of control is from the specification's feature pages <Reference id="mcp-tools" lang="en" /> <Reference id="mcp-resources" lang="en" /> <Reference id="mcp-prompts" lang="en" />. The client can also offer the server the **elicitation** feature: the server can ask the user for more information in the middle of an operation <Reference id="mcp-spec" lang="en" />.
+
+<McpDiagram lang="en" />
+
+### A tool call at the protocol level
+
+The client fetches the tools with a `tools/list` request. Each tool has a unique name, a description and an `inputSchema` in JSON Schema format, and optionally an `outputSchema` for a structured result. A call is made with a `tools/call` request <Reference id="mcp-tools" lang="en" />:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "method": "tools/call",
+  "params": { "name": "get_weather", "arguments": { "location": "Tampere" } }
+}
+```
+
+There are two kinds of errors. A **protocol error** (an unknown tool, a malformed request) is returned as a JSON-RPC error. An **execution error** (for example a date in the wrong format) is returned as an ordinary result with `isError: true` and an explanation. According to the specification, execution errors should be given to the model so that it can fix the arguments and try again <Reference id="mcp-tools" lang="en" />.
+
+### A stateless protocol
+
+In revision 2026-07-28 every request is self-contained: the protocol version and the client's capabilities travel with every request. In earlier revisions a connection started with an `initialize` handshake, and the session was tied to the connection <Reference id="mcp-transports" lang="en" />. If the server has to remember something between calls, for example a shopping cart or a database transaction, it returns an identifier from the first call, and the model gives it as an argument to the following calls <Reference id="mcp-tools" lang="en" />.
+
+Statelessness makes a remote server easier to scale. Because a request does not depend on the connection's state, a load balancer can route it to any server instance, as long as the state between calls (the data behind the identifiers) is in shared storage.
+
+### Extensions and governance
+
+Optional extensions are defined on top of the core protocol, and both the client and the server must support them. Examples are Tasks (long-running operations), Skills over MCP (distributing skills through MCP) and MCP Apps (interactive user interface elements in the conversation) <Reference id="mcp-spec" lang="en" />. MCP Apps was released in January 2026 as the first official extension. The server provides the interface as a `ui://` resource, and the host shows it in a sandboxed iframe <Reference id="mcp-apps" lang="en" />. Generative UI is also covered in chapter 7 of the UI/UX section.
+
+In December 2025 the Linux Foundation founded the Agentic AI Foundation (AAIF). Its founding projects were Anthropic's MCP, Block's goose and OpenAI's AGENTS.md <Reference id="lf-aaif" lang="en" />. MCP is therefore no longer governed by a single company.
+
+### Security
+
+An MCP tool is arbitrary code that the model can start. The specification requires and recommends <Reference id="mcp-spec" lang="en" /> <Reference id="mcp-tools" lang="en" />:
+
+- **A human in the loop.** The user must be able to block a tool call. The application must show which tools are available to the model and when they are called, and ask for confirmation of sensitive operations.
+- **Descriptions are not trustworthy.** A tool's description and annotations (for example "read-only") must be treated as untrusted unless the server is trusted. The description goes into the model's context, so a malicious server can write instructions for the model into it (chapter 13).
+- **The server's responsibility.** The server must validate inputs, check permissions, rate-limit calls and sanitise outputs.
+- **The client's responsibility.** The client should show the tool's inputs to the user before the call so that data does not leak unnoticed, and it should set timeouts and log the calls.
+
+## 9.2 Tools consume context
+
+The name, description and schema of every tool are sent to the model, so they consume the context window on every call (chapter 3). With several servers, tool definitions can take a significant part of the context before the task has even started. That is why Claude Code, for example, by default loads MCP tool definitions only when needed through tool search: at first the context holds only the tool names and the servers' instructions <Reference id="claude-code-how" lang="en" />.
+
+Another problem is confusion. If two servers have a tool with the same name, for example `search`, the specification recommends prefixing the name with the server's identifier <Reference id="mcp-tools" lang="en" />. Similar descriptions easily lead to the wrong choice, so write the description to say when the tool is used and when it is not.
+
+## 9.3 Agent Skills: working instructions as packages
+
+MCP gives an agent access to systems. Access does not, however, tell it how the work is done: in what order the steps go, which template is used and what the house rules are. A **skill** is a folder with a `SKILL.md` file. The file starts with a YAML header with at least the fields `name` and `description`, followed by the instructions. The folder can also contain scripts, reference material and templates <Reference id="agentskills" lang="en" />.
+
+```markdown
+---
+name: report-pdf
+description: Assembles the monthly report in the house PDF template. Use when the user asks for a monthly or quarterly report.
+---
+1. Fetch the figures with the scripts/fetch_figures.py script.
+2. Fill in the template assets/template.html and convert it to PDF.
+3. Check that every chart has a source.
+```
+
+Skills are loaded **progressively** (progressive disclosure) <Reference id="anthropic-skills" lang="en" />:
+
+1. **Discovery:** at start-up only each skill's name and description are loaded into the context. From them the model knows when a skill may be useful.
+2. **Activation:** when the task matches the description, the model reads the whole `SKILL.md` file.
+3. **Execution:** the model follows the instructions and opens the skill's other files or runs its scripts only when needed.
+
+Thanks to progressive loading an agent can have many skills available while they take only a little of the context. Anthropic published Agent Skills in October 2025 and as an open standard in December 2025 <Reference id="anthropic-skills" lang="en" />. As of 11/2026 other agent products have also adopted the format <Reference id="agentskills" lang="en" />.
+
+| | Project instructions (CLAUDE.md, AGENTS.md) | Skill (SKILL.md) | MCP server |
+|---|---|---|---|
+| What it provides | The project's rules and commands | A way of working and the files that belong to it | Access to a system and its operations |
+| When in the context | Always | The description always, the content when needed | The tool definitions (or names, if search is on) |
+| Where it runs | Nothing runs | In the agent's own environment | On the server |
+
+A skill's scripts run in the agent's environment. So install only skills whose source you trust, and read the scripts before use, like any downloaded code.
+
+## 9.4 Computer use: the screen as the interface
+
+Some programs have no API and are used only through a graphical interface. **Computer use** lets the model use such a program like a human: it looks at a screenshot and decides on mouse and keyboard actions. Anthropic released the feature as a public beta in October 2024, and at the time it was still described as experimental, at times cumbersome and error-prone <Reference id="anthropic-computer-use-2024" lang="en" />.
+
+The model is not connected to the computer directly. The loop goes through the application <Reference id="anthropic-computer-use" lang="en" />:
+
+1. The application gives the model the computer use tool and a task.
+2. The model returns actions as tool calls, for example `screenshot`, `left_click` or `type`.
+3. The application performs the actions in its own environment and returns the result, for example a new screenshot.
+4. The loop continues until the model declares the task done.
+
+As of 11/2026, Claude 5.5 and newer models use the tool `computer_toolset_20260801` without a beta header. Older models use an earlier version that requires a beta header <Reference id="anthropic-computer-use" lang="en" />.
+
+Every step needs a screenshot and a new model call, so the same operation is slower and more expensive through the screen than a single structured API call. Use computer use only when there is no API or MCP server.
+
+<Callout type="warning" lang="en">
+  A computer use agent reads everything on the screen, including the text of web pages and images, and may follow instructions in it even if they conflict with yours. Anthropic recommends <Reference id="anthropic-computer-use" lang="en" />: a separate virtual machine or container with minimal privileges, no access to sensitive data such as login credentials, network access limited to allowed addresses and human confirmation for actions with real consequences, such as payments and accepting terms of service.
+</Callout>
+
+## Pitfalls
+
+- **Overly broad permissions.** An MCP server acts with the credentials you give it. A read task needs only read access.
+- **A trusted description.** A third-party server's tool description is external data, not an instruction you can rely on.
+- **All tools always included.** The definitions of dozens of tools take up context and weaken the choice. Enable only the servers the task needs, or use tool search.
+- **Computer use when an API exists.** Acting through the screen is slower, more expensive and more error-prone than a direct call.
+
+<ChapterQuiz chapterSlug="09-agentin-tyokalut" lang="en" />

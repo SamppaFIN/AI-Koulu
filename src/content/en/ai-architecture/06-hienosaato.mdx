@@ -1,0 +1,54 @@
+---
+title: "Fine-tuning"
+description: "When fine-tuning pays off, how LoRA and QLoRA work, what preference learning does and how a fine-tuned model is served."
+order: 6
+section: "Rakennusmallit"
+part: 2
+tags: ["fine-tuning", "LoRA", "QLoRA", "DPO", "distillation"]
+---
+
+<TermTooltip term="finetuning" lang="en">Fine-tuning</TermTooltip> continues the training of an existing model with your own data. It changes the model's weights, whereas a prompt (chapter 4) and retrieval (chapter 5) change only the input. Fine-tuning is therefore a heavier and slower-to-change tool, and it is worth choosing only when lighter means are not enough.
+
+## 6.1 When fine-tuning pays off
+
+| Need | First choice | Why |
+|---|---|---|
+| The model needs information that changes | Retrieval (RAG) | The index can be updated at once; fine-tuned knowledge goes stale |
+| A particular format or style every time | Prompt and structured output, then fine-tuning | Fine-tuning can shorten the prompt, because the examples need not be sent every time |
+| A narrow task with a small, fast model | Fine-tuning or distillation | A small model can learn one task well enough |
+| Your own jargon or a rare format | Fine-tuning | Examples teach the vocabulary and structure |
+
+Fine-tuning does not replace evaluation. Set aside part of the data as a test set that is not used in training, and compare the fine-tuned model on the same test before and after (chapter 11).
+
+## 6.2 LoRA and QLoRA
+
+Full fine-tuning updates every parameter, which needs as much memory as the original training. **LoRA** freezes the original weights and adds two small matrices to each chosen weight matrix, whose product is the change in the weights:
+
+<div class="formula">W' = W + B · A,   B ∈ ℝ^(d×r),  A ∈ ℝ^(r×k),  r ≪ min(d, k)</div>
+
+The number of trainable parameters falls from *d · k* to *r · (d + k)*. In the original paper, the number of trainable parameters of GPT-3 (175 bn parameters) fell 10,000-fold and the GPU memory need to a third compared with full fine-tuning <Reference id="hu2021" lang="en" />.
+
+<LoraCalculator lang="en" />
+
+**QLoRA** stores the frozen base model in 4 bits and trains the LoRA matrices on top. The method fine-tuned a 65-billion-parameter model on a single 48 GB GPU <Reference id="dettmers2023" lang="en" />.
+
+## 6.3 Preference learning
+
+Instruction tuning teaches the model example answers. Preference learning teaches which of two answers is better. The traditional approach first trains a reward model and then optimises the language model with reinforcement learning (chapter 1). **DPO** (Direct Preference Optimization) optimises the model directly from answer pairs without a separate reward model or reinforcement learning loop <Reference id="rafailov2023" lang="en" />.
+
+## 6.4 Distillation
+
+In distillation, a large model's answers are used to train a smaller model to do the same task. The smaller model is cheaper and faster to run, but it learns only what is in the data. Before distilling, check the service's terms of use and the model's licence, because they may restrict using outputs to train another model.
+
+## 6.5 Serving in production
+
+A LoRA adapter is a small separate file, so several adapters can run on top of the same base model. vLLM, for example, can serve several LoRA adapters with one base model <Reference id="vllm-lora" lang="en" />. Other production questions, such as quantisation, batching and memory use, are covered in chapter 12.
+
+## Pitfalls
+
+- **Little and poor data.** Fine-tuning also learns the errors in the data. A few hundred careful examples are better than thousands of mixed ones.
+- **No test set.** Without a separate test you do not know whether the model improved or memorised.
+- **Other skills degrade.** Narrow fine-tuning can weaken the model on other tasks. Also test tasks you did not fine-tune for.
+- **Knowledge goes stale.** Knowledge trained into the weights does not update. Changing information belongs in retrieval.
+
+<ChapterQuiz chapterSlug="06-hienosaato" lang="en" />

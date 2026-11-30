@@ -1,0 +1,99 @@
+---
+title: "The model landscape 11/2026"
+description: "Models, prices and choosing one. The only chapter with prices: the other chapters refer here."
+order: 2
+section: "Perusteet"
+part: 1
+tags: ["models", "prices", "model selection", "open weights", "costs"]
+---
+
+The figures in this chapter are **as of 11/2026**. Models and prices change often: for example, according to Google's price list the price of Gemini 4 Argon doubles on 1 December 2026 <Reference id="google-gemini-pricing" lang="en" />. That is why prices appear only in this chapter, and the other chapters refer here. Always check the current price on the vendor's own page before you calculate.
+
+## 2.1 How models are compared
+
+| Property | What it means | How to find out |
+|---|---|---|
+| Capability | How well the model solves exactly your task | Your own evals (chapter 11), not just a public leaderboard |
+| Price | The price of input, output and cache tokens | The vendor's price list |
+| Context window | The largest number of tokens in one call | The vendor's model page |
+| Latency | Time to first token and tokens per second | Your own measurement with your own prompts |
+| Modalities | Text, image, audio, video | The vendor's model page |
+| Weights | A closed API or downloadable open weights | The licence and the model card |
+
+## 2.2 Closed models
+
+Prices are in dollars per million tokens (input / output). They are from the vendor's own API; through cloud providers the price may differ.
+
+### Anthropic <Reference id="anthropic-models" lang="en" />
+
+| Model | Identifier | Context | Input / output |
+|---|---|---|---|
+| Claude Fable 5.1 | `claude-fable-5-1` | 1M | 10 / 50 |
+| Claude Opus 5.5 | `claude-opus-5-5` | 1M | 4 / 20 |
+| Claude Sonnet 5.5 | `claude-sonnet-5-5` | 1M | 2 / 10 |
+| Claude Haiku 5.5 | `claude-haiku-5-5` | 1M | 0.10 / 0.50 |
+
+The Claude Haiku 5.5 price applies to prompts under 100,000 tokens; above that it is 0.50 / 2.50. The maximum output of every model in the table is 128,000 tokens. Reading from the cache costs 0.20 dollars per million tokens on Opus 5.5 and Sonnet 5.5 and 0.25 on Fable 5.1. Batch processing (Message Batches) halves the price when the answer is not needed immediately.
+
+### OpenAI <Reference id="openai-models" lang="en" /> <Reference id="openai-pricing" lang="en" />
+
+| Model | Identifier | Context | Input / output |
+|---|---|---|---|
+| GPT-6 Astra | `gpt-6-astra` | 1.05M | 10 / 50 |
+| GPT-6.1 Sol | `gpt-6.1-sol` | 1.05M | 2 / 10 |
+| GPT-6.1 Terra | `gpt-6.1-terra` | 1.05M | 1 / 5 |
+| GPT-6 Luna | `gpt-6-luna` | 1.05M | 0.10 / 0.50 |
+
+The prices apply to inputs of up to 272,000 tokens. Longer inputs cost more, for example 4 / 15 on GPT-6.1 Sol. The maximum output of every model in the table is 128,000 tokens, and the batch price is half the normal price.
+
+### Google <Reference id="google-gemini-models" lang="en" /> <Reference id="google-gemini-pricing" lang="en" />
+
+| Model | Identifier | Context | Input / output |
+|---|---|---|---|
+| Gemini 4 Argon | `gemini-4-argon` | 1M | 2 / 10 (from 1 Dec 2026: 4 / 20) |
+| Gemini 3.8 Flash | `gemini-3.8-flash` | not stated | 0.75 / 3.75 (from 1 Jan 2027: 1.50 / 7.50) |
+
+In Google's price list the output price includes reasoning tokens. Gemini 4 Argon accepts text, images, audio, video and PDF files as input.
+
+## 2.3 Open weights
+
+An open-weight model can be run on your own hardware, so the data does not leave your environment. In return, maintenance, hardware and scaling are your responsibility (chapter 12). Licences vary, so check the terms in the model card before commercial use.
+
+| Model | Publisher | Licence | Notes |
+|---|---|---|---|
+| gpt-oss-120b | OpenAI | Apache 2.0 | MoE, 117 bn parameters, of which 5.1 bn active <Reference id="gpt-oss" lang="en" /> |
+| DeepSeek V4.1 Flash | DeepSeek | MIT | MoE, context up to one million tokens, image and text input <Reference id="deepseek-v41" lang="en" /> |
+| Kimi K3 | Moonshot AI | check the model card | Size stated on Hugging Face: 2.8 trillion parameters <Reference id="hf-kimi" lang="en" /> |
+| Qwen3.8 | Alibaba (Qwen) | varies by model | Sizes from 27 billion to 2.4 trillion parameters <Reference id="hf-qwen" lang="en" /> |
+
+The memory need can be estimated from the weights: the number of parameters times the number of bits divided by eight gives bytes. For example, a 117-billion-parameter model at 4-bit precision takes about 117 · 4 / 8 ≈ 58.5 GB as weights, and memory is also needed for the key–value cache (chapter 12).
+
+## 2.4 Calculating costs
+
+<div class="formula">C = N_input · p_input + N_output · p_output</div>
+
+Example: a service makes 10,000 calls a day with Claude Sonnet 5.5. Each has 3,000 input tokens and 500 output tokens.
+
+- Input: 10,000 · 3,000 = 30 million tokens · $2 = $60
+- Output: 10,000 · 500 = 5 million tokens · $10 = $50
+- $110 a day in total
+
+If 2,500 of the input tokens are the same prefix on every call and are read from the cache (chapter 3), the input costs 25 million · $0.20 + 5 million · $2 = $5 + $10 = $15, or about $65 a day in total. Writing to the cache adds a small cost whenever the cache expires.
+
+<CostCalculator lang="en" />
+
+<WhyItMatters lang="en">
+  In these price lists output is five times as expensive as input, and reasoning tokens are billed as output. Long reasoning or a long answer can therefore cost more than a long prompt. Measure both.
+</WhyItMatters>
+
+## 2.5 Choosing a model in practice
+
+1. **Define the quality requirement with your own examples** and turn them into an eval (chapter 11).
+2. **Start with a capable model** so that you know what quality is achievable.
+3. **Try a cheaper model or a lower effort level** with the same eval. Choose the cheapest option that meets the requirement.
+4. **Calculate the cost per solved task**, not per call: a cheap model that needs several attempts is not necessarily cheaper.
+5. **Keep switching models easy.** Encapsulate model calls in their own layer, because prices and models change.
+
+The cache is model-specific. If the system switches models in the middle of a conversation, the benefit of the cache is lost <Reference id="anthropic-caching" lang="en" />.
+
+<ChapterQuiz chapterSlug="02-mallimaisema" lang="en" />

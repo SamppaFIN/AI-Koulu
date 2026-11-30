@@ -1,0 +1,92 @@
+---
+title: "API applications"
+description: "The structure of a model call, streaming, structured output, tool calls and error handling: the simplest production-ready AI application."
+order: 4
+section: "Rakennusmallit"
+part: 2
+tags: ["API", "tool calls", "structured output", "streaming", "error handling"]
+---
+
+The simplest AI application is a user interface, a prompt and a model call. It is enough for many tasks, such as classification, summarisation and information extraction. This chapter goes through the parts of a call and the mechanisms that make the call reliable. The examples are from the Claude API; the OpenAI and Google APIs have equivalent concepts under different names.
+
+## 4.1 The structure of a call
+
+A request contains the model, the system prompt, the messages and the maximum output length. A response contains content blocks, the stop reason and token counts.
+
+| Field | What it is |
+|---|---|
+| `model` | The model identifier, for example `claude-opus-5-5` (chapter 2) |
+| `system` | The application's standing instructions to the model |
+| `messages` | The conversation history, alternating the roles `user` and `assistant` |
+| `max_tokens` | The upper limit of the output; if it is reached, the response is cut off |
+| `stop_reason` (response) | Why the model stopped: for example `end_turn`, `max_tokens`, `tool_use` or `refusal` |
+| `usage` (response) | Input, output and cache tokens; the basis of cost accounting |
+
+Always check `stop_reason` before you read the response. The value `max_tokens` means the response is incomplete, and the value `refusal` that the model refused <Reference id="anthropic-messages" lang="en" />.
+
+## 4.2 Streaming
+
+Generating a long response takes from seconds to minutes. With streaming, the server sends the response in pieces as it is generated (Server-Sent Events). The user sees the text at once, and the connection does not time out on a long request. Anthropic recommends streaming for long responses <Reference id="anthropic-streaming" lang="en" />.
+
+## 4.3 Structured output
+
+When a program reads the model's response, free text is a fragile interface. **Structured output** forces the response to follow a JSON schema, and **strict tool use** (`strict: true`) guarantees that tool arguments follow the schema <Reference id="anthropic-structured-outputs" lang="en" />. The schema does not, however, guarantee that the values are right: check business rules in your own code.
+
+## 4.4 Tool calls
+
+In a tool call the model itself executes nothing. It returns the tool name and arguments, and the application runs the tool and returns the result in the next message <Reference id="anthropic-tool-use" lang="en" />.
+
+```ts
+const tools = [{
+  name: "get_order",
+  description: "Gets the status of an order by its order number.",
+  input_schema: {
+    type: "object",
+    properties: { order_id: { type: "string" } },
+    required: ["order_id"],
+  },
+}];
+
+let response = await client.messages.create({ model: "claude-opus-5-5", max_tokens: 4096, tools, messages });
+
+while (response.stop_reason === "tool_use") {
+  messages.push({ role: "assistant", content: response.content });
+  const results = [];
+  for (const block of response.content) {
+    if (block.type !== "tool_use") continue;
+    const result = await runTool(block.name, block.input); // the application's own code
+    results.push({ type: "tool_result", tool_use_id: block.id, content: JSON.stringify(result) });
+  }
+  messages.push({ role: "user", content: results }); // all results in one message
+  response = await client.messages.create({ model: "claude-opus-5-5", max_tokens: 4096, tools, messages });
+}
+```
+
+The model can request several tools in the same response. Then return all the results in one message, and if a tool fails, return the error as a result (`is_error: true`) instead of leaving it out <Reference id="anthropic-tool-use" lang="en" />.
+
+<ToolCallStepper lang="en" />
+
+<Callout type="warning" lang="en">
+  The model decides the arguments, but the application decides what is executed. Check the arguments before running the tool and give the tool only the permissions it needs. Tools with side effects, such as a payment or sending an email, often need human approval (chapter 13).
+</Callout>
+
+## 4.5 Errors and retries
+
+| Situation | Sign | Action |
+|---|---|---|
+| Too many requests | HTTP 429 | Wait for the time in the `retry-after` header and try again |
+| Service overloaded | HTTP 529 or another 5xx | Retry with a growing delay |
+| Invalid request | HTTP 400 | Fix the request; retrying does not help |
+| Response cut off | `stop_reason: "max_tokens"` | Raise the limit or ask for a shorter response |
+
+Anthropic's SDKs retry 429 and 5xx errors automatically with a growing delay, twice by default <Reference id="anthropic-errors" lang="en" />. If the application retries itself, the side effects of tools must be idempotent so that the same payment is not sent twice.
+
+## 4.6 The prompt is code
+
+The system prompt steers the application's behaviour as much as code does. Keep it under version control, change it only together with tests (chapter 11) and keep the stable part unchanged so that the cache hits (chapter 3).
+
+<WhyItMatters lang="en">
+  Many production bugs are caused not by the model but by the application: the stop reason is not checked, a truncated response is parsed or a tool is run with unchecked arguments. These are ordinary programming errors, and they are fixed with ordinary means.
+</WhyItMatters>
+
+<ChapterQuiz chapterSlug="04-api-sovellukset" lang="en" />

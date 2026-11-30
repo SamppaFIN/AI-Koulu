@@ -1,0 +1,140 @@
+---
+title: "Coding agents"
+description: "How a coding agent reads a project, edits files and runs commands: the loop, project instructions, the difference between guidance and enforcement, permissions, verification and SWE-bench."
+order: 10
+section: "Agentit"
+part: 3
+tags: ["coding agent", "Claude Code", "AGENTS.md", "hooks", "SWE-bench"]
+---
+
+A coding agent is an agent (chapter 8) whose environment is a software project. It reads files, edits them, runs commands and checks its work, for example with tests. The Claude Code documentation compares it with in-editor assistants that see only the current file: a coding agent sees the whole project and can chain dozens of actions into one task <Reference id="claude-code-how" lang="en" />.
+
+This chapter uses Claude Code as the example; it became generally available in May 2025 <Reference id="anthropic-claude-4" lang="en" />. The same principles apply to other coding agents.
+
+## 10.1 The model and its environment
+
+A coding agent has two parts: the model, which reasons, and the **agentic harness**, which provides the tools and manages what the model sees in its context <Reference id="claude-code-how" lang="en" />. The tools fall into five groups:
+
+| Group | What the agent can do |
+|---|---|
+| Files | Read, edit, create and move files |
+| Search | Find files by name and content with regular expressions |
+| Execution | Run commands, start servers, run tests and use git |
+| Web | Search the web and read documentation |
+| Code intelligence | See type errors after an edit and find definitions and references |
+
+The work proceeds as a loop with three phases: gathering context, taking action and verifying. In practice the phases mix, and a human can interrupt and steer at any stage <Reference id="claude-code-how" lang="en" />.
+
+<CodingAgentDiagram lang="en" />
+
+The request "fix the failing tests" might, for example, go like this: the agent runs the tests, reads the error output, finds the related source files, reads them, fixes the code and runs the tests again <Reference id="claude-code-how" lang="en" />. Every tool call brings new information on which the model chooses the next step.
+
+## 10.2 Project instructions
+
+The agent sees the code but not what exists only in the team's heads. That is why an instruction file is written at the root of the project and loaded at the start of every session. Claude Code uses the file `CLAUDE.md` and can also read `AGENTS.md` <Reference id="claude-code-how" lang="en" />.
+
+**AGENTS.md** is an open format for coding agent instructions: plain Markdown with no required fields. It typically gives an overview of the project, the build and test commands, code style, testing instructions and security matters. In a large monorepo subfolders can have their own files, and the file nearest to the code being edited takes precedence <Reference id="agents-md" lang="en" />. OpenAI published the format in August 2025, and according to the Linux Foundation's announcement it had been adopted by more than 60,000 open source projects and agent frameworks by December 2025. Today the format is maintained by the Agentic AI Foundation <Reference id="lf-aaif" lang="en" />.
+
+The instruction file is loaded for every task, so each line takes a little of the model's attention even from tasks it has nothing to do with. Write in it only what the agent cannot infer from the code <Reference id="claude-code-best-practices" lang="en" />:
+
+- the exact commands for checking the work: tests, type checking, linter and running a single test file
+- places where the code is misleading, for example an old pattern that new code must not copy
+- decisions not visible in the repo, such as the deploy practice
+- things you have already had to correct twice
+
+```markdown
+# Commands
+- Install: npm ci
+- One test file: npx vitest run tests/data.test.ts
+- Type check: npx tsc --noEmit
+
+# Conventions
+- Errors via the helpers in src/lib/errors.ts, not raw strings
+- src/legacy/ is in use, but its patterns are not copied into new code
+```
+
+## 10.3 Guidance or enforcement
+
+The Claude Code documentation divides instructions into two kinds <Reference id="claude-code-best-practices" lang="en" />:
+
+- **Guidance** (non-deterministic): a prompt, `CLAUDE.md` or a skill. The model reads the guidance and decides how to act. Current models usually follow instructions, but there is no guarantee.
+- **Enforcement** (deterministic): a hook, a deny rule or a managed setting. The runtime executes it every time regardless of what the model decided.
+
+Most rules belong in guidance, because they have exceptions and the model sees the situation better than a rule written in advance. Enforcement is for a rule with no exceptions at all, such as "never read the .env file". If a line in the instruction file is forgotten again and again even when you emphasise it, it probably belongs in enforcement <Reference id="claude-code-best-practices" lang="en" />.
+
+A **hook** is a handler, most often a shell command, that runs automatically at a certain point in the agent's life cycle, for example before a tool call (`PreToolUse`) or after it (`PostToolUse`). The runtime gives the hook the event's details in JSON. If a `PreToolUse` hook ends with exit code 2, the tool call is blocked, and the message on standard error is passed to the model <Reference id="claude-code-hooks" lang="en" />:
+
+```bash
+#!/bin/bash
+# PreToolUse hook for the Bash tool: blocks commands starting with rm
+input=$(cat)
+command=$(jq -r '.tool_input.command' <<<"$input")
+if [[ "$command" == rm* ]]; then
+  echo "Blocked: rm commands are not allowed" >&2
+  exit 2
+fi
+exit 0
+```
+
+## 10.4 Permissions, undo and the runtime environment
+
+A coding agent can run any command that you could run. Its actions are therefore restricted in three ways.
+
+The **permission mode** decides what the agent may do without asking. As of 11/2026 Claude Code has four modes <Reference id="claude-code-how" lang="en" />:
+
+| Mode | Behaviour |
+|---|---|
+| Manual | Asks for permission before file edits and commands |
+| Accept edits | Edits files and runs ordinary file commands without asking, asks about other commands |
+| Plan | Explores and proposes a plan without editing source files |
+| Auto | A classifier assesses actions in the background and blocks risky ones without asking |
+
+**Checkpoints** save a file's content before every edit, so edits can be undone. They cover only local files. Actions that affect remote systems, such as database changes, API calls and deployments, cannot be undone with a checkpoint <Reference id="claude-code-how" lang="en" />. They are controlled with the permission mode and permission rules.
+
+The **place of execution** can be your own machine, a virtual machine in the cloud or your own machine controlled from a browser <Reference id="claude-code-how" lang="en" />. In Codex's cloud mode, for example, every task has its own workspace. Network access can be allowed entirely, limited to package manager addresses or extended with an allowlist. The changes and test results are reviewed before they become a commit or a pull request <Reference id="codex-cloud" lang="en" />.
+
+The last word belongs to a human: branch protection and a human who approves the merge into the main branch are enforcements the agent cannot bypass <Reference id="claude-code-best-practices" lang="en" />.
+
+## 10.5 Context in a long task
+
+In a long session the context fills with file contents and command output. Claude Code compacts the conversation automatically as the limit approaches (chapter 3). The summary keeps the requests and key code snippets, but detailed instructions from the start of the conversation can be lost. That is why standing rules belong in the instruction file, not in the conversation <Reference id="claude-code-how" lang="en" />.
+
+A **subagent** works in its own context window. Its tool calls do not end up in the main conversation's context, and the main agent gets back only a summary <Reference id="claude-code-how" lang="en" />. This is chapter 8's orchestrator–workers pattern applied to saving context.
+
+## 10.6 Verification decides
+
+The agent stops when the work looks done. If it has nothing that tells whether the work really is done, the human becomes the test suite. Give the agent a check that returns pass or fail <Reference id="claude-code-best-practices" lang="en" />:
+
+- a test file
+- the build's exit code
+- a linter
+- a script that compares the output with a known correct result
+- a browser screenshot next to the mock-up
+
+When a check exists, the agent can close the loop itself: it makes a change, runs the check and fixes whatever broke. Also ask for evidence: the command it ran and its output. A bare "all tests pass" tells you little <Reference id="claude-code-best-practices" lang="en" />. The check can also be given to a fresh subagent that has not seen the code being written and therefore does not lean on the same reasoning.
+
+<VerifyLoop lang="en" />
+
+## 10.7 How coding agents are measured: SWE-bench
+
+**SWE-bench** consists of 2,294 software tasks collected from real GitHub issues in 12 popular Python repos. The model gets the code base and the issue description and has to edit the code so that the issue is resolved <Reference id="jimenez2023" lang="en" />. The solution is evaluated by running tests:
+
+- **FAIL_TO_PASS**: tests that fail before the human-written fix and pass after it. They verify that the issue was resolved.
+- **PASS_TO_PASS**: tests that already passed before the fix. They verify that nothing else broke.
+
+A task is solved if all tests in both groups pass <Reference id="jimenez2023" lang="en" />.
+
+Some of the original tasks turned out to be hard or impossible to solve: the issue description could be unclear, or the tests were too specific and rejected even a correct fix. In those cases the metric underestimates models. That is why in August 2024 OpenAI, together with the SWE-bench authors, released **SWE-bench Verified**: 500 tasks that software developers experienced in Python had reviewed and found free of problems <Reference id="openai-swebench-verified" lang="en" />.
+
+In February 2026 OpenAI stopped reporting SWE-bench Verified results. The reasons given were the remaining test errors and contamination: the tasks were collected from public repos, so they have probably ended up in the models' training data. OpenAI recommends reporting SWE-bench Pro results instead <Reference id="openai-swebench-retire" lang="en" />. A benchmark thus ages as models improve and the tasks spread across the web (chapter 11).
+
+Results are not listed here, because they change with every model release. A public benchmark tells you about general capability, not about how the agent works in your code base. Building your own task set is covered in chapter 11.
+
+## Pitfalls
+
+- **No verification.** Without a test or a build, the agent's "done" means only that the work looks done.
+- **Tests are changed to make them pass.** A test changed to pass no longer proves anything. Say in the instructions whether the agent may change tests, and review test changes separately.
+- **A long instruction file.** The longer the file, the more easily a single line gets lost. Absolute rules belong in enforcement.
+- **Broad permissions without isolation.** If the agent may run commands without asking, run it in an environment with no production credentials and with restricted network access.
+
+<ChapterQuiz chapterSlug="10-koodausagentit" lang="en" />

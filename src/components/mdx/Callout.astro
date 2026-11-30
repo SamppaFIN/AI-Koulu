@@ -1,8 +1,9 @@
 ---
 // Huomautuslaatikko. Tyyppi kerrotaan tekstinä ja ikonina, ei pelkällä värillä.
-interface Props { type?: "info" | "warning" | "tip" | "error" }
-const { type = "info" } = Astro.props;
-const label = { info: "Huomio", warning: "Varoitus", tip: "Vinkki", error: "Virhe" }[type];
+import type { Lang } from "../../lib/i18n";
+interface Props { type?: "info" | "warning" | "tip" | "error"; lang?: Lang }
+const { type = "info", lang = "fi" } = Astro.props;
+const label = (lang === "en" ? { info: "Note", warning: "Warning", tip: "Tip", error: "Error" } : { info: "Huomio", warning: "Varoitus", tip: "Vinkki", error: "Virhe" })[type];
 ---
 <aside class={`note note-${type}`}>
   <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20">

@@ -9,7 +9,7 @@ import { useState, useEffect } from "react";
 
 type Mode = "skeleton" | "spinner";
 
-function SimulatedCard({ mode, delay }: { mode: Mode; delay: number }) {
+function SimulatedCard({ mode, delay, en }: { mode: Mode; delay: number; en: boolean }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -26,7 +26,7 @@ function SimulatedCard({ mode, delay }: { mode: Mode; delay: number }) {
           border: "1px solid var(--color-border)",
           padding: "1rem",
         }}
-        role="status" aria-label="Ladataan..."
+        role="status" aria-label={en ? "Loading..." : "Ladataan..."}
       >
         <div
           style={{
@@ -87,7 +87,7 @@ function SimulatedCard({ mode, delay }: { mode: Mode; delay: number }) {
           justifyContent: "center",
           minHeight: "160px",
         }}
-        role="status" aria-label="Ladataan..."
+        role="status" aria-label={en ? "Loading..." : "Ladataan..."}
       >
         <div
           style={{
@@ -127,15 +127,16 @@ function SimulatedCard({ mode, delay }: { mode: Mode; delay: number }) {
       >
         📄
       </div>
-      <p style={{ fontWeight: 600, margin: "0 0 0.25rem 0" }}>Artikkeli ladattu</p>
+      <p style={{ fontWeight: 600, margin: "0 0 0.25rem 0" }}>{en ? "Article loaded" : "Artikkeli ladattu"}</p>
       <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", margin: 0 }}>
-        Sisältö on nyt valmis luettavaksi.
+        {en ? "The content is now ready to read." : "Sisältö on nyt valmis luettavaksi."}
       </p>
     </div>
   );
 }
 
-export default function SkeletonStudio() {
+export default function SkeletonStudio({ lang = "fi" }: { lang?: "fi" | "en" }) {
+  const en = lang === "en";
   const [mode, setMode] = useState<Mode>("skeleton");
   const [count, setCount] = useState(3);
   const [delay, setDelay] = useState(2000);
@@ -154,16 +155,16 @@ export default function SkeletonStudio() {
       }}
     >
       <p style={{ fontWeight: 600, marginBottom: "0.25rem" }}>
-        🦴 Skeleton loader -studio
+        🦴 {en ? "Skeleton loader studio" : "Skeleton loader -studio"}
       </p>
       <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", marginBottom: "1rem" }}>
-        Vertaa skeleton-näyttöjä ja spinnereita eri määrillä ja nopeuksilla
+        {en ? "Compare skeleton screens and spinners at different counts and speeds" : "Vertaa skeleton-näyttöjä ja spinnereita eri määrillä ja nopeuksilla"}
       </p>
 
       {/* Säätimet */}
       <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", marginBottom: "1rem", alignItems: "flex-end" }}>
         <div>
-          <p style={{ fontSize: "0.8rem", fontWeight: 600, marginBottom: "0.25rem" }}>Tila</p>
+          <p style={{ fontSize: "0.8rem", fontWeight: 600, marginBottom: "0.25rem" }}>{en ? "Mode" : "Tila"}</p>
           <div style={{ display: "flex", gap: "0.5rem" }}>
             <button
               onClick={() => setMode("skeleton")}
@@ -197,7 +198,7 @@ export default function SkeletonStudio() {
         </div>
 
         <div>
-          <p style={{ fontSize: "0.8rem", fontWeight: 600, marginBottom: "0.25rem" }}>Kortteja: {count}</p>
+          <p style={{ fontSize: "0.8rem", fontWeight: 600, marginBottom: "0.25rem" }}>{en ? "Cards" : "Kortteja"}: {count}</p>
           <div style={{ display: "flex", gap: "0.5rem" }}>
             {[1, 3, 6].map((n) => (
               <button
@@ -220,7 +221,7 @@ export default function SkeletonStudio() {
 
         <div>
           <p style={{ fontSize: "0.8rem", fontWeight: 600, marginBottom: "0.25rem" }}>
-            Viive: {delay}ms
+            {en ? "Delay" : "Viive"}: {delay}ms
           </p>
           <input
             type="range"
@@ -229,7 +230,7 @@ export default function SkeletonStudio() {
             step={500}
             value={delay}
             onChange={(e) => setDelay(Number(e.target.value))}
-            aria-label="Latausviive millisekunteina"
+            aria-label={en ? "Loading delay in milliseconds" : "Latausviive millisekunteina"}
             style={{ width: "120px" }}
           />
         </div>
@@ -246,7 +247,7 @@ export default function SkeletonStudio() {
             cursor: "pointer",
           }}
         >
-          🔄 Lataa uudelleen
+          🔄 {en ? "Reload" : "Lataa uudelleen"}
         </button>
       </div>
 
@@ -260,14 +261,14 @@ export default function SkeletonStudio() {
         }}
       >
         {Array.from({ length: count }).map((_, i) => (
-          <SimulatedCard key={i} mode={mode} delay={delay} />
+          <SimulatedCard key={i} mode={mode} delay={delay} en={en} />
         ))}
       </div>
 
       <p style={{ fontSize: "0.75rem", color: "var(--color-text-muted)", marginTop: "1rem" }}>
         {mode === "skeleton"
-          ? "💡 Skeleton: näyttää tulevan sisällön rakenteen — käyttäjä näkee heti mitä on tulossa."
-          : "💡 Spinner: kertoo että jotain tapahtuu — mutta käyttäjä ei tiedä mitä tai milloin."}
+          ? en ? "💡 Skeleton: shows the structure of the coming content — the user sees right away what is on its way." : "💡 Skeleton: näyttää tulevan sisällön rakenteen — käyttäjä näkee heti mitä on tulossa."
+          : en ? "💡 Spinner: says that something is happening — but the user does not know what or when." : "💡 Spinner: kertoo että jotain tapahtuu — mutta käyttäjä ei tiedä mitä tai milloin."}
       </p>
 
       <style>{`

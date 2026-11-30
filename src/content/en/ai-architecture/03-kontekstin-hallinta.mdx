@@ -1,0 +1,112 @@
+---
+title: "Context engineering"
+description: "The context window, prompt caching, compaction and context design: what fits in one model call and what it costs."
+order: 3
+section: "Perusteet"
+part: 1
+tags: ["context", "prompt caching", "compaction", "tokens"]
+---
+
+A language model is stateless. It sees only what the application sends in one call and does not remember earlier calls. Everything you want the model to "remember" has to be sent again every time. This chapter covers what fits in that call, what it costs and how its contents are managed.
+
+## 3.1 The context window
+
+The <TermTooltip term="context-window" lang="en">**context window**</TermTooltip> is the largest number of tokens a model can process in one call. A <TermTooltip term="token" lang="en">token</TermTooltip> is a piece of text produced by the tokenizer. The tokenization demo in chapter 1 shows how text is split.
+
+A single call typically has five parts:
+
+1. **System prompt:** the application's standing instructions to the model.
+2. **Tool descriptions:** a name, a description and an input schema for each tool (chapter 4).
+3. **Conversation history:** all earlier turns of the user and the model.
+4. **Retrieved information:** for example the text chunks returned by a RAG search (chapter 5).
+5. **New message:** the user's question this time.
+
+```json
+{
+  "system": "You are an online shop's customer service assistant. Answer briefly.",
+  "tools": [{ "name": "get_order", "description": "Gets the status of an order", "input_schema": { "...": "..." } }],
+  "messages": [
+    { "role": "user", "content": "Where is my order 4711?" },
+    { "role": "assistant", "content": "The order left the warehouse on Tuesday." },
+    { "role": "user", "content": "And the estimated delivery time?" }
+  ]
+}
+```
+
+In the third call the model reads the whole history again, even though the user asked only one sentence. If the system prompt and tools take *P* tokens and each turn averages *t* tokens, the input of turn *k* is about *P* + *k*·*t* tokens. Over a whole conversation of *n* turns the total processed is
+
+<div class="formula">Σ (P + k·t), k = 1…n  =  n·P + t·n(n + 1)/2</div>
+
+so the total grows with the square of the number of turns. A long conversation is expensive even if the individual messages are short.
+
+The window size varies by model. As of 11/2026 the window of current Claude models is one million tokens (Claude Haiku 4.5: 200,000) <Reference id="anthropic-context-windows" lang="en" />. Other vendors' figures are in chapter 2.
+
+<Callout type="warning" lang="en">
+  **A large window does not mean that all information is used equally well.** In measurements, language models used information at the start and end of a long context better than information in the middle <Reference id="liu2023" lang="en" />. Put an important instruction at the start or repeat it at the end, and do not bury it in the middle of a long attachment.
+</Callout>
+
+<ContextDemo lang="en" />
+
+## 3.2 Prompt caching
+
+**Prompt caching** stores the beginning of a call, the prefix, in processed form. When the next call starts with exactly the same prefix, the service reads it from the cache instead of processing it again. This speeds up the response and makes repeated input cheaper.
+
+The Claude API cache works like this (as of 11/2026) <Reference id="anthropic-caching" lang="en" />:
+
+- **Prefix matching:** the call is assembled in the order tools → system prompt → messages. Any change in the prefix invalidates everything after it.
+- **Breakpoints:** a `cache_control` marker tells how far the prefix is stored. There can be at most four breakpoints in one call.
+- **Minimum length:** a prefix that is too short is not stored. The limit is 512–4096 tokens depending on the model, and there is no error message.
+- **Lifetime:** 5 minutes from the last use by default, optionally 1 hour.
+- **Price relative to normal input:** writing about 1.25 times and reading from the cache about 0.1 times. The per-model prices are in chapter 2.
+
+The input cost is therefore
+
+<div class="formula">C = p · (N_new + 1.25 · N_write + 0.1 · N_read)</div>
+
+where *p* is the model's input price per token. If 90% of the input is read from the cache and the remaining 10% is new, the input costs 0.9 · 0.1 + 0.1 · 1 = 0.19, about a fifth of the price without a cache.
+
+A cache hit can be checked in the usage data of the response. In the Claude API, `usage.cache_read_input_tokens` tells how many tokens were read from the cache. If the value is zero on repeated similar calls, something is changing the prefix.
+
+### Common reasons the cache does not hit
+
+| Cause | Why the prefix changes | Fix |
+|---|---|---|
+| A timestamp or request ID in the system prompt | The text differs on every call | Move changing data to the last message |
+| JSON keys in random order | The same content serialises into a different string | Always order the keys the same way |
+| The tool list varies from call to call | The tools are at the start of the prefix | Keep the tool list constant |
+| The gap between calls exceeds the lifetime | The stored entry has expired | Choose a longer lifetime or consider batch processing |
+
+On other services caching may work automatically and the multipliers may differ. The principle is still the same: stable content at the start and changing content at the end.
+
+## 3.3 Compaction and context editing
+
+When a conversation grows close to the window limit, something has to go. There are two basic ways to do it.
+
+**Compaction** condenses the old history into a summary. Compaction in the Claude API is a beta feature: when the conversation exceeds a set threshold (150,000 tokens by default), the service summarises the earlier history and returns the summary as a separate block <Reference id="anthropic-compaction" lang="en" />. The application must send this block back in the next call, which means the whole content of the response has to be added to the history, not just the text.
+
+**Context editing** does not summarise but removes: it prunes old tool results or reasoning blocks from the conversation before the model sees the call <Reference id="anthropic-context-editing" lang="en" />. It suits agents whose history consists mostly of long tool results.
+
+| Method | What it does | What is lost |
+|---|---|---|
+| Compaction | Replaces the old history with a summary | Details the summary does not mention |
+| Context editing | Removes old tool results or reasoning | The removed content entirely |
+| Retrieval on demand (RAG) | Does not bring everything into the context; retrieves only what is needed | Information the retrieval does not find |
+
+The first two both change the history, so after them the cache hits only the prefix that stayed the same: typically the system prompt and the tools. You can see this in the demo above.
+
+<WhyItMatters lang="en">
+  Compaction is lossy. If the summary leaves out a restriction the user gave at the start, the model can no longer follow it. Keep standing instructions in the system prompt, which is not compacted, and test with the same tasks before and after compaction.
+</WhyItMatters>
+
+## 3.4 Designing the context
+
+Design the context like a data structure: what goes in, in what order and when something is removed <Reference id="gulli2025" lang="en" />. A checklist:
+
+1. **Stable content first:** the system prompt, tool descriptions and long reference documents.
+2. **Changing content last:** timestamps, user-specific data and the question.
+3. **Deterministic serialisation:** the same key order and the same tool list on every call.
+4. **Only the information needed:** retrieved information is limited to the question, and old tool results are pruned or summarised.
+5. **Measure, don't guess:** read the input, cache and output tokens from the response's usage data and track them in production.
+6. **Test the summarisation:** run the same test tasks before and after compaction.
+
+<ChapterQuiz chapterSlug="03-kontekstin-hallinta" lang="en" />

@@ -1,18 +1,34 @@
 ---
 import Flow from "../diagrams/Flow.astro";
+// Englanninkielinen MDX antaa lang="en"
+const en = Astro.props.lang === "en";
 ---
 <div data-attn="fig:McpDiagram">
-  <Flow
-    caption="MCP-työkalukutsu. Isäntäsovellus hakee palvelimen työkalut, malli valitsee työkalun, ja asiakas kutsuu palvelinta. Viestit ovat JSON-RPC 2.0 -muotoisia."
-    lanes={[
-      { steps: [
-        { title: "Isäntä (host)", text: "LLM-sovellus, esimerkiksi chat tai koodieditori. Sisältää asiakkaan jokaista palvelinta kohti", kind: "process" },
-        { title: "tools/list", text: "Asiakas pyytää palvelimelta työkalujen nimet, kuvaukset ja syöteskeemat", kind: "data" },
-        { title: "Mallin valinta", text: "Työkalujen kuvaukset ovat mallin kontekstissa; malli palauttaa työkalukutsun", kind: "model" },
-        { title: "Hyväksyntä", text: "Spesifikaation suositus: käyttäjä näkee kutsun ja voi estää sen ennen suoritusta" },
-        { title: "tools/call", text: "Asiakas lähettää työkalun nimen ja argumentit palvelimelle", kind: "data" },
-        { title: "Palvelin (server)", text: "Validoi syötteen, tarkistaa oikeudet ja ajaa toiminnon, esimerkiksi tietokantakyselyn", kind: "tool" },
-      ], loop: "Tulos palautetaan isännälle, joka lisää sen mallin kontekstiin. Virhe, jonka malli voi korjata, palautetaan tuloksena (isError: true)." },
-    ]}
-  />
+  {en
+    ? <Flow
+      caption="An MCP tool call. The host application fetches the server's tools, the model chooses a tool, and the client calls the server. The messages are in JSON-RPC 2.0 format."
+      lanes={[
+        { steps: [
+          { title: "Host", text: "The LLM application, for example a chat or a code editor. Contains one client per server", kind: "process" },
+          { title: "tools/list", text: "The client asks the server for the tools' names, descriptions and input schemas", kind: "data" },
+          { title: "Model's choice", text: "The tool descriptions are in the model's context; the model returns a tool call", kind: "model" },
+          { title: "Approval", text: "The specification's recommendation: the user sees the call and can block it before it runs" },
+          { title: "tools/call", text: "The client sends the tool name and arguments to the server", kind: "data" },
+          { title: "Server", text: "Validates the input, checks permissions and runs the operation, for example a database query", kind: "tool" },
+        ], loop: "The result is returned to the host, which adds it to the model's context. An error the model can fix is returned as a result (isError: true)." },
+      ]}
+    />
+    : <Flow
+      caption="MCP-työkalukutsu. Isäntäsovellus hakee palvelimen työkalut, malli valitsee työkalun, ja asiakas kutsuu palvelinta. Viestit ovat JSON-RPC 2.0 -muotoisia."
+      lanes={[
+        { steps: [
+          { title: "Isäntä (host)", text: "LLM-sovellus, esimerkiksi chat tai koodieditori. Sisältää asiakkaan jokaista palvelinta kohti", kind: "process" },
+          { title: "tools/list", text: "Asiakas pyytää palvelimelta työkalujen nimet, kuvaukset ja syöteskeemat", kind: "data" },
+          { title: "Mallin valinta", text: "Työkalujen kuvaukset ovat mallin kontekstissa; malli palauttaa työkalukutsun", kind: "model" },
+          { title: "Hyväksyntä", text: "Spesifikaation suositus: käyttäjä näkee kutsun ja voi estää sen ennen suoritusta" },
+          { title: "tools/call", text: "Asiakas lähettää työkalun nimen ja argumentit palvelimelle", kind: "data" },
+          { title: "Palvelin (server)", text: "Validoi syötteen, tarkistaa oikeudet ja ajaa toiminnon, esimerkiksi tietokantakyselyn", kind: "tool" },
+        ], loop: "Tulos palautetaan isännälle, joka lisää sen mallin kontekstiin. Virhe, jonka malli voi korjata, palautetaan tuloksena (isError: true)." },
+      ]}
+    />}
 </div>

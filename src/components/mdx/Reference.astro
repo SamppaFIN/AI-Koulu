@@ -1,11 +1,13 @@
 ---
 // Lähdeviite muodossa [Tekijä vuosi]. Puuttuva id näkyy virheenä, jotta se huomataan.
 import refs from "../../data/references.json";
-interface Props { id: string }
-const { id } = Astro.props;
-const ref = (refs as { id: string; authors: string; title: string; year: number; venue: string; url: string }[]).find((r) => r.id === id);
+import { refIn, type Lang } from "../../lib/i18n";
+interface Props { id: string; lang?: Lang }
+const { id, lang = "fi" } = Astro.props;
+const raw = (refs as { id: string; authors: string; title: string; year: number; venue: string; url: string }[]).find((r) => r.id === id);
+const ref = raw && refIn(raw, lang);
 const short = ref ? `${ref.authors.split(/[,.]/)[0].trim()} ${ref.year}` : "";
 ---
 {ref
   ? <a class="ref" href={ref.url} title={`${ref.authors} (${ref.year}). ${ref.title}. ${ref.venue}.`}>[{short}]</a>
-  : <span class="ref" style="color: var(--danger)">[lähde puuttuu: {id}]</span>}
+  : <span class="ref" style="color: var(--danger)">[{lang === "en" ? "source missing" : "lähde puuttuu"}: {id}]</span>}

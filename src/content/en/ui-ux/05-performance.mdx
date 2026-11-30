@@ -1,0 +1,101 @@
+---
+title: "Performance and Web Vitals"
+description: "The Core Web Vitals (LCP, INP and CLS) with their definitions and thresholds, field and lab measurement, long tasks, images, fonts and perceived performance."
+order: 5
+section: "Suorituskyky"
+tags: ["Web Vitals", "LCP", "INP", "CLS", "long task"]
+published: true
+---
+
+Performance is usability: slow loading or a delayed reaction to a click feels to the user the same as a broken function (chapter 3). Google's Core Web Vitals measure three things: loading, responsiveness and visual stability.
+
+## 5.1 Three metrics
+
+| Metric | What it measures | Good | Poor |
+|---|---|---|---|
+| <TermTooltip term="lcp" lang="en">LCP</TermTooltip> (Largest Contentful Paint) | The time from the start of navigation until the largest image, text block or video in the viewport has been painted | ≤ 2.5 s | > 4 s |
+| <TermTooltip term="inp" lang="en">INP</TermTooltip> (Interaction to Next Paint) | From the start of an interaction to the next painted frame; the longest delays of the visit are reported | ≤ 200 ms | > 500 ms |
+| <TermTooltip term="cls" lang="en">CLS</TermTooltip> (Cumulative Layout Shift) | The largest burst of unexpected layout shifts | ≤ 0.1 | > 0.25 |
+
+The thresholds are from web.dev <Reference id="google2024" lang="en" /> <Reference id="webdev-lcp" lang="en" /> <Reference id="webdev-inp" lang="en" /> <Reference id="webdev-cls" lang="en" />. A page passes a metric when the **75th percentile** of page loads is in the good range, separately on mobile and desktop <Reference id="google2024" lang="en" />. A percentile is chosen because an average would hide the users of slow devices and connections.
+
+**INP** replaced the earlier FID metric (First Input Delay) as a Core Web Vital in March 2024 <Reference id="webdev-inp-launch" lang="en" />. FID measured only the delay of the first interaction before its handling started. INP measures every click, tap and key press over the whole visit, and the delay is counted until the browser can paint the next frame. Scrolling, hovering and zooming are not included <Reference id="webdev-inp" lang="en" />.
+
+The score of a single **CLS** shift is the impact fraction times the distance fraction: how large a part of the viewport the shifting elements cover and how far they move relative to the size of the viewport. Shifts are grouped into windows in which the gap between shifts is under a second and the whole window at most five seconds. CLS is the sum of the largest window. Shifts within 500 ms of a user action are not unexpected and are not counted <Reference id="webdev-cls" lang="en" />.
+
+<div class="formula">shift score = impact fraction · distance fraction</div>
+
+## 5.2 Field and lab measurement
+
+- **Field data** (real user monitoring) is measured in real users' browsers. It tells you the real experience, and the Core Web Vitals assessment is based on it.
+- **Lab data** (for example Lighthouse) is measured on one machine under standardised conditions. It is repeatable and suits troubleshooting, but it does not tell you which devices and connections users really have. INP cannot be measured without interaction, so in the lab you track instead how long the main thread is busy during loading (Total Blocking Time in Lighthouse).
+
+A developer's machine and network are usually faster than the users'. So also test with a throttled CPU and network.
+
+## 5.3 Improving LCP
+
+The LCP element is often the main image or the largest heading. The delay comes from four parts: the server response, discovering the resource, loading it and painting it.
+
+```html
+<img src="image-1200.avif"
+     srcset="image-800.avif 800w, image-1200.avif 1200w"
+     sizes="(max-width: 800px) 100vw, 50vw"
+     width="1200" height="675"
+     fetchpriority="high" alt="…">
+```
+
+- Do not set `loading="lazy"` on the LCP image: lazy loading delays exactly the image LCP measures.
+- `fetchpriority="high"` raises the image in the loading order.
+- `srcset` and `sizes` let the browser choose a size that suits the screen, so a mobile device does not load a desktop-sized image.
+- If the LCP element is text, loading the font can delay it. `font-display: swap` shows the text at once in a fallback font.
+
+## 5.4 Improving INP
+
+The browser handles interactions on the main thread. If a **long task**, a task lasting over 50 ms, is running on the main thread, the interaction waits until it ends <Reference id="webdev-long-tasks" lang="en" />. The solution is to split the work into parts and give the browser a turn in between:
+
+```js
+async function processAll(rows) {
+  for (const row of rows) {
+    process(row);
+    // Give the browser a turn to handle interactions and paint
+    if (globalThis.scheduler?.yield) await scheduler.yield();
+    else await new Promise((r) => setTimeout(r, 0));
+  }
+}
+```
+
+`scheduler.yield()` continues the function before the other tasks in the queue. `setTimeout` works in every browser, but the continuation goes to the end of the queue. As of 11/2026, `scheduler.yield()` works in Chrome, Edge and Firefox, but not in Safari <Reference id="webdev-long-tasks" lang="en" />.
+
+Other means: load less JavaScript, move heavy computation to a Web Worker, show feedback (for example the button state) before the heavy work and avoid large DOM updates all at once.
+
+## 5.5 Improving CLS
+
+| Cause | Fix |
+|---|---|
+| An image or video without dimensions | `width` and `height` attributes or CSS `aspect-ratio`, so the space is reserved before loading |
+| An ad, an embed or a component loaded later | Reserve the space in advance with a fixed minimum height |
+| Swapping the font changes the text size | A fallback font with adjusted metrics (`size-adjust`), or `font-display: optional` |
+| Content is added above existing content | Add the content below or as a result of a user action |
+
+<CLSDemo lang="en" />
+
+## 5.6 Perceived performance
+
+When waiting cannot be removed, it can be made understandable:
+
+- A **skeleton screen** shows the structure of the coming content before the data. It tells what is on its way and prevents the layout from jumping when the skeleton is the same size as the final content.
+- An **optimistic update** shows the result of an action at once and reverts it if the server rejects the change. It suits actions that almost always succeed and are easy to undo, such as a like. It does not suit a payment.
+- **Streaming** shows a long response as it is generated, which is common in language model applications (chapter 7).
+
+The skeleton's animation is decoration, so it is removed when `prefers-reduced-motion` is on (chapter 2), and it is hidden from screen readers with the `aria-hidden` attribute. The loading state is told to a screen reader in text, for example with the `aria-busy` attribute or a status message.
+
+<SkeletonStudio lang="en" />
+
+## Pitfalls
+
+- **Optimising on your own machine.** Measure from field data or on a throttled device.
+- **Lazy loading for every image.** The image at the top of the view then loads late.
+- **One large JavaScript bundle.** Load only what the page needs. This site renders its pages ahead of time as HTML and loads React code only for the demos (chapter 6).
+- **Tracking the average.** Core Web Vitals are assessed at the 75th percentile.
+
+<ChapterQuiz chapterSlug="05-performance" lang="en" />

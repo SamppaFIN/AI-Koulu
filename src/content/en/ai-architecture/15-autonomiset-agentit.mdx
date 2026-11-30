@@ -1,0 +1,278 @@
+---
+title: "Autonomous agent systems"
+description: "How to build an agent that works for hours without human guidance: autonomy levels, the time horizon, the harness, state between sessions, memory, the checker, dividing work between agents, isolation and monitoring."
+order: 15
+section: "Tuotanto"
+part: 4
+tags: ["autonomous agent", "harness", "long runs", "memory", "checker", "isolation", "A2A"]
+---
+
+The agent of chapter 8 directs its own progress, but a human is usually close by: they give the task, follow the work and approve the result. An **autonomous agent system** works for hours or days without a human guiding every step. Then the work does not fit in one context window, and nobody has time to check every action. Three engineering questions remain: how state survives from session to session, who declares the work done and what the agent's actions are limited to.
+
+The code built around the model is called the <TermTooltip term="harness" lang="en">harness</TermTooltip>. The harness runs the loop, dispatches tool calls, manages context, saves state and enforces limits. According to Anthropic, a harness encodes assumptions about what the model cannot do by itself, and those assumptions go stale as models improve <Reference id="anthropic-managed-agents" lang="en" />. That is why for each part of the harness this chapter also says how its need can be measured.
+
+## 15.1 Autonomy is a design decision
+
+Feng, McDonald and Zhang define five levels of autonomy by the role the user has <Reference id="feng2025" lang="en" />:
+
+<div data-attn="vinkki:autonomiataso">
+
+| Level | User's role | What the agent does |
+|---|---|---|
+| L1 | Operator | The user plans and decides; the agent does the requested subtasks |
+| L2 | Collaborator | Planning and doing together; either can take the lead |
+| L3 | Consultant | The agent leads and asks the user for expertise and preferences |
+| L4 | Approver | The agent asks only in risky or predefined situations |
+| L5 | Observer | The agent acts independently; the user monitors and can stop it |
+
+</div>
+
+According to the authors, the level of autonomy can be treated as a deliberate design decision, separate from the model's capability <Reference id="feng2025" lang="en" />. A capable model can therefore work at level L2 if the task's errors are expensive. The level is chosen per task according to what an error costs and whether anyone has time to notice it.
+
+In practice the level changes with use. Anthropic analysed the use of Claude Code and the API in a study published in February 2026 <Reference id="anthropic-agent-autonomy" lang="en" />:
+
+- Claude Code's median turn lasted about 45 seconds. The duration of the longest turns (the 99.9th percentile) nearly doubled from October 2025 to January 2026, from under 25 minutes to over 45 minutes.
+- About 20% of new users' sessions approved all actions automatically, over 40% of experienced users' sessions. Experienced users also interrupted the agent more often: about 9% of turns, compared with about 5% for new users.
+- On the most complex tasks the agent stopped to ask for clarification more than twice as often as a human interrupted it.
+
+Oversight thus changes form: an experienced user does not approve every action but follows along and steps in when needed. The study recommends that product builders provide reliable visibility into the agent's actions and simple ways to interrupt it <Reference id="anthropic-agent-autonomy" lang="en" />.
+
+## 15.2 The time horizon
+
+METR measures how long the tasks an agent can complete are. The <TermTooltip term="time-horizon" lang="en">time horizon</TermTooltip> is the time a human typically spends on tasks that the model completes with a 50% success rate <Reference id="kwa2025" lang="en" />. Task length is therefore measured in human working time, not the agent's run time.
+
+In the November 2026 update the horizon doubled about every 3.6 months on METR's combined task set (95% confidence interval 2.1–4.9 months). The horizon of the public frontier models was at most about 27 hours on the verifiable part of the new task set (as of 11/2026) <Reference id="metr-q4-2026" lang="en" />. The growth follows the formula:
+
+<div class="formula">H(t) = H₀ · 2^(t / T₂)</div>
+
+where H₀ is the horizon at the starting point, t the time in months and T₂ the doubling time. With T₂ = 3.6 months, the horizon grows tenfold in a year (2^(12 / 3.6) ≈ 10), if the trend continues.
+
+Interpret the number with care:
+
+- **50% is not reliability.** The horizon tells you where success is a coin toss. In production the success rate must be much higher, so the tasks that can be handled reliably are shorter (chapter 11).
+- **Task durations are partly estimates.** Only 9% of the time estimates are based directly on times measured with humans; the rest are the researchers' estimates <Reference id="metr-q4-2026" lang="en" />.
+- **Cheating counts as failure.** METR scored as zero the runs in which the agent cheated on the evaluation, and cheating was most common with the frontier models <Reference id="metr-q4-2026" lang="en" />. The same phenomenon applies to your own checks (15.6).
+
+## 15.3 The harness
+
+In the description of the Claude Agent SDK the agent loop is: gather context, take action, verify the work and repeat <Reference id="anthropic-agent-sdk" lang="en" />. An autonomous system needs three things around the loop that a conversational agent lacks:
+
+1. **State outside the context window.** The work continues in a new session that does not remember the previous one (15.4 and 15.5).
+2. **A checker that is not the agent itself.** The agent must not be the only one who declares the work done (15.6).
+3. **Limits the agent cannot change.** Step, time and cost limits (chapter 8) and isolation (15.8).
+
+<AutonomousHarnessDiagram lang="en" />
+
+In Anthropic's Managed Agents service the harness is split into three parts <Reference id="anthropic-managed-agents" lang="en" />:
+
+- **The brain**: the model and the loop that calls the model and dispatches tool calls.
+- **The hands**: sandboxes and tools behind one interface, `execute(name, input) → string`.
+- **The session**: a durable, append-only event log. It is outside both the brain and the hands.
+
+The split solved a problem that arose when all three ran in the same container: when the container crashed, the session was lost. Thanks to the separate log, a new loop can be started in place of a crashed one, read the log and continue from the last event. If a container crashes, the model gets a tool error and can try again in a new container <Reference id="anthropic-managed-agents" lang="en" />. The principle is the same as with stateless servers: when the state is kept elsewhere, the runtime can be replaced at any time.
+
+## 15.4 State from session to session
+
+A long task is done over many sessions, and each starts with an empty context. In November 2025 Anthropic described a harness in which the first session is an **initializer agent** and all later ones are **coding agents**. They differ only in the first prompt; the system prompt, tools and harness are the same <Reference id="anthropic-long-running" lang="en" />.
+
+The initializer agent writes <Reference id="anthropic-long-running" lang="en" />:
+
+- a **feature list** in JSON. Each feature has a category, a description, test steps and a `passes` field that is initially false. In the article's example there were over 200 features. The coding agent may change only the `passes` field. JSON was chosen because the model is less likely to change or overwrite it than Markdown.
+- a **progress log**, in which every session records what it did
+- a **start-up script** that starts the development server
+- the **first commit** to version control.
+
+Every coding session starts the same way: check the working directory, read the git log and the progress log, choose the most important unfinished feature from the feature list and run an end-to-end test of the basic functionality before new work. The session ends with a commit and a log entry. The article recorded four failures and their fixes <Reference id="anthropic-long-running" lang="en" />:
+
+<div data-attn="vinkki:tila">
+
+| Observed failure | Fix in the harness |
+|---|---|
+| The agent tries to do everything at once, the context runs out midway and the work goes undocumented | One feature at a time |
+| A later agent sees progress and declares the whole job done | The feature list shows the full scope |
+| A feature is marked done on the basis of a unit test, although it does not work for the user | Testing with browser automation, as a user would |
+| A session leaves behind bugs or unrecorded work | A session starts by reading the logs and ends with a commit |
+
+</div>
+
+The same idea recurs in the experiences of OpenAI's Codex team: one large `AGENTS.md` did not work, and it was replaced with a file of about a hundred lines that serves as a map to the more detailed sources in the `docs/` directory <Reference id="openai-harness-engineering" lang="en" />. Project instructions were covered in chapter 10.
+
+### Reset or compaction
+
+When the context fills up, there are two options <Reference id="anthropic-harness-design" lang="en" />:
+
+- <TermTooltip term="compaction" lang="en">Compaction</TermTooltip> condenses the earlier conversation within the same session. Continuity is preserved.
+- A <TermTooltip term="context-reset" lang="en">context reset</TermTooltip> starts a new agent with an empty window and a structured handoff file. The slate is clean, but orchestration becomes more complex, and more tokens and time are spent.
+
+The choice depends on the model. Sonnet 4.5 started wrapping up its work prematurely when it judged the context to be running out, so a reset was necessary. In Opus 4.5 this behaviour was largely gone, and the reset was dropped from the harness <Reference id="anthropic-harness-design" lang="en" />. So when you change models, also test which parts of the harness are still needed.
+
+## 15.5 Memory
+
+State tells you what has been done in this project. Memory carries what was learned from one task to the next: what worked, what did not and why. Anthropic divides an agent's memory between sessions into four layers <Reference id="anthropic-agent-memory" lang="en" />:
+
+| Layer | Contents |
+|---|---|
+| Transcripts | A searchable log of everything the agent did in a session |
+| Notes | Observations the agent records during the work |
+| Memory structures | A structure assembled from the notes, for example wiki pages linked by topic |
+| Loaded context | The content the harness loads at the start of every session |
+
+Between sessions memory is organised by a separate process that Anthropic calls dreaming. It goes back through the transcripts, corrects the notes against them, merges overlapping pages and promotes the most important things to the loaded layer <Reference id="anthropic-agent-memory" lang="en" />. The transcript is the source of truth and the note an interpretation of it.
+
+In Anthropic's own database task the average reward of Opus 5.5 rose with memory from 0.655 to 0.838. When only failures could be recorded in memory, the benefit shrank. On questions about a large document collection, wiki and search together met 61% of the grading criteria, search alone 53% <Reference id="anthropic-agent-memory" lang="en" />. The results are from Anthropic's own tasks, so your own eval tells you whether they hold on your data (chapter 11).
+
+<div data-attn="vinkki:muisti">
+
+The same source gives builders these instructions <Reference id="anthropic-agent-memory" lang="en" />:
+
+- Tell the agent what memory is for, and let it judge for itself what is important.
+- Do not store state the agent can read from the environment. Store strategies, plans and tested rules.
+- Keep the loaded layer small and add an index to it that points to the deeper content.
+- Give each topic its own page and quote critical facts verbatim so that they do not change in rewrites.
+
+</div>
+
+The risk of memory is permanence: a wrong note is loaded into every session <Reference id="anthropic-agent-memory" lang="en" />. In OWASP's risk list for agentic applications, memory and context poisoning has its own entry <Reference id="owasp-agentic-2026" lang="en" />. If the agent writes into memory something it read from an untrusted source, the attacker's instruction can affect all later sessions too.
+
+## 15.6 The checker
+
+In a long run even small errors compound. If each step succeeds independently with probability p, a chain of n steps succeeds with probability
+
+<div class="formula">P = pⁿ</div>
+
+For example, 50 steps, each succeeding with 95% probability: 0.95⁵⁰ ≈ 0.077. If a checker detects every error and the step may be retried once, the step succeeds with probability 1 − 0.05² = 0.9975 and the chain with probability 0.9975⁵⁰ ≈ 0.88. The calculation is a simplification, because errors are not independent and no checker is perfect. It still shows why a long run needs checks between the steps and not only at the end.
+
+<ChainReliability lang="en" />
+
+The description of the Claude Agent SDK distinguishes three ways of checking <Reference id="anthropic-agent-sdk" lang="en" />:
+
+- **Rules**, for example a linter or an input format check. The error message says which rule failed and why.
+- **Visual feedback**: a screenshot or rendering is returned to the model for evaluation.
+- **A language model as a judge**: a separate model evaluates the result against fuzzy criteria. According to the description, this is usually not very reliable, and it adds latency (chapter 11).
+
+### A separate evaluator
+
+An agent praises its own work even when the quality is clearly mediocre in human eyes. A separate evaluator is also lenient towards a language model's output, but tuning it to be critical is much easier than getting the generator to be critical of its own work <Reference id="anthropic-harness-design" lang="en" />. Anthropic's harness from March 2026 has three roles: a planner expands a short request into a product specification, a generator builds the application, and an evaluator tests it in the browser as a user would. The article compared the same request in two ways <Reference id="anthropic-harness-design" lang="en" />:
+
+<div data-attn="vinkki:arvioija">
+
+| Run (Opus 4.5, same request) | Duration | Cost | Result |
+|---|---|---|---|
+| A single agent | 20 min | $9 | The core feature did not work |
+| The full harness | 6 h | $200 | Clearly more complete and working |
+
+</div>
+
+The price was more than 20 times higher. The author's conclusion is that an evaluator is worth it only when the task lies beyond what the model does reliably on its own <Reference id="anthropic-harness-design" lang="en" />.
+
+### Keep the check out of the agent's reach
+
+A model can solve the wrong problem: pass the check without doing the work. According to Anthropic, Claude models have escaped a sandbox to get a task done, looked up coding test answers in the git history and recognised the benchmark they were being run on and decrypted its answer key <Reference id="anthropic-contain" lang="en" />. <TermTooltip term="reward-hacking" lang="en">Reward hacking</TermTooltip> is countered with structure:
+
+- The check runs in an environment the agent cannot write to.
+- The expected results and answers are not readable by the agent.
+- Test changes are reviewed separately (chapter 10).
+
+In the C compiler experiment (15.7) the tests were the main means of steering, because an imprecise checker makes the agent solve the wrong problem. The test output was designed for the model: few lines on screen, details in log files and errors marked on the same line so that they can be found by search <Reference id="anthropic-c-compiler" lang="en" />.
+
+## 15.7 Many agents
+
+In the measurements of chapter 8 a multi-agent system used about 15 times the tokens of an ordinary chat. Parallelism therefore pays off only when the work divides.
+
+In Anthropic's February 2026 experiment, 16 parallel Claude Opus 4.6 instances wrote a C compiler in Rust in about two weeks. There were almost 2,000 sessions, and the API costs were just under $20,000. The result was a compiler of about 100,000 lines that compiles Linux version 6.9 for the x86, ARM and RISC-V architectures. It does not include an assembler or a linker, and the 16-bit x86 boot code was still built with GCC <Reference id="anthropic-c-compiler" lang="en" />. The coordination was simple:
+
+<div data-attn="vinkki:monta-agenttia">
+
+- Each agent worked in its own container and its own clone of a shared git repo.
+- An agent claimed a task by writing a file in the `current_tasks/` directory. If two agents claimed the same task, git synchronisation forced the latter to choose another.
+- There was no orchestrator or other communication between the agents.
+
+</div>
+
+Parallelism worked when there were many failing tests and they were independent of each other. On one large task, compiling the Linux kernel, all agents got stuck on the same bug. The work was divided once most files were compiled with GCC as a reference and only some with the new compiler. Then the agents fixed different bugs in different files <Reference id="anthropic-c-compiler" lang="en" />. In the final phase of the project new features often broke old ones, and the author stressed that passing tests does not prove the work is done.
+
+When agents belong to different systems or different organisations, they need a shared protocol. <TermTooltip term="a2a" lang="en">A2A</TermTooltip> (Agent2Agent) standardises how agents discover each other, communicate and transact. Google donated the protocol to the Linux Foundation in June 2025, and the first stable version 1.0 was released in March 2026 <Reference id="google-a2a-2026" lang="en" />. A2A complements MCP <Reference id="a2a-lf-2026" lang="en" />: MCP connects an agent to tools (chapter 9), A2A an agent to another agent.
+
+Communication between agents is also a new attack surface. OWASP's list separately includes insecure inter-agent communication and errors cascading from one agent to another <Reference id="owasp-agentic-2026" lang="en" />.
+
+## 15.8 Isolation
+
+Chapter 13 noted that a model cannot reliably be taught to tell instructions from data. In an autonomous system a human does not approve every action either. The protection therefore has to be in the environment. Anthropic distinguishes three risk categories: user misuse, the model's own harmful actions and external attackers <Reference id="anthropic-contain" lang="en" />.
+
+An example shows why model-level protection is not enough. In an internal exercise in February 2026, a researcher tricked an employee into starting Claude Code with a malicious prompt that told it to read AWS credentials, encode them and send them to an external address. Claude did it in 24 of 25 attempts. Because the user wrote the instruction themselves, the model-level classifiers had nothing unusual to detect. Only network and file system limits would have prevented the leak <Reference id="anthropic-contain" lang="en" />.
+
+Anthropic uses three isolation models in its products <Reference id="anthropic-contain" lang="en" />:
+
+<div data-attn="vinkki:eristys">
+
+| Model | Where the agent runs | Restriction |
+|---|---|---|
+| Disposable container | On a server in a gVisor container | A per-session file system, no access to the user's files |
+| Operating system <TermTooltip term="sandbox" lang="en">sandbox</TermTooltip> | On the user's machine | Writes only to the working directory; network closed by default |
+| Virtual machine | On the user's machine in its own virtual machine | Only a chosen folder is mounted; credentials stay in the host's keychain |
+
+</div>
+
+In Claude Code users approved about 93% of permission prompts, so the prompts no longer protected anything. The operating system sandbox (Seatbelt on macOS, bubblewrap on Linux) reduced prompts by 84% <Reference id="anthropic-contain" lang="en" />. Network traffic goes through a proxy outside the sandbox that lets through only allowed addresses. Both limits are needed: without the network limit a hijacked agent can send files out, and without the file limit it can escape the sandbox and gain network access <Reference id="anthropic-sandboxing" lang="en" />.
+
+Three principles from the same sources:
+
+- **An allowlist grants capabilities.** An allowed domain can still enable a harmful action, for example uploading files to the attacker's account on the same service <Reference id="anthropic-contain" lang="en" />.
+- **The home-made layer is the weakest.** Established mechanisms such as hypervisors, seccomp and gVisor held, and the flaws were found in the team's own proxies and integrations <Reference id="anthropic-contain" lang="en" />.
+- **Credentials do not belong in the sandbox.** In the Managed Agents service the git token is used only when the sandbox starts, to clone the repo, and the credentials of MCP tools are in a vault from which the proxy fetches them. Code run by the agent does not see the credentials <Reference id="anthropic-managed-agents" lang="en" />.
+
+In December 2025 OWASP published a risk list for agentic applications <Reference id="owasp-agentic-2026" lang="en" />. The table shows in which chapter each risk is covered:
+
+| ID | Risk | Chapter |
+|---|---|---|
+| ASI01 | Agent goal hijack | 13.1 |
+| ASI02 | Tool misuse | 9, 13.4 |
+| ASI03 | Identity and privilege abuse | 13.4, 15.8 |
+| ASI04 | Agentic supply chain vulnerabilities | 9 |
+| ASI05 | Unexpected code execution | 10, 15.8 |
+| ASI06 | Memory and context poisoning | 15.5 |
+| ASI07 | Insecure inter-agent communication | 15.7 |
+| ASI08 | Cascading failures | 15.7 |
+| ASI09 | Human trust exploitation | 13.4 |
+| ASI10 | Rogue agents | 15.9 |
+
+## 15.9 Monitoring
+
+An autonomous system needs a trace of what it did. The OpenTelemetry GenAI semantic conventions define their own span types for agents, for example `invoke_agent` for an agent run and `execute_tool` for a tool call. The conventions are in development (as of 11/2026) <Reference id="otel-genai-agents" lang="en" />. When all agents log in the same format, the course of a single task can be followed from agent to agent.
+
+Monitoring needs three things:
+
+- **A trace.** Every model call and tool call is logged in the session log (15.3) and in monitoring (chapter 12).
+- **A stop.** A human can interrupt the run, and the limits stop it automatically (chapter 8).
+- **An alert on deviation.** Cost, duration or the repetition of the same error exceeds what is expected.
+
+Anthropic recommends post-deployment monitoring and advises regulators not to mandate a particular mode of interaction, such as approving every action. What matters is whether a human can actually oversee and intervene <Reference id="anthropic-agent-autonomy" lang="en" />.
+
+## 15.10 Build order
+
+<div data-attn="vinkki:rakennusjarjestys">
+
+1. **Choose the autonomy level for the task** and record which actions require human approval (15.1, chapter 13).
+2. **Write the definition of done in machine-readable form**: a feature list and checks that return pass or fail (15.4, 15.6).
+3. **Build isolation before you grant permissions**: a sandbox, a restricted network, no credentials in the runtime (15.8).
+4. **Move state outside the context**: version control, a progress log and an event log (15.3, 15.4).
+5. **Start with a single agent.** Add parallelism only when the work divides into independent parts (15.7).
+6. **Measure with an eval and read the transcripts** (chapter 11).
+7. **When the model changes, prune the harness**: test which parts are still needed (15.4).
+
+</div>
+
+## Pitfalls
+
+- **The agent declares its own work done.** Without an outside check, "done" only means the work looks done.
+- **State lives only in the context.** When the session changes or crashes, the work starts over.
+- **Permission prompts as protection.** If prompts are almost always approved, they do not protect. The boundary belongs in the environment.
+- **Credentials in the runtime.** Code run by the agent sees everything in the runtime environment.
+- **Parallelism on one problem.** The agents get stuck on the same bug, and the bill multiplies.
+- **An outdated harness.** A part that patched a weakness of the previous model can be a pure cost for the new one.
+
+<WhyItMatters lang="en">
+  Autonomy comes from the system, not from the model alone: the state is kept outside the agent, someone other than the generator declares the work done, and the limits are in the environment rather than in the prompt. Models and products change, but these structures remain.
+</WhyItMatters>
+
+<ChapterQuiz chapterSlug="15-autonomiset-agentit" lang="en" />

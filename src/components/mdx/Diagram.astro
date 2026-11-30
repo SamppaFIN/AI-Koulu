@@ -1,6 +1,7 @@
 ---
 // Kaavio tai kuva kuvatekstin kanssa. `type` on kuvateksti.
-interface Props { type: string }
-const { type } = Astro.props;
+import type { Lang } from "../../lib/i18n";
+interface Props { type: string; lang?: Lang }
+const { type, lang = "fi" } = Astro.props;
 ---
-<figure class="figure"><slot /><figcaption>Kaavio: {type}</figcaption></figure>
+<figure class="figure"><slot /><figcaption>{lang === "en" ? "Diagram" : "Kaavio"}: {type}</figcaption></figure>

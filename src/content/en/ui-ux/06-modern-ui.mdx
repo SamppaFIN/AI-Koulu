@@ -1,0 +1,102 @@
+---
+title: "User interface architecture"
+description: "Rendering strategies and hydration, islands architecture, component composition, design tokens, the three kinds of state and container queries."
+order: 6
+section: "Modernit teknologiat"
+tags: ["rendering", "islands", "components", "design tokens", "state management"]
+published: true
+---
+
+User interface architecture decides where the HTML is produced, how much JavaScript the browser loads and how the look and state stay manageable as the application grows. This chapter covers five decisions that directly affect performance (chapter 5) and accessibility (chapter 4).
+
+## 6.1 Where the HTML is produced
+
+| Approach | When the HTML is made | Good | Drawback |
+|---|---|---|---|
+| Static site generation (SSG) | At build time | Fastest to serve, works from a CDN | The content updates only with a new build |
+| Server-side rendering (SSR) | On every request | Up-to-date and user-specific content | A server is needed, latency grows |
+| Client-side rendering (CSR) | In the browser with JavaScript | Rich interaction without page loads | An empty page before the JavaScript loads, LCP suffers |
+
+When an SSG or SSR page has an interactive component, the browser loads the component's JavaScript and attaches it to the ready HTML. This is called **hydration**. If the whole page is hydrated, the browser loads and runs code even for parts that never change.
+
+## 6.2 Islands architecture
+
+In **islands architecture** most of the page is rendered as static HTML, and JavaScript is loaded only for the interactive "islands". The term "component island" was coined by Etsy's frontend architect Katie Sylor-Miller in 2019, and Preact's creator Jason Miller described the pattern more broadly in 2020 <Reference id="astro-islands" lang="en" />.
+
+This site is built with Astro, which by default renders every component as HTML and CSS without JavaScript. A component becomes interactive only with a `client:*` directive <Reference id="astro-islands" lang="en" />:
+
+```astro
+<TokenizerDemo client:visible />  <!-- loaded when the demo becomes visible -->
+<Newsletter client:idle />        <!-- example: loaded when the browser is idle -->
+```
+
+This site's demos and quizzes use the `client:visible` directive. Text, tables and diagrams are plain HTML, and only the demos and quizzes are loaded as React. That is why a long chapter does not load the main thread (chapter 5).
+
+## 6.3 Components and composition
+
+A component encapsulates structure, style and behaviour in one named part. When a component has many alternative properties (props), it becomes hard to change. Composition keeps the parts small:
+
+```tsx
+// Rigid: every new need is a new prop
+<Card title="Title" image="/k.jpg" actions={[…]} footer={…} />
+
+// Composed: the user decides the structure
+<Card>
+  <Card.Image src="/k.jpg" alt="…" />
+  <Card.Body><h3>Title</h3><p>Description</p></Card.Body>
+  <Card.Actions><button>Read more</button></Card.Actions>
+</Card>
+```
+
+A **headless component** implements behaviour and accessibility, such as keyboard operation, focus management and ARIA states, but leaves the look to the user. A menu, tabs and a combobox are hard to make accessible yourself, so use a tested implementation or a native element such as `<dialog>` for them (chapter 3).
+
+## 6.4 Design tokens
+
+A **design token** is a named value, such as a colour, a spacing or a font size, used by both the design tool and the code. The first stable version 2025.10 of the Design Tokens Community Group format was published in October 2025. Tokens are JSON files in which each token has a `$value` and a type `$type`, and another token is referenced with curly braces <Reference id="design-tokens" lang="en" />:
+
+```json
+{
+  "color": {
+    "$type": "color",
+    "brand": { "$value": "#1d4ed8" },
+    "link":  { "$value": "{color.brand}" }
+  }
+}
+```
+
+References make tokens layered: base values (blue 700) and their uses (the link colour). When the brand colour changes, the change is made in one place, and the uses follow. Contrast is checked for the pairs of uses, such as a link against the background (chapter 2).
+
+## 6.5 The three kinds of state
+
+| Kind | Example | Where it belongs |
+|---|---|---|
+| Server state | Orders, users | On the server; in the browser only as a cache with an expiry time |
+| UI state | Menu open, selected tab | In the nearest component that needs it |
+| URL state | Search term, filters, page number | In the address, so the view can be shared and bookmarked and the browser's Back button works |
+
+A common mistake is to copy server data into global client state, where the copy goes stale and nobody knows which one is right. Another is to keep filters only in memory, so that reloading the page or a shared link loses them.
+
+## 6.6 Container queries
+
+A media query changes the style according to the viewport width. A **container query** changes it according to the size of the component's container, so the same card can be narrow in a sidebar and wide in the main area without viewport-specific rules <Reference id="mdn-container-queries" lang="en" />:
+
+```css
+.cards { container-type: inline-size; }
+
+@container (width > 40rem) {
+  .card { display: grid; grid-template-columns: 12rem 1fr; }
+}
+```
+
+The container is defined with the `container-type` property, and the value `inline-size` allows queries based on the container's width <Reference id="mdn-container-queries" lang="en" />.
+
+<ContainerQueryDemo lang="en" />
+
+## Pitfalls
+
+- **The whole page rendered in the browser.** On a content page, empty HTML and a large JavaScript bundle hurt LCP and INP.
+- **Everything is hydrated.** Load JavaScript only for the components that need it.
+- **A home-made menu or combobox.** Accessibility easily ends up half done. Use a native element or a tested headless implementation.
+- **Server data copied into global state.** The copy goes stale. Keep the server as the source of truth.
+
+<ChapterQuiz chapterSlug="06-modern-ui" lang="en" />

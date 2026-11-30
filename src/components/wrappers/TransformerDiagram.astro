@@ -1,26 +1,50 @@
 ---
 import Flow from "../diagrams/Flow.astro";
+// Englanninkielinen MDX antaa lang="en"
+const en = Astro.props.lang === "en";
 ---
 <div data-attn="fig:TransformerDiagram">
-  <Flow
-    stack
-    caption="Dekooderi-Transformer, johon julkisesti dokumentoidut suuret kielimallit (esimerkiksi GPT-3, Llama ja Gemini) perustuvat. Keskimmäinen lohko toistetaan N kertaa, ja jokainen tuotettu token lisätään syötteeseen seuraavaa askelta varten."
-    note="Alkuperäisessä Transformerissa (Vaswani ym. 2017) oli lisäksi enkooderi ja ristihuomio; dekooderimalleissa niitä ei ole."
-    lanes={[
-      { steps: [
-        { title: "Syöteteksti", text: "Kehote ja tähän mennessä tuotetut tokenit", kind: "data" },
-        { title: "Tokenisointi", text: "Teksti tokeneiksi ja tokenit kokonaisluvuiksi" },
-        { title: "Upotus ja paikkatieto", text: "Jokainen token vektoriksi, ja järjestys koodataan mukaan" },
-      ] },
-      { repeat: "× N kerrosta", steps: [
-        { title: "Maskattu monipäinen itsehuomio", text: "Jokainen token näkee vain itsensä ja aiemmat tokenit" },
-        { title: "Eteenpäinkytketty verkko", text: "Sama verkko sovelletaan jokaiseen tokeniin erikseen" },
-        { title: "Jäännösyhteydet ja normalisointi", text: "Kummankin alikerroksen ympärillä" },
-      ] },
-      { steps: [
-        { title: "Lineaarikerros ja softmax", text: "Todennäköisyys jokaiselle sanaston tokenille" },
-        { title: "Seuraava token", text: "Valitaan jakaumasta, esimerkiksi otannalla, ja lisätään syötteeseen", kind: "model" },
-      ], loop: "Toistetaan token kerrallaan, kunnes malli tuottaa lopetustokenin tai pituusraja täyttyy." },
-    ]}
-  />
+  {en
+    ? <Flow
+      stack
+      caption="The decoder Transformer on which publicly documented large language models (for example GPT-3, Llama and Gemini) are based. The middle block is repeated N times, and every generated token is appended to the input for the next step."
+      note="The original Transformer (Vaswani et al. 2017) also had an encoder and cross-attention; decoder models do not."
+      lanes={[
+        { steps: [
+          { title: "Input text", text: "The prompt and the tokens generated so far", kind: "data" },
+          { title: "Tokenization", text: "Text into tokens and tokens into integers" },
+          { title: "Embedding and position", text: "Each token into a vector, with the order encoded in" },
+        ] },
+        { repeat: "× N layers", steps: [
+          { title: "Masked multi-head self-attention", text: "Each token sees only itself and earlier tokens" },
+          { title: "Feed-forward network", text: "The same network is applied to each token separately" },
+          { title: "Residual connections and normalization", text: "Around both sublayers" },
+        ] },
+        { steps: [
+          { title: "Linear layer and softmax", text: "A probability for every token in the vocabulary" },
+          { title: "Next token", text: "Chosen from the distribution, for example by sampling, and appended to the input", kind: "model" },
+        ], loop: "Repeated one token at a time until the model produces a stop token or the length limit is reached." },
+      ]}
+    />
+    : <Flow
+      stack
+      caption="Dekooderi-Transformer, johon julkisesti dokumentoidut suuret kielimallit (esimerkiksi GPT-3, Llama ja Gemini) perustuvat. Keskimmäinen lohko toistetaan N kertaa, ja jokainen tuotettu token lisätään syötteeseen seuraavaa askelta varten."
+      note="Alkuperäisessä Transformerissa (Vaswani ym. 2017) oli lisäksi enkooderi ja ristihuomio; dekooderimalleissa niitä ei ole."
+      lanes={[
+        { steps: [
+          { title: "Syöteteksti", text: "Kehote ja tähän mennessä tuotetut tokenit", kind: "data" },
+          { title: "Tokenisointi", text: "Teksti tokeneiksi ja tokenit kokonaisluvuiksi" },
+          { title: "Upotus ja paikkatieto", text: "Jokainen token vektoriksi, ja järjestys koodataan mukaan" },
+        ] },
+        { repeat: "× N kerrosta", steps: [
+          { title: "Maskattu monipäinen itsehuomio", text: "Jokainen token näkee vain itsensä ja aiemmat tokenit" },
+          { title: "Eteenpäinkytketty verkko", text: "Sama verkko sovelletaan jokaiseen tokeniin erikseen" },
+          { title: "Jäännösyhteydet ja normalisointi", text: "Kummankin alikerroksen ympärillä" },
+        ] },
+        { steps: [
+          { title: "Lineaarikerros ja softmax", text: "Todennäköisyys jokaiselle sanaston tokenille" },
+          { title: "Seuraava token", text: "Valitaan jakaumasta, esimerkiksi otannalla, ja lisätään syötteeseen", kind: "model" },
+        ], loop: "Toistetaan token kerrallaan, kunnes malli tuottaa lopetustokenin tai pituusraja täyttyy." },
+      ]}
+    />}
 </div>

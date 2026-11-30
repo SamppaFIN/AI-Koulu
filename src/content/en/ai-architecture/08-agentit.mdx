@@ -1,0 +1,55 @@
+---
+title: "Agents and design patterns"
+description: "Workflows and agents, the ReAct loop and the design patterns: chaining, routing, parallelization, orchestrator and evaluator. When an agent pays off and what it costs."
+order: 8
+section: "Agentit"
+part: 3
+tags: ["agent", "ReAct", "workflow", "design patterns", "reflection"]
+---
+
+When one model call is not enough, calls are chained. Anthropic distinguishes two ways of doing this <Reference id="anthropic-effective-agents" lang="en" />:
+
+- **Workflow:** language models and tools are combined in code along predefined paths.
+- **Agent:** the language model directs its own progress and tool use.
+
+A workflow is more predictable, cheaper and easier to test. An agent suits tasks whose steps cannot be known in advance.
+
+## 8.1 The ReAct loop
+
+In the <TermTooltip term="react" lang="en">ReAct</TermTooltip> pattern, reasoning and acting alternate: the model decides a step, uses a tool, reads the result and decides the next step <Reference id="yao2022" lang="en" />. In current APIs the loop is implemented with tool calls (chapter 4).
+
+<AgentWorkflowDiagram lang="en" />
+
+The loop needs stop conditions. The usual ones are a maximum number of steps, a token or cost limit and a time limit. Without them an agent stuck on an error can burn budget indefinitely.
+
+<AgentSimulation lang="en" />
+
+The simulation is an illustration: the tool results are pre-written, and the demo does not call a model.
+
+## 8.2 Design patterns
+
+| Pattern | How it works | When |
+|---|---|---|
+| Prompt chaining | The task is split into steps; each call processes the previous result | The task naturally splits into clear steps |
+| Routing | The input is classified and sent to specialised handling | Different inputs need different handling or a different model |
+| Parallelization | Several calls do parts in parallel or vote on the same task; the results are combined in code | The parts are independent, or confidence is wanted from several attempts |
+| Orchestrator–workers | A central model breaks the task down, delegates the parts and assembles the results | The subtasks cannot be known in advance |
+| Evaluator–optimizer | One call produces, another evaluates and gives feedback in a loop | There is a clear criterion for quality |
+
+The patterns in the table are from Anthropic's article <Reference id="anthropic-effective-agents" lang="en" />. The same and other patterns, such as reflection and planning, are also described in Gulli's book <Reference id="gulli2025" lang="en" />. In reflection the model evaluates its own failed attempt in words and uses the evaluation in the next attempt <Reference id="shinn2023" lang="en" />.
+
+## 8.3 What an agent costs
+
+An agent makes several calls, and every call sends a growing context (chapter 3). In Anthropic's measurements, agents used about four times and multi-agent systems about 15 times the tokens of an ordinary chat. In the same report a multi-agent system improved the result on an internal eval of research tasks by 90.2% compared with a single agent <Reference id="anthropic-multi-agent" lang="en" />. Benefit and price therefore grow together, and an agent pays off only if the value of the task covers the costs.
+
+## 8.4 Before you build an agent
+
+1. **First try a single call** with a good prompt and, if needed, retrieval.
+2. **Then try a workflow.** If the steps are known in advance, code drives them more reliably than the model.
+3. **Build an agent only** when the steps cannot be known in advance, the task is valuable and errors can be detected and corrected, for example with tests or human review.
+
+<Callout type="warning" lang="en">
+  An agent's permissions are its tools' permissions. Give only the permissions it needs, require human approval for irreversible actions and log every tool call (chapter 13).
+</Callout>
+
+<ChapterQuiz chapterSlug="08-agentit" lang="en" />

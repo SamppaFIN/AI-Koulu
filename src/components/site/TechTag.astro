@@ -1,6 +1,7 @@
 ---
 // "tausta ·" -merkintä avaa tekniikkamuistiinpanon (src/data/tech.ts) dialogissa
-interface Props { id: string; label: string }
-const { id, label } = Astro.props;
+import T from "./T.astro";
+interface Props { id: string; label: string; labelEn?: string }
+const { id, label, labelEn = label } = Astro.props;
 ---
-<button type="button" class="tech-tag" data-tech={id} aria-haspopup="dialog">tausta · {label}</button>
+<button type="button" class="tech-tag" data-tech={id} aria-haspopup="dialog"><T fi={`tausta · ${label}`} en={`background · ${labelEn}`} /></button>

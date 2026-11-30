@@ -14,73 +14,66 @@ interface LogEntry {
   content: string;
 }
 
-const TOOL_RESULTS: Record<ToolType, (input: string) => string> = {
-  weather: (input) => {
-    const cities: Record<string, string> = {
-      helsinki: "Aurinkoista, 22°C, tuuli 3 m/s",
-      tampere: "Puolipilvistä, 18°C, tuuli 5 m/s",
-      turku: "Sadetta, 15°C, tuuli 8 m/s",
-      oulu: "Pilvistä, 12°C, tuuli 6 m/s",
-      default: "Aurinkoista, 20°C, tuuli 4 m/s",
-    };
-    const city = input.toLowerCase().trim();
-    return cities[city] || cities.default;
+type Lang = "fi" | "en";
+const TEXT = {
+  fi: {
+    cities: { helsinki: "Aurinkoista, 22°C, tuuli 3 m/s", tampere: "Puolipilvistä, 18°C, tuuli 5 m/s", turku: "Sadetta, 15°C, tuuli 8 m/s", oulu: "Pilvistä, 12°C, tuuli 6 m/s", default: "Aurinkoista, 20°C, tuuli 4 m/s" } as Record<string, string>,
+    noCalc: "Virhe: ei laskettavaa", result: "Tulos", badCalc: "Virhe: kelpaamaton laskutoimitus",
+    search: { rag: "RAG on Retrieval-Augmented Generation -arkkitehtuuri...", agentit: "Agentit ovat AI-järjestelmiä, jotka käyttävät työkaluja..." } as Record<string, string>, found: (q: string) => `Löytyi 5 tulosta haulle "${q}"`,
+    task: (t: string) => `Tehtävä: "${t}". Valitsen sopivan työkalun...`, use: (n: string) => `Käytetään työkalua: ${n}`, input: (i: string) => `Syöte: "${i}"`, obs: (r: string) => `Työkalun tulos: ${r}`, final: (r: string) => `Lopullinen vastaus: Tehtävä suoritettu. ${r}`,
+    tools: { weather: "🌤️ Sää-API", calculator: "🧮 Laskin", search: "🔍 Tietokantahaku" },
+    tasks: [{ label: "Mikä on sää Helsingissä?", tool: "weather" as ToolType, input: "Helsinki" }, { label: "Paljonko on 15 * 7 + 3?", tool: "calculator" as ToolType, input: "15 * 7 + 3" }, { label: "Mitä RAG tarkoittaa?", tool: "search" as ToolType, input: "RAG" }],
+    labels: { thought: "💭 Päättely", action: "⚡ Toiminta", observation: "👁️ Havainto", result: "✅ Tulos" } as Record<string, string>,
+    title: "🤖 Agenttisimulaatio (ReAct-silmukka)", log: "Agenttiloki", empty: "Valitse tehtävä ylhäältä nähdäksesi agentin päättelysilmukan",
   },
-  calculator: (input) => {
-    try {
-      // Turvallinen laskin — vain peruslaskutoimitukset
-      const sanitized = input.replace(/[^0-9+\-*/().]/g, "");
-      if (!sanitized) return "Virhe: ei laskettavaa";
-      const result = Function(`"use strict"; return (${sanitized})`)();
-      return `Tulos: ${result}`;
-    } catch {
-      return "Virhe: kelpaamaton laskutoimitus";
-    }
-  },
-  search: (input) => {
-    const results: Record<string, string> = {
-      "rag": "RAG on Retrieval-Augmented Generation -arkkitehtuuri...",
-      "agentit": "Agentit ovat AI-järjestelmiä, jotka käyttävät työkaluja...",
-      "default": `Löytyi 5 tulosta haulle "${input}"`,
-    };
-    return results[input.toLowerCase().trim()] || results.default;
+  en: {
+    cities: { helsinki: "Sunny, 22°C, wind 3 m/s", tampere: "Partly cloudy, 18°C, wind 5 m/s", turku: "Rain, 15°C, wind 8 m/s", oulu: "Cloudy, 12°C, wind 6 m/s", default: "Sunny, 20°C, wind 4 m/s" } as Record<string, string>,
+    noCalc: "Error: nothing to calculate", result: "Result", badCalc: "Error: invalid expression",
+    search: { rag: "RAG is the Retrieval-Augmented Generation architecture...", agents: "Agents are AI systems that use tools..." } as Record<string, string>, found: (q: string) => `Found 5 results for "${q}"`,
+    task: (t: string) => `Task: "${t}". Choosing a suitable tool...`, use: (n: string) => `Using tool: ${n}`, input: (i: string) => `Input: "${i}"`, obs: (r: string) => `Tool result: ${r}`, final: (r: string) => `Final answer: Task completed. ${r}`,
+    tools: { weather: "🌤️ Weather API", calculator: "🧮 Calculator", search: "🔍 Database search" },
+    tasks: [{ label: "What's the weather in Helsinki?", tool: "weather" as ToolType, input: "Helsinki" }, { label: "What is 15 * 7 + 3?", tool: "calculator" as ToolType, input: "15 * 7 + 3" }, { label: "What does RAG mean?", tool: "search" as ToolType, input: "RAG" }],
+    labels: { thought: "💭 Reasoning", action: "⚡ Action", observation: "👁️ Observation", result: "✅ Result" } as Record<string, string>,
+    title: "🤖 Agent simulation (ReAct loop)", log: "Agent log", empty: "Choose a task above to see the agent's reasoning loop",
   },
 };
 
-function simulateAgent(task: string, tool: ToolType, input: string): LogEntry[] {
-  const logs: LogEntry[] = [];
-  logs.push({ type: "thought", content: `Tehtävä: "${task}". Valitsen sopivan työkalun...` });
-  logs.push({ type: "action", content: `Käytetään työkalua: ${getToolName(tool)}` });
-  logs.push({ type: "action", content: `Syöte: "${input}"` });
-  const result = TOOL_RESULTS[tool](input);
-  logs.push({ type: "observation", content: `Työkalun tulos: ${result}` });
-  logs.push({ type: "result", content: `Lopullinen vastaus: Tehtävä suoritettu. ${result}` });
-  return logs;
+function runTool(L: (typeof TEXT)["fi"], tool: ToolType, input: string): string {
+  if (tool === "weather") return L.cities[input.toLowerCase().trim()] || L.cities.default;
+  if (tool === "calculator") {
+    try {
+      // Turvallinen laskin — vain peruslaskutoimitukset
+      const sanitized = input.replace(/[^0-9+\-*/().]/g, "");
+      if (!sanitized) return L.noCalc;
+      const result = Function(`"use strict"; return (${sanitized})`)();
+      return `${L.result}: ${result}`;
+    } catch {
+      return L.badCalc;
+    }
+  }
+  return L.search[input.toLowerCase().trim()] || L.found(input);
 }
 
-function getToolName(tool: ToolType): string {
-  const names: Record<ToolType, string> = {
-    weather: "🌤️ Sää-API",
-    calculator: "🧮 Laskin",
-    search: "🔍 Tietokantahaku",
-  };
-  return names[tool];
+function simulateAgent(L: (typeof TEXT)["fi"], task: string, tool: ToolType, input: string): LogEntry[] {
+  const result = runTool(L, tool, input);
+  return [
+    { type: "thought", content: L.task(task) },
+    { type: "action", content: L.use(L.tools[tool]) },
+    { type: "action", content: L.input(input) },
+    { type: "observation", content: L.obs(result) },
+    { type: "result", content: L.final(result) },
+  ];
 }
 
-const EXAMPLE_TASKS = [
-  { label: "Mikä on sää Helsingissä?", tool: "weather" as ToolType, input: "Helsinki" },
-  { label: "Paljonko on 15 * 7 + 3?", tool: "calculator" as ToolType, input: "15 * 7 + 3" },
-  { label: "Mitä RAG tarkoittaa?", tool: "search" as ToolType, input: "RAG" },
-];
-
-export default function AgentSimulation() {
+export default function AgentSimulation({ lang = "fi" }: { lang?: Lang }) {
+  const L = TEXT[lang];
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const [isRunning, setIsRunning] = useState(false);
 
-  const runTask = (task: typeof EXAMPLE_TASKS[0]) => {
+  const runTask = (task: (typeof L.tasks)[0]) => {
     setLogs([]);
     setIsRunning(true);
-    const newLogs = simulateAgent(task.label, task.tool, task.input);
+    const newLogs = simulateAgent(L, task.label, task.tool, task.input);
     // Lisää logit yksi kerrallaan animaatiota varten
     newLogs.forEach((log, i) => {
       setTimeout(() => {
@@ -97,15 +90,11 @@ export default function AgentSimulation() {
     result: { borderLeftColor: "var(--color-brand)", background: "color-mix(in oklab, var(--color-brand) 10%, var(--color-bg))" },
   };
 
-  const typeLabels: Record<string, string> = {
-    thought: "💭 Päättely",
-    action: "⚡ Toiminta",
-    observation: "👁️ Havainto",
-    result: "✅ Tulos",
-  };
+  const typeLabels = L.labels;
 
   return (
     <div
+      lang={lang}
       style={{
         background: "var(--color-bg-card)",
         border: "1px solid var(--color-border)",
@@ -115,11 +104,11 @@ export default function AgentSimulation() {
       }}
     >
       <p style={{ fontWeight: 600, marginBottom: "0.75rem" }}>
-        🤖 Agenttisimulaatio (ReAct-silmukka)
+        {L.title}
       </p>
 
       <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", marginBottom: "1rem" }}>
-        {EXAMPLE_TASKS.map((task) => (
+        {L.tasks.map((task) => (
           <button
             key={task.label}
             onClick={() => runTask(task)}
@@ -151,11 +140,11 @@ export default function AgentSimulation() {
           fontSize: "0.85rem",
         }}
         role="log"
-        aria-label="Agenttiloki"
+        aria-label={L.log}
       >
         {logs.length === 0 && (
           <p style={{ color: "var(--color-text-muted)", textAlign: "center", margin: "2rem 0" }}>
-            Valitse tehtävä ylhäältä nähdäksesi agentin päättelysilmukan
+            {L.empty}
           </p>
         )}
         {logs.map((log, i) => (

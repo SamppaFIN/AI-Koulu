@@ -1,0 +1,6 @@
+---
+// Kaksikielinen teksti: molemmat kielet renderöidään, ja site.css näyttää valitun (html[data-lang]).
+interface Props { fi: string; en: string }
+const { fi, en } = Astro.props;
+---
+<span data-l="fi" lang="fi">{fi}</span><span data-l="en" lang="en">{en}</span>

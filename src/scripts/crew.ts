@@ -3,7 +3,7 @@
 // Hiirellä ne seuraavat osoitinta, kosketuksella ja Tabilla fokusta tai näkymän keskellä olevaa kohtaa.
 import type { SiteData } from "./site";
 import type { Line, Who } from "../data/crew";
-import { reduced } from "./util";
+import { reduced, lang } from "./util";
 
 type Fig = { who: Who; i: number; x: number; y: number; vx: number; vy: number; lift: number; walk: number; hop: number };
 type Ring = { el: Element; x0: number; y0: number; x1: number; y1: number; w: number; h: number; c: number; L: number; free: boolean };
@@ -96,11 +96,12 @@ export function start(D: SiteData, state: Record<string, unknown>) {
   document.addEventListener("mouseout", (e) => { if (!e.relatedTarget) pointer = null; });
   document.addEventListener("keydown", (e) => { if (e.key === "Tab") { pointer = null; pointerMode = false; } });
 
+  const label = () => { toggle.textContent = lang() === "en" ? (hidden ? "Show the engineers" : "Hide the engineers") : (hidden ? "Näytä insinöörit" : "Piilota insinöörit"); };
   const setHidden = (h: boolean) => {
     hidden = st.hidden = h;
     document.documentElement.classList.toggle("crew-hidden", h);
     toggle.setAttribute("aria-pressed", String(h));
-    toggle.textContent = h ? "Näytä insinöörit" : "Piilota insinöörit";
+    label();
     try { localStorage.setItem("ai-koulu-crew-hidden", h ? "1" : "0"); } catch { /* ei tallennusta */ }
     if (!h) requestAnimationFrame(tick);
   };
@@ -153,7 +154,9 @@ export function start(D: SiteData, state: Record<string, unknown>) {
   // Puhe
   let queue: Line[] = [], qKey = "", qi = -1, lineUntil = 0;
   const clearLine = () => { st.line = null; queue = []; qi = -1; bubble.classList.remove("on"); };
-  const say = (key: string) => { queue = D.lines[key] ?? []; qKey = key; qi = -1; lineUntil = 0; };
+  // Repliikit valitun kielen mukaan; kielen vaihtuessa kesken puheen jono tyhjennetään
+  const lines = () => (lang() === "en" ? D.linesEn : D.lines);
+  const say = (key: string) => { queue = lines()[key] ?? []; qKey = key; qi = -1; lineUntil = 0; };
   const nextLine = (now: number) => {
     qi++;
     if (qi >= queue.length) { clearLine(); if (st.mode === "intro") { st.mode = "rest"; focusEl = null; st.focus = null; endIntro(); } return; }
@@ -161,8 +164,8 @@ export function start(D: SiteData, state: Record<string, unknown>) {
     st.line = { key: qKey, i: qi, who: l.who, text: l.text };
     lineUntil = now + Math.max(3500, 55 * l.text.length);
     bubble.innerHTML = "";
-    const b = document.createElement("b"); b.style.color = COL[l.who]; b.textContent = D.personas[l.who].name;
-    if (l.re) { const re = document.createElement("span"); re.className = "re"; re.textContent = ` · vastaa: ${l.re}`; b.append(re); }
+    const b = document.createElement("b"); b.style.color = COL[l.who]; b.textContent = (lang() === "en" ? D.personasEn : D.personas)[l.who].name;
+    if (l.re) { const re = document.createElement("span"); re.className = "re"; re.textContent = lang() === "en" ? ` · replying to ${l.re}` : ` · vastaa: ${l.re}`; b.append(re); }
     bubble.append(b, document.createTextNode(l.text));
     bubble.classList.add("on");
     document.dispatchEvent(new CustomEvent("crew:line", { detail: { who: l.who, text: l.text } }));
@@ -254,7 +257,7 @@ export function start(D: SiteData, state: Record<string, unknown>) {
     else if (focusEl) {
       if ((AV.get(focusEl) ?? 0) >= TH.speak) { if (!aboveSince) aboveSince = now; } else aboveSince = 0;
       const key = st.focus ?? "";
-      if (!spoken && D.lines[key] && st.arrived && st.orbit && aboveSince && now - aboveSince >= TH.hold) { spoken = true; say(key); }
+      if (!spoken && lines()[key] && st.arrived && st.orbit && aboveSince && now - aboveSince >= TH.hold) { spoken = true; say(key); }
       if (queue.length && now > lineUntil) nextLine(now);
     }
 
@@ -283,5 +286,6 @@ export function start(D: SiteData, state: Record<string, unknown>) {
     st.figs = figs.map(({ who, x, y, lift }) => ({ who, x: Math.round(x), y: Math.round(y), lift: +lift.toFixed(2) }));
   };
 
+  document.addEventListener("lang:change", () => { clearLine(); spoken = false; aboveSince = 0; if (st.mode === "intro") { queue = []; qi = -1; } label(); });
   setHidden(hidden); // käynnistää piirtosilmukan, jos hahmot eivät ole piilossa
 }

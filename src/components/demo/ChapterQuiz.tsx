@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from "react";
 import quizData from "../../data/quizzes.json";
+import quizDataEn from "../../data/en/quizzes.json";
 
 interface Question {
   id: string;
@@ -16,6 +17,7 @@ interface Question {
 
 interface ChapterQuizProps {
   chapterSlug: string;
+  lang?: "fi" | "en";
 }
 
 type QuizState = "intro" | "playing" | "finished";
@@ -32,7 +34,17 @@ function shuffleArray<T>(arr: T[]): T[] {
 /**
  * ChapterQuiz — lukukohtainen tietovisa skenaariopohjaisilla kysymyksillä.
  */
-export default function ChapterQuiz({ chapterSlug }: ChapterQuizProps) {
+const TEXT = {
+  fi: { intro: (n: number) => `Muistitesti — ${n} kysymystä`, sub: "Testaa oppimaasi käytännön skenaarioilla. Ei pänttäystä — vaan oikean elämän tilanteita, joissa sovellat juuri lukemiasi asioita.", start: "Aloita testi 🚀",
+    q: (a: number, b: number) => `Kysymys ${a}/${b}`, scen: "📖 Skenaario", right: "✅ Oikein!", wrong: "❌ Väärin", result: "Näytä tulos 📊", next: "Seuraava →", score: (a: number, b: number) => `Tulos: ${a}/${b} oikein`,
+    perfect: "Täydellinen! Hallitset luvun asiat.", good: "Hyvin tehty! Muutama asia kaipaa kertausta.", more: "Jatka harjoittelua — käytännön oppiminen vaatii toistoja!", correct: "Oikea vastaus", again: "🔄 Uudelleen" },
+  en: { intro: (n: number) => `Memory test — ${n} questions`, sub: "Test what you learned with practical scenarios. No cramming — real-life situations where you apply what you just read.", start: "Start the test 🚀",
+    q: (a: number, b: number) => `Question ${a}/${b}`, scen: "📖 Scenario", right: "✅ Correct!", wrong: "❌ Wrong", result: "Show result 📊", next: "Next →", score: (a: number, b: number) => `Score: ${a}/${b} correct`,
+    perfect: "Perfect! You have mastered this chapter.", good: "Well done! A few things need revisiting.", more: "Keep practising — practical learning takes repetition!", correct: "Correct answer", again: "🔄 Again" },
+};
+
+export default function ChapterQuiz({ chapterSlug, lang = "fi" }: ChapterQuizProps) {
+  const L = TEXT[lang];
   const [state, setState] = useState<QuizState>("intro");
   const [current, setCurrent] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
@@ -41,12 +53,12 @@ export default function ChapterQuiz({ chapterSlug }: ChapterQuizProps) {
   const [shuffledOptions, setShuffledOptions] = useState<string[][]>([]);
 
   const questions = useMemo(() => {
-    const all = quizData as Question[];
+    const all = (lang === "en" ? quizDataEn : quizData) as Question[];
     const filtered = all.filter((q) => q.chapterSlug === chapterSlug);
     // Sekoita vaihtoehdot kerran
     setShuffledOptions(filtered.map((q) => shuffleArray(q.options)));
     return filtered;
-  }, [chapterSlug]);
+  }, [chapterSlug, lang]);
 
   if (questions.length === 0) return null;
 
@@ -123,11 +135,10 @@ export default function ChapterQuiz({ chapterSlug }: ChapterQuizProps) {
         <div style={{ textAlign: "center", padding: "1.5rem 0" }}>
           <p style={{ fontSize: "2.5rem", margin: "0 0 1rem 0" }}>🧠</p>
           <h3 style={{ margin: "0 0 0.5rem 0", color: "var(--color-brand)" }}>
-            Muistitesti — {total} kysymystä
+            {L.intro(total)}
           </h3>
           <p style={{ color: "var(--color-text-secondary)", maxWidth: "50ch", margin: "0 auto 1.5rem auto" }}>
-            Testaa oppimaasi käytännön skenaarioilla. Ei pänttäystä — vaan
-            oikean elämän tilanteita, joissa sovellat juuri lukemiasi asioita.
+            {L.sub}
           </p>
           <button
             onClick={() => setState("playing")}
@@ -144,7 +155,7 @@ export default function ChapterQuiz({ chapterSlug }: ChapterQuizProps) {
               boxShadow: "0 4px 15px oklch(0.55 0.24 280 / 0.3)",
             }}
           >
-            Aloita testi 🚀
+            {L.start}
           </button>
         </div>
       )}
@@ -176,7 +187,7 @@ export default function ChapterQuiz({ chapterSlug }: ChapterQuizProps) {
           </div>
 
           <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", marginBottom: "1rem" }}>
-            Kysymys {current + 1}/{total}
+            {L.q(current + 1, total)}
           </p>
 
           {/* Skenaario */}
@@ -192,7 +203,7 @@ export default function ChapterQuiz({ chapterSlug }: ChapterQuizProps) {
             }}
           >
             <p style={{ fontSize: "0.8rem", fontWeight: 600, margin: "0 0 0.4rem 0", color: "var(--aurora-pink)" }}>
-              📖 Skenaario
+              {L.scen}
             </p>
             <p style={{ margin: 0, lineHeight: 1.6, fontSize: "0.95rem" }}>
               {q.scenario}
@@ -291,7 +302,7 @@ export default function ChapterQuiz({ chapterSlug }: ChapterQuizProps) {
               }}
             >
               <p style={{ fontWeight: 700, margin: "0 0 0.4rem 0", color: correctShuffledIndex === selected ? "var(--color-success)" : "var(--color-error)" }}>
-                {correctShuffledIndex === selected ? "✅ Oikein!" : "❌ Väärin"}
+                {correctShuffledIndex === selected ? L.right : L.wrong}
               </p>
               <p style={{ margin: 0, lineHeight: 1.6, fontSize: "0.9rem" }}>
                 {q.explanation}
@@ -329,7 +340,7 @@ export default function ChapterQuiz({ chapterSlug }: ChapterQuizProps) {
                   fontFamily: "inherit",
                 }}
               >
-                {isLast ? "Näytä tulos 📊" : "Seuraava →"}
+                {isLast ? L.result : L.next}
               </button>
             </div>
           )}
@@ -343,14 +354,14 @@ export default function ChapterQuiz({ chapterSlug }: ChapterQuizProps) {
             {score === total ? "🏆" : score >= total / 2 ? "👏" : "💪"}
           </p>
           <h3 style={{ margin: "0 0 0.5rem 0" }}>
-            Tulos: {score}/{total} oikein
+            {L.score(score, total)}
           </h3>
           <p style={{ color: "var(--color-text-secondary)", marginBottom: "1.5rem" }}>
             {score === total
-              ? "Täydellinen! Hallitset luvun asiat."
+              ? L.perfect
               : score >= total / 2
-              ? "Hyvin tehty! Muutama asia kaipaa kertausta."
-              : "Jatka harjoittelua — käytännön oppiminen vaatii toistoja!"}
+              ? L.good
+              : L.more}
           </p>
 
           {/* Yhteenveto */}
@@ -384,7 +395,7 @@ export default function ChapterQuiz({ chapterSlug }: ChapterQuizProps) {
                     </p>
                     {!isCorrect && (
                       <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--color-success)" }}>
-                        Oikea vastaus: {shuffledOptions[i]?.[shuffledIdx] || question.options[question.correctIndex]}
+                        {L.correct}: {shuffledOptions[i]?.[shuffledIdx] || question.options[question.correctIndex]}
                       </p>
                     )}
                     <p style={{ margin: "0.25rem 0 0 0", fontSize: "0.8rem", color: "var(--color-text-muted)" }}>
@@ -410,7 +421,7 @@ export default function ChapterQuiz({ chapterSlug }: ChapterQuizProps) {
               marginRight: "0.5rem",
             }}
           >
-            🔄 Uudelleen
+            {L.again}
           </button>
         </div>
       )}

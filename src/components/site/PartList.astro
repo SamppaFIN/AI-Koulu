@@ -1,20 +1,23 @@
 ---
 // AI-arkkitehtuurien osat suljettavina otsikoina. Ensimmäinen osa on auki.
 import ChapterCard from "./ChapterCard.astro";
-import { chapters, PARTS } from "../../lib/chapters";
+import T from "./T.astro";
+import { chapters, english, PARTS } from "../../lib/chapters";
+import { PART_EN } from "../../lib/i18n";
 const all = await chapters("ai-architecture", { drafts: true });
+const en = await english("ai-architecture");
 const parts = PARTS.map((p, i) => {
   const items = all.filter((c) => c.data.section === p);
   const nums = items.map((c) => c.data.order);
-  return { p, i, items, range: `Luvut ${Math.min(...nums)}–${Math.max(...nums)}` };
+  return { p, i, items, lo: Math.min(...nums), hi: Math.max(...nums) };
 });
 const roman = ["I", "II", "III", "IV"];
 ---
 <div class="parts">
-  {parts.map(({ p, i, items, range }) => (
+  {parts.map(({ p, i, items, lo, hi }) => (
     <details class="part" open={i === 0}>
-      <summary><h3>{roman[i]} · {p}</h3><span class="muted">{range}</span></summary>
-      <div class="card-grid">{items.map((c) => <ChapterCard c={c} coll="ai-architecture" />)}</div>
+      <summary><h3>{roman[i]} · <T fi={p} en={PART_EN[p] ?? p} /></h3><span class="muted"><T fi={`Luvut ${lo}–${hi}`} en={`Chapters ${lo}–${hi}`} /></span></summary>
+      <div class="card-grid">{items.map((c) => <ChapterCard c={c} en={en.get(c.id)} coll="ai-architecture" />)}</div>
     </details>
   ))}
 </div>

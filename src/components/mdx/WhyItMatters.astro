@@ -1,4 +1,6 @@
 ---
 // Miksi tällä on väliä: perustelu insinöörin näkökulmasta
+import type { Lang } from "../../lib/i18n";
+interface Props { lang?: Lang }
 ---
-<aside class="note note-why"><div class="note-body"><p class="note-label">Miksi tällä on väliä</p><slot /></div></aside>
+<aside class="note note-why"><div class="note-body"><p class="note-label">{Astro.props.lang === "en" ? "Why it matters" : "Miksi tällä on väliä"}</p><slot /></div></aside>

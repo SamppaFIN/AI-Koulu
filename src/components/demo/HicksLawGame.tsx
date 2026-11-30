@@ -14,7 +14,15 @@ interface RoundResult {
   time: number;
 }
 
-export default function HicksLawGame() {
+const TEXT = {
+  fi: { title: "🎯 Hickin laki -peli", hint: "Klikkaa oikeaa kohdetta mahdollisimman nopeasti", start: "Paina aloittaaksesi", wait: "Odota seuraavaa kierrosta...", go: "Aloita peli", next: "Valmistaudu seuraavaan...",
+    avg: "📊 Reaktioajat (keskiarvo)", opts: (n: number) => `${n} vaihtoehtoa`, runs: (n: number) => `(${n} mittausta)`, law: "Hickin laki: T = b · log₂(n + 1). Vaihtoehtojen kaksinkertaistaminen lisää aikaa vakiomäärän.", clear: "Tyhjennä tulokset" },
+  en: { title: "🎯 Hick's law game", hint: "Click the right target as fast as you can", start: "Press to start", wait: "Wait for the next round...", go: "Start the game", next: "Get ready for the next one...",
+    avg: "📊 Reaction times (average)", opts: (n: number) => `${n} options`, runs: (n: number) => `(${n} measurements)`, law: "Hick's law: T = b · log₂(n + 1). Doubling the options adds a constant amount of time.", clear: "Clear results" },
+};
+
+export default function HicksLawGame({ lang = "fi" }: { lang?: "fi" | "en" }) {
+  const L = TEXT[lang];
   const [optionCount, setOptionCount] = useState(4);
   const [target, setTarget] = useState(0);
   const [results, setResults] = useState<RoundResult[]>([]);
@@ -72,16 +80,16 @@ export default function HicksLawGame() {
       }}
     >
       <p style={{ fontWeight: 600, marginBottom: "0.25rem" }}>
-        🎯 Hickin laki -peli
+        {L.title}
       </p>
       <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", marginBottom: "1rem" }}>
-        Klikkaa oikeaa kohdetta mahdollisimman nopeasti
+        {L.hint}
       </p>
 
       {phase === "waiting" && (
         <div style={{ textAlign: "center", padding: "2rem" }}>
           <p style={{ color: "var(--color-text-muted)", margin: 0 }}>
-            {results.length === 0 ? "Paina aloittaaksesi" : "Odota seuraavaa kierrosta..."}
+            {results.length === 0 ? L.start : L.wait}
           </p>
           {results.length === 0 && (
             <button
@@ -98,7 +106,7 @@ export default function HicksLawGame() {
                 fontSize: "1rem",
               }}
             >
-              Aloita peli
+              {L.go}
             </button>
           )}
         </div>
@@ -137,7 +145,7 @@ export default function HicksLawGame() {
 
       {phase === "result" && (
         <div style={{ textAlign: "center", padding: "1rem", color: "var(--color-brand)", fontWeight: 600 }}>
-          Valmistaudu seuraavaan...
+          {L.next}
         </div>
       )}
 
@@ -151,7 +159,7 @@ export default function HicksLawGame() {
           }}
         >
           <p style={{ fontSize: "0.85rem", fontWeight: 600, marginBottom: "0.5rem" }}>
-            📊 Reaktioajat (keskiarvo)
+            {L.avg}
           </p>
           <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
             {averages.map((a) =>
@@ -169,20 +177,20 @@ export default function HicksLawGame() {
                   }}
                 >
                   <p style={{ fontSize: "0.75rem", color: "var(--color-text-muted)", margin: "0 0 0.25rem 0" }}>
-                    {a.options} vaihtoehtoa
+                    {L.opts(a.options)}
                   </p>
                   <p style={{ fontSize: "1.2rem", fontWeight: 700, margin: 0, color: "var(--color-brand)" }}>
                     {a.avgTime}ms
                   </p>
                   <p style={{ fontSize: "0.7rem", color: "var(--color-text-muted)", margin: "0.15rem 0 0 0" }}>
-                    ({a.count} mittausta)
+                    {L.runs(a.count)}
                   </p>
                 </div>
               ) : null
             )}
           </div>
           <p style={{ fontSize: "0.75rem", color: "var(--color-text-muted)", marginTop: "0.5rem" }}>
-            Hickin laki: T = b · log₂(n + 1). Vaihtoehtojen kaksinkertaistaminen lisää aikaa vakiomäärän.
+            {L.law}
           </p>
           <button
             onClick={() => { setResults([]); setPhase("waiting"); }}
@@ -197,7 +205,7 @@ export default function HicksLawGame() {
               color: "var(--color-text-secondary)",
             }}
           >
-            Tyhjennä tulokset
+            {L.clear}
           </button>
         </div>
       )}

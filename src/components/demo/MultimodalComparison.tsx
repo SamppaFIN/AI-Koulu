@@ -54,7 +54,16 @@ const IMAGES: ImagePair[] = [
   },
 ];
 
-export default function MultimodalComparison() {
+// Samat kuvat englanniksi (huomiokartta on sama)
+const EN: Record<string, { label: string; description: string; details: string }> = {
+  Kissa: { label: "Cat", description: "A cat sits on a windowsill looking out. Its fur is orange and striped. A garden can be seen through the window.", details: "Subject: cat (felis catus)\nPose: sitting, head turned to the right\nBackground: window, garden, trees\nLighting: natural light, late morning" },
+  Maisema: { label: "Landscape", description: "A sunset over a lake. The sky is in shades of orange and violet. The surface of the lake reflects the colours. A wooded shore is in the background.", details: "Subject: landscape (sunset)\nElements: lake, sky, forest, clouds\nColours: orange, violet, blue, green\nTime: dusk" },
+  Koodi: { label: "Code", description: "A computer screen showing Python code. The code contains a function definition and a for loop. The background is a dark theme.", details: "Subject: code editor\nLanguage: Python\nContent: function, loop, print\nTheme: dark (dark mode)" },
+};
+
+export default function MultimodalComparison({ lang = "fi" }: { lang?: "fi" | "en" }) {
+  const en = lang === "en";
+  const images = en ? IMAGES.map((i) => ({ ...i, ...EN[i.label] })) : IMAGES;
   const [selectedImage, setSelectedImage] = useState<ImagePair | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
   const [showAttention, setShowAttention] = useState(false);
@@ -80,11 +89,11 @@ export default function MultimodalComparison() {
       }}
     >
       <p style={{ fontWeight: 600, marginBottom: "0.75rem" }}>
-        🖼️ Multimodaalinen vertailu
+        🖼️ {en ? "Multimodal comparison" : "Multimodaalinen vertailu"}
       </p>
 
       <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", marginBottom: "1rem" }}>
-        {IMAGES.map((img) => (
+        {images.map((img) => (
           <button
             key={img.label}
             onClick={() => handleAnalyze(img)}
@@ -104,7 +113,7 @@ export default function MultimodalComparison() {
               opacity: analyzing ? 0.6 : 1,
               transition: "border-color 0.2s",
             }}
-            aria-label={`Analysoi ${img.label}`}
+            aria-label={en ? `Analyse ${img.label}` : `Analysoi ${img.label}`}
           >
             <span>{img.emoji}</span>
             <span style={{ fontSize: "0.85rem", color: "var(--color-text-secondary)" }}>{img.label}</span>
@@ -115,7 +124,7 @@ export default function MultimodalComparison() {
       {analyzing && (
         <div style={{ textAlign: "center", padding: "2rem", color: "var(--color-text-muted)" }}>
           <p style={{ fontSize: "1.5rem", margin: "0 0 0.5rem 0" }}>⏳</p>
-          <p>Analysoidaan kuvaa... (simuloitu viive)</p>
+          <p>{en ? "Analysing the image... (simulated delay)" : "Analysoidaan kuvaa... (simuloitu viive)"}</p>
         </div>
       )}
 
@@ -156,7 +165,7 @@ export default function MultimodalComparison() {
               ))}
             </svg>
             <p style={{ fontSize: "0.8rem", color: "var(--color-text-muted)", margin: "0.5rem 0 0 0" }}>
-              Huomiokartta (attention map) — lämpimät alueet = korkein huomio
+              {en ? "Attention map — warm areas = highest attention" : "Huomiokartta (attention map) — lämpimät alueet = korkein huomio"}
             </p>
           </div>
 
@@ -170,7 +179,7 @@ export default function MultimodalComparison() {
             }}
           >
             <p style={{ fontSize: "0.8rem", fontWeight: 600, marginBottom: "0.5rem", color: "var(--color-brand)" }}>
-              📝 Kuvaus
+              📝 {en ? "Description" : "Kuvaus"}
             </p>
             <p style={{ margin: 0, lineHeight: 1.6 }}>
               {selectedImage.description}
@@ -186,7 +195,7 @@ export default function MultimodalComparison() {
             }}
           >
             <p style={{ fontSize: "0.8rem", fontWeight: 600, marginBottom: "0.5rem", color: "var(--color-info)" }}>
-              🔍 Analyysin yksityiskohdat
+              🔍 {en ? "Analysis details" : "Analyysin yksityiskohdat"}
             </p>
             <pre
               style={{
@@ -204,8 +213,8 @@ export default function MultimodalComparison() {
       )}
 
       <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", marginTop: "0.75rem" }}>
-        Klikkaa kuvaa simuloidaksesi AI:n multimodaalista analyysiä.
-        Huomiokartta näyttää mille alueille malli "katsoo".
+        {en ? <>Click an image to simulate the AI's multimodal analysis. The attention map shows which areas the model "looks" at.</>
+          : <>Klikkaa kuvaa simuloidaksesi AI:n multimodaalista analyysiä. Huomiokartta näyttää mille alueille malli "katsoo".</>}
       </p>
     </div>
   );

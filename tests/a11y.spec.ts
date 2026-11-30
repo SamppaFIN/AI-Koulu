@@ -27,9 +27,11 @@ function getAllPages(): string[] {
 
 const pages = getAllPages();
 
-test.describe("Accessibility checks", () => {
+// Sama tarkistus kummallakin kielellä: englanti valitaan selaimen tallennuksella ennen sivun latausta
+for (const lang of ["fi", "en"]) test.describe(`Accessibility checks (${lang})`, () => {
   for (const pagePath of pages) {
     test(`${pagePath} should have no critical a11y violations`, async ({ page }) => {
+      if (lang === "en") await page.addInitScript(() => { try { localStorage.setItem("ai-koulu-lang", "en"); } catch {} });
       // Sivu haetaan preview-palvelimelta, jotta base-polku ja tyylit latautuvat
       await page.goto(pagePath.replace(/index\.html$/, ""), { waitUntil: "networkidle" });
 

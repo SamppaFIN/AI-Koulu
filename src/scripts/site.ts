@@ -1,15 +1,18 @@
 // Sivuston yhteinen skripti: dialogit, tekniikkamuistiinpanot, osioiden paljastus, edistyminen ja sisällysluettelo.
 import type { Note } from "../data/tech";
 import type { Line, Who } from "../data/crew";
-import { reduced } from "./util";
+import { reduced, lang } from "./util";
+import { LANG_KEY, type Lang } from "../lib/i18n";
 
+type Persona = { name: string; role: string; color: string };
+type Term = { id: string; term: string; shortDef: string };
 export type SiteData = {
   base: string;
-  tech: Record<string, Note>;
-  lines: Record<string, Line[]>;
-  personas: Record<Who, { name: string; role: string; color: string }>;
-  chapters: { path: string; n: number; title: string; part: string; keys: string }[];
-  glossary: { id: string; term: string; shortDef: string }[];
+  tech: Record<string, Note>; techEn: Record<string, Note>;
+  lines: Record<string, Line[]>; linesEn: Record<string, Line[]>;
+  personas: Record<Who, Persona>; personasEn: Record<Who, Persona>;
+  chapters: { path: string; n: number; title: string; titleEn: string; part: string; keys: string; keysEn: string }[];
+  glossary: Term[]; glossaryEn: Term[];
 };
 
 declare global {
@@ -19,6 +22,25 @@ declare global {
 const D: SiteData = JSON.parse(document.getElementById("site-data")!.textContent!);
 const state: Record<string, unknown> = { ready: false };
 window.aiKoulu = state;
+
+// Kieli: molemmat kielet ovat sivulla, ja html[data-lang] valitsee näkyvän (site.css). Attribuutit, joilla on
+// data-fi-*- ja data-en-*-vastineet (src/lib/i18n.ts), vaihdetaan tässä. Muut skriptit kuuntelevat lang:change-tapahtumaa.
+function applyLang(l: Lang) {
+  const d = document.documentElement;
+  if (l === "en") d.dataset.lang = "en"; else delete d.dataset.lang;
+  d.lang = l;
+  document.title = (l === "en" ? d.dataset.titleEn : d.dataset.titleFi) ?? document.title;
+  const prefix = `data-${l}-`;
+  for (const el of document.querySelectorAll("[data-i18n]")) for (const a of [...el.attributes]) if (a.name.startsWith(prefix)) el.setAttribute(a.name.slice(prefix.length), a.value);
+  state.lang = l;
+}
+applyLang(lang());
+document.getElementById("lang-btn")!.addEventListener("click", () => {
+  const next: Lang = lang() === "en" ? "fi" : "en";
+  applyLang(next);
+  try { localStorage.setItem(LANG_KEY, next); } catch { /* ei tallennusta */ }
+  document.dispatchEvent(new CustomEvent("lang:change", { detail: next }));
+});
 
 // Dialogit: natiivi <dialog>, Esc sulkee, fokus palaa avaajaan
 const openers = new WeakMap<HTMLDialogElement, Element | null>();
@@ -38,7 +60,7 @@ const techDlg = document.getElementById("tech-dialog") as HTMLDialogElement;
 document.addEventListener("click", (e) => {
   const btn = (e.target as Element).closest<HTMLElement>("[data-tech]");
   if (!btn) return;
-  const n = D.tech[btn.dataset.tech!];
+  const n = (lang() === "en" ? D.techEn : D.tech)[btn.dataset.tech!];
   if (!n) return;
   techDlg.querySelector("#tech-title")!.textContent = n.title;
   techDlg.querySelector("#tech-technique")!.textContent = n.technique;
@@ -59,13 +81,13 @@ if (secs.length && !reduced() && "IntersectionObserver" in window) {
 
 // Edistyminen: luku merkitään luetuksi, kun sen loppu tulee näkyviin
 const KEY = "ai-koulu-progress-v2";
-type Progress = { read: Record<string, string>; last?: { path: string; title: string } };
+type Progress = { read: Record<string, string>; last?: { path: string; title: string; titleEn?: string } };
 const load = (): Progress => { try { return JSON.parse(localStorage.getItem(KEY) || "") || { read: {} }; } catch { return { read: {} }; } };
 const save = (p: Progress) => { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* yksityinen tila */ } };
 const chapterEl = document.querySelector<HTMLElement>("[data-chapter]");
 if (chapterEl) {
-  const path = chapterEl.dataset.chapter!, title = chapterEl.dataset.title!;
-  const p = load(); p.last = { path, title }; save(p);
+  const path = chapterEl.dataset.chapter!, title = chapterEl.dataset.title!, titleEn = chapterEl.dataset.titleEn;
+  const p = load(); p.last = { path, title, titleEn }; save(p);
   const end = document.querySelector(".pager");
   if (end && "IntersectionObserver" in window) {
     const io = new IntersectionObserver((es) => {
@@ -79,28 +101,30 @@ for (const card of document.querySelectorAll<HTMLElement>("[data-path]")) {
   if (prog.read[card.dataset.path!]) card.querySelector(".read")?.removeAttribute("hidden");
 }
 const cont = document.querySelector<HTMLAnchorElement>(".continue");
-if (cont && prog.last) {
+const fillContinue = () => {
+  if (!cont || !prog.last) return;
+  const en = lang() === "en", done = Object.keys(prog.read).length;
   cont.href = D.base + prog.last.path;
-  cont.querySelector(".continue-title")!.textContent = prog.last.title;
-  const done = Object.keys(prog.read).length;
-  cont.querySelector(".continue-count")!.textContent = `Luettu ${done} / ${D.chapters.length} lukua`;
+  cont.querySelector(".continue-title")!.textContent = en ? prog.last.titleEn ?? prog.last.title : prog.last.title;
+  cont.querySelector(".continue-count")!.textContent = en ? `Read ${done} / ${D.chapters.length} chapters` : `Luettu ${done} / ${D.chapters.length} lukua`;
   (cont.querySelector("progress") as HTMLProgressElement).value = done;
   (cont.querySelector("progress") as HTMLProgressElement).max = D.chapters.length;
   cont.classList.add("on");
-}
+};
+fillContinue();
+document.addEventListener("lang:change", fillContinue);
 
 // Vaakasuunnassa vieritettävät taulukot ja kaavat saavat näppäimistöfokuksen, jotta niitä voi vierittää nuolinäppäimillä
-const scrollables = () => { for (const el of document.querySelectorAll<HTMLElement>(".mdx table, .mdx .formula, .mdx pre")) { if (el.scrollWidth > el.clientWidth + 1) { el.tabIndex = 0; if (!el.matches("table, pre")) el.setAttribute("role", "region"); el.setAttribute("aria-label", el.getAttribute("aria-label") ?? "Vieritettävä sisältö"); } } };
+const scrollables = () => { for (const el of document.querySelectorAll<HTMLElement>(".mdx table, .mdx .formula, .mdx pre")) { if (el.scrollWidth > el.clientWidth + 1) { el.tabIndex = 0; if (!el.matches("table, pre")) el.setAttribute("role", "region"); el.setAttribute("aria-label", el.getAttribute("aria-label") ?? (el.closest("[lang=en]") ? "Scrollable content" : "Vieritettävä sisältö")); } } };
 // Fontin lataus muuttaa leveyksiä, joten tarkistus ajetaan myös fonttien latauduttua
-scrollables(); addEventListener("resize", scrollables); document.fonts?.ready.then(scrollables);
+scrollables(); addEventListener("resize", scrollables); document.fonts?.ready.then(scrollables); document.addEventListener("lang:change", scrollables);
 
 // Kapealla näytöllä sisällysluettelo on aluksi kiinni, jotta teksti alkaa heti
-const tocWrap = document.querySelector<HTMLDetailsElement>(".toc-wrap");
-if (tocWrap && matchMedia("(max-width: 999px)").matches) tocWrap.open = false;
+if (matchMedia("(max-width: 999px)").matches) for (const w of document.querySelectorAll<HTMLDetailsElement>(".toc-wrap")) w.open = false;
 
 // Sisällysluettelo korostaa luettavan alaluvun
-const toc = document.querySelector(".toc");
-if (toc && "IntersectionObserver" in window) {
+// Kummallakin kielellä on oma sisällysluettelonsa (englanninkielisten otsikoiden id:t alkavat "en-")
+for (const toc of document.querySelectorAll(".toc")) if ("IntersectionObserver" in window) {
   const links = new Map([...toc.querySelectorAll<HTMLAnchorElement>("a[href^='#']")].map((a) => [a.hash.slice(1), a]));
   const io = new IntersectionObserver((es) => {
     for (const e of es) if (e.isIntersecting) { for (const a of links.values()) a.classList.remove("on"); links.get(e.target.id)?.classList.add("on"); }

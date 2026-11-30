@@ -382,3 +382,8 @@ dialog::backdrop { background: oklch(0.08 0.03 262 / 0.7); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+/* Kielivalinta (src/lib/i18n.ts): molemmat kielet ovat sivulla, ja html[data-lang] näyttää valitun.
+   !important on tarkoituksellinen: piilotus ohittaa elementin oman display-arvon samoin kuin [hidden]. */
+:root[data-lang="en"] [data-l="fi"], :root:not([data-lang="en"]) [data-l="en"] { display: none !important; }
+.lang-btn { font-family: var(--font-mono); font-weight: 700; font-size: 0.875rem; letter-spacing: 0.04em; }

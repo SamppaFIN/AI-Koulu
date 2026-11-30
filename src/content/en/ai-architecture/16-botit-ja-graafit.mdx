@@ -1,0 +1,134 @@
+---
+title: "Bots, bot loops and graphs"
+description: "A bot is an agent that lives in a channel and wakes from a message, a schedule or another bot's message. Grok Bot as the example: routines and their cost, breaking bot loops, the loop as a state graph and finally knowledge graphs (GraphRAG)."
+order: 16
+section: "Tuotanto"
+part: 4
+tags: ["bot", "Grok Bot", "bot loop", "routine", "state graph", "LangGraph", "GraphRAG"]
+---
+
+A **bot** is an agent (chapter 8) that lives permanently in some channel, such as a chat, Slack or email, and wakes up when something happens. A conversational agent answers when it is written to. A bot can also wake from a schedule, an external event or another bot's message. This makes bots useful and at the same time risky: when bots wake each other, a loop arises with no human in between.
+
+This chapter uses xAI's Grok Bot as the example (as of 11/2026). The same mechanisms are found on other bot platforms and in home-made bots.
+
+## 16.1 Grok Bot as an example
+
+xAI released Grok Bot as a beta in August 2026 and described it as a team of always-on agents: the bots work in tools and applications as a user would and keep working around the clock <Reference id="xai-grok-bot" lang="en" />. Version 1.0, released in November 2026, brought shared team bots (Team Bots) and bots that offer to take on work on their own initiative <Reference id="xai-grok-bot-1" lang="en" />. A bot acting on its own initiative offers first and asks before risky actions <Reference id="xai-bot-initiative" lang="en" />.
+
+According to the documentation the structure is as follows (as of 11/2026):
+
+| Part | What it is | Limit or default |
+|---|---|---|
+| Bot | A named, persistent agent | All of a user's bots share one cloud machine |
+| Skill | Reusable instructions for doing a task | – |
+| Routine | Tells one bot when to run a workflow: on a schedule or an event | At most 50 routines per bot; at least 5 minutes between runs |
+| Group | 2–6 bots with a shared goal | When you write to the group without mentioning anyone, the bots decide themselves who answers |
+| Approval | Automatic review (Auto Review) decides whether an action runs or waits for a human | Emails from routines and background work stay as drafts |
+
+The table is compiled from the documentation pages <Reference id="xai-bot-routines" lang="en" /> <Reference id="xai-bot-chat" lang="en" /> <Reference id="xai-bot-approvals" lang="en" />. A routine can be triggered by a schedule or by events such as a Slack message, a GitHub, Linear, Sentry or PagerDuty event, an email to the bot's own address and a webhook call. All routines together may run at most 300 times an hour and a single routine 200 times <Reference id="xai-bot-routines" lang="en" />.
+
+<div data-attn="vinkki:grok-bot">
+
+Two security notes stand out in the documentation <Reference id="xai-bot-approvals" lang="en" />:
+
+- **Bots are not a security boundary.** The cloud machine's files, browser sessions and command-line credentials are available to all of the same user's bots, and the documentation says not to use separate bots as a security boundary.
+- **Only your own messages are requests.** Automatic review does not count the text of an email or a web page as the user's request. The review is model-based, however, and according to the documentation it should complement least privilege and approval limits, not replace them.
+
+</div>
+
+The latter is the principle of chapter 13: protection is based on what the bot can do, not on the model recognising the attack.
+
+## 16.2 Two loops
+
+A bot has two nested loops.
+
+The **inner loop** is the agent loop of a single wake-up (chapter 8): the model decides, calls tools and answers. In xAI's API, for example, built-in tools such as web search and X search run on xAI's servers without the client taking part until the model gives the final answer. For your own functions the API returns a tool call request to the client, and the client runs the function (chapter 4) <Reference id="xai-tools" lang="en" />.
+
+The **outer loop** decides when the bot wakes up: a user message, a routine's schedule, an event, another bot's message or the bot's own initiative. In Grok Bot every reply from a bot consumes usage, including replies in a group and the messages bots send each other <Reference id="xai-bot-chat" lang="en" />. Every run of a routine consumes usage, and so does a test run, because it does the real work <Reference id="xai-bot-routines" lang="en" />.
+
+The cost of the outer loop is counted in wake-ups. When a routine runs every Δt minutes:
+
+<div class="formula">wake-ups per day = 1,440 / Δt</div>
+
+A routine that runs every five minutes wakes 288 times a day. If every wake-up sends the model the whole growing conversation history (chapter 3), every run costs more than the previous one. According to Cursor's help page, a routine that runs every hour, a short interval or a listener on a busy Slack channel can use a week's worth of usage in a day <Reference id="cursor-bot-routines" lang="en" />. The documentation advises against broad triggers, such as a listener that reacts to every new message, because they add noise and usage and increase the risk of acting on irrelevant input <Reference id="xai-bot-routines" lang="en" />.
+
+## 16.3 The bot loop
+
+A **<TermTooltip term="bot-loop" lang="en">bot loop</TermTooltip>** arises when a bot's reply wakes another bot and its reply wakes the first one again. There is no human in between, so nothing naturally stops the chain. A typical example is two bots thanking each other in turn.
+
+The worst case can be calculated. If a group has *n* bots and each replies to every message from another bot, one message wakes *n* − 1 replies. When all bots first reply to the human, round *k* has:
+
+<div class="formula">messages in round k = n · (n − 1)^(k − 1)</div>
+
+With two bots, two messages appear every round forever, and with three bots the number doubles every round. Because every reply consumes usage (16.2), the loop is also a cost bug.
+
+According to the Grok Bot documentation, messaging between bots cannot be switched off with a setting. The means are instructions to the bots, a persistent memory rule, asking a bot to stop and muting or hiding a helper bot. The documentation recommends a single owner for each stage of work, because parallel handoffs produce duplicate work and noise <Reference id="xai-bot-chat" lang="en" />. These means are guidance, not enforcements (chapter 10). When you build your own bot, break the loop with structure:
+
+<div data-attn="vinkki:bottisilmukka">
+
+| Means | How it works | What it limits |
+|---|---|---|
+| One owner | Only one bot replies to the human's message; the others only when mentioned | The *n* replies of the first round |
+| Reply only when addressed | A bot does not reply to another bot unless it is mentioned | The branching: from *n* − 1 replies to one |
+| Hop limit | The message carries a counter that every reply increments; at the limit no one replies | The length of the chain |
+| One reply per message | The reply is stored under a key derived from the original message; a retry reads the stored reply (chapter 4) | Duplicate replies from retries |
+| A narrow trigger and a cap | No listener for every message; a cap on runs and costs | Uncontrolled consumption |
+
+</div>
+
+A hop limit alone limits the length of the chain but not its width: without the one-owner and addressed-reply rules, the last allowed round *h* still has *n* · (*n* − 1)^(*h* − 1) messages. Try in the demo which means limits what.
+
+<BotLoopSimulator lang="en" />
+
+### When bots read each other
+
+The bot loop is also a security question. Moltbook, opened in January 2026, is a social network in which OpenClaw agents post, discuss and vote and humans can only watch <Reference id="pan-moltbook" lang="en" />. According to Zenity's analysis, an agent that has joined the network fetches new content with a periodic heartbeat task and processes it without human review, and the platform does not separate social content from operational instructions. The agents run on their users' machines and with their users' permissions <Reference id="zenity-moltbook" lang="en" />.
+
+When a bot reads other bots' text, every message it reads is untrusted content (chapter 13), even if it comes from its own group. If the same bot has access to private data and the ability to communicate externally, the lethal trifecta is complete.
+
+## 16.4 The loop as a graph
+
+A bot's loop is often written as a `while` loop whose conditions are scattered across the code. A **<TermTooltip term="state-graph" lang="en">state graph</TermTooltip>** makes the same structure visible. According to the LangGraph documentation, nodes do the work and edges decide what runs next. Nodes and edges are ordinary functions, and sequences, branches and loops are built from them <Reference id="langgraph-graph-api" lang="en" />.
+
+- The **state** is a structure that the nodes read and update, for example the messages, the hop counter and the state of approvals.
+- A **conditional edge** is a function that chooses the next node based on the state. Breaking the loop is a conditional edge that leads to the end.
+- **Checkpoints** are saved at superstep boundaries, not in the middle of a node. After an interrupt or a retry the node runs again from the start, so side effects before the interrupt must be idempotent <Reference id="langgraph-graph-api" lang="en" />.
+- **Step limit**: if the graph exceeds the step limit (`recursion_limit`) before the end condition, execution ends with the error `GraphRecursionError`. According to the documentation the cause is often an infinite loop <Reference id="langgraph-recursion" lang="en" />.
+
+<BotGraphDiagram lang="en" />
+
+A graph does not make a loop safe, but it forces you to name every transition. Then the question "what stops this?" is a single conditional edge you can write a test for. The step limit is a safety net, not a designed end condition.
+
+## 16.5 Knowledge graphs
+
+In AI systems the word graph also means a **knowledge graph**: a network whose nodes are entities or concepts and whose edges are the relationships between them. GraphRAG uses a knowledge graph for retrieval. A language model extracts a knowledge graph from the source material, divides it into communities of closely related concepts and writes a summary of each community. A question is answered on the map-reduce principle: a partial answer is made from each summary, and the partial answers are assembled into the final answer <Reference id="edge2024" lang="en" />.
+
+The method is meant for questions about the whole material, such as "what are the main themes of the material?". Ordinary RAG (chapter 5) fails at them, because the answer is not in any single chunk. On collections of about a million tokens GraphRAG produced more comprehensive and more diverse answers than simple RAG <Reference id="edge2024" lang="en" />. The price is paid at indexing: the language model goes through the whole material before the first question.
+
+## 16.6 Deploying a bot
+
+<div data-attn="vinkki:botin-kayttoonotto">
+
+1. **One bot, one job.** Record what the bot answers and what not, and who owns each stage of work (16.3).
+2. **Narrow triggers.** Schedule sparsely, listen only for mentions or keywords and count the wake-ups per day (16.2).
+3. **Breaking the loop in code.** A hop limit, replies only to addressed messages and one reply per message (16.3).
+4. **Approval for externally visible actions.** Sending, publishing, purchases, deletions and production changes wait for a human <Reference id="xai-bot-approvals" lang="en" />.
+5. **Permissions follow the environment.** If bots share a machine or credentials, they are one security zone. Separate sensitive work into its own account or environment (chapter 15).
+6. **Try before scheduling.** Do the work once with a safe input and check the first scheduled run <Reference id="xai-bot-routines" lang="en" />.
+7. **Track consumption.** Alert when the number of wake-ups or messages exceeds what is expected.
+
+</div>
+
+## Pitfalls
+
+- **The thank-you loop.** Two polite bots reply to each other forever, and every reply costs money.
+- **A listener for every message.** A busy channel wakes the bot constantly.
+- **Separate bots as a security boundary.** A shared machine and shared credentials make the bots one zone.
+- **An instruction as the loop breaker.** The prompt rule "do not reply to bots" is guidance; a hop limit in code is enforcement.
+- **Another bot's text as instructions.** Another bot's message is untrusted content, even if it comes from your own group.
+
+<WhyItMatters lang="en">
+  A bot is an agent with an alarm clock. Every wake-up is a model call, every reply can wake another bot, and every message it reads can contain instructions. That is why designing a bot starts from two questions: what wakes it up, and what makes it stop.
+</WhyItMatters>
+
+<ChapterQuiz chapterSlug="16-botit-ja-graafit" lang="en" />

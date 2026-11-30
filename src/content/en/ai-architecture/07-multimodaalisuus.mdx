@@ -1,0 +1,41 @@
+---
+title: "Multimodality"
+description: "Images, audio and video as language model input: a shared embedding space, native multimodal models and pipelines that chain separate models."
+order: 7
+section: "Rakennusmallit"
+part: 2
+tags: ["multimodality", "CLIP", "speech recognition", "image", "audio"]
+---
+
+A multimodal system handles several data types: text, images, audio or video. It can be built in two ways. A **native multimodal model** accepts the different data types directly. A **pipeline** chains separate models, for example speech recognition, a language model and speech synthesis.
+
+## 7.1 A shared embedding space
+
+CLIP taught an image encoder and a text encoder to produce vectors in the same space. The training data was 400 million image–text pairs, and the goal was for the vectors of an image and its correct caption to be close together and those of wrong pairs far apart (contrastive learning) <Reference id="radford2021" lang="en" />. In the shared space an image can be searched with text and text with an image without a separate classifier. This is the basis of multimodal retrieval (chapter 5).
+
+## 7.2 Native multimodal models
+
+Many current models accept an image directly as input alongside text. For example, Gemini 4 Argon accepts text, images, audio, video and PDF files <Reference id="google-gemini-models" lang="en" />, and the Claude API accepts images and PDF documents <Reference id="anthropic-vision" lang="en" />. Open models also have multimodal options: DeepSeek V4.1 Flash handles images and text <Reference id="deepseek-v41" lang="en" />.
+
+Images and other inputs are converted into tokens, so they consume the context window and cost money just like text. Check the model's documentation for how image size affects the token count.
+
+<MultimodalComparison lang="en" />
+
+The comparison is an illustration: the image descriptions are pre-written, and the demo does not call a real model.
+
+## 7.3 Speech
+
+Speech recognition turns audio into text. Whisper was trained on 680,000 hours of multilingual audio, and the same model recognises speech in many languages <Reference id="radford2022" lang="en" />. A pipeline with speech recognition, a language model and speech synthesis is easy to build and to change one part at a time, but every stage adds latency. For real-time conversation there are dedicated audio and live models in which the same model processes audio directly; Google's price list, for example, has a separate Live model group <Reference id="google-gemini-pricing" lang="en" />.
+
+| Solution | Benefit | Drawback |
+|---|---|---|
+| Pipeline (speech recognition → language model → speech synthesis) | Each part can be replaced and tested separately | Latency accumulates; tone of voice is lost when converted to text |
+| Native audio model | Lower latency; the model hears the tone of voice | Fewer choices; harder to test in parts |
+
+## 7.4 Failure modes
+
+- **Image details are invented.** The model may describe things that are not in the image or misread small text. Ask the model to quote the text it sees and check critical details.
+- **Text hidden in an image is input.** Text in an image can contain instructions the model tries to follow. Treat it like any other external data (chapter 13).
+- **Quality depends on the input.** Poor lighting, compression or background noise degrades the result. Test with real samples, not cleaned-up ones.
+
+<ChapterQuiz chapterSlug="07-multimodaalisuus" lang="en" />

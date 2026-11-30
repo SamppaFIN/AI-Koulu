@@ -1,6 +1,6 @@
 # CLAUDE.md — AI-Koulu
 
-> Generoitu `init-project`-alustuksella 2026-11-03T11:32:55Z · päivitetty 2026-11-27
+> Generoitu `init-project`-alustuksella 2026-11-03T11:32:55Z · päivitetty 2026-11-30
 > Lue tämä kokonaan ennen ensimmäistä vastausta jokaisessa uudessa keskustelussa.
 > Osiot 1–11 syntyivät haastattelusta. Osiot 12 ja 13 kasvavat projektin mukana —
 > päivitä päivämäärä aina, kun muutat tiedostoa.
@@ -194,7 +194,7 @@ kertaus, ei ainoa paikka.
 {
   "size_class": "Pieni",
   "users": "Ei mitattu (ei analytiikkaa). Julkinen staattinen sivusto.",
-  "data_volume": "25 MDX-lukua (AI 16, UI/UX 9), glossary.json 72 termiä, quizzes.json 85 visaa, references.json 169 lähdettä. Kasvaa lukujen mukana.",
+  "data_volume": "25 MDX-lukua (AI 16, UI/UX 9) suomeksi ja englanniksi, glossary.json 72 termiä, quizzes.json 85 visaa (kumpikin myös englanniksi), references.json 169 lähdettä. Kasvaa lukujen mukana.",
   "availability": "GitHub Pagesin taso, ei omaa vaatimusta",
   "performance_target": "Core Web Vitals hyvällä tasolla: LCP < 2,5 s, INP < 200 ms, CLS < 0,1. Sivusto opettaa nämä luvussa ui-ux/05, joten sen pitää itse läpäistä ne.",
   "outlook_12m": "Sisältö päivitetään noin puolen vuoden välein mallimaiseman mukana"
@@ -389,6 +389,8 @@ docs/tickets/testing/TICKET-TEST-NNN.json
 | 2026-11-27 | Jokaisessa luvussa on interaktiivinen demo: 15 uutta (AI 2, 4, 6, 9–15, UI/UX 1, 6–9). Kaavat ovat `src/lib/demos.ts`:ssä ja testataan lukujen esimerkeillä; yhteiset palat `kit.tsx`:ssä. Demomerkki ei enää tunnista koodilohkon komponenttia (UI/UX 6 näytti virheellisesti Tokenisointi-demon) | "interaktiivisia demoja joka puolelle koulua" | Infinite (pyyntö), Väinämöinen |
 | 2026-11-27 | Uusi luku 16 Botit, bottisilmukat ja graafit osaan Tuotanto (luvut 12–16). Esimerkkinä Grok Bot (tilanne 11/2026), bottisilmukan katkaisu rakenteella, tilagraafit (LangGraph) ja lyhyesti GraphRAG. Demo BotLoopSimulator ja kaavio BotGraphDiagram | "uusi luku kuinka esim grok boteilla ja botti loopeilla toimitaan, maininta grapheista" | Infinite (pyyntö), Väinämöinen |
 | 2026-11-27 | Haara `uudistus-2026-11` (luvut 15–16, demot jokaisessa luvussa) vietiin mainiin ja julkaistiin | "Juu julkaise" | Infinite |
+| 2026-11-30 | Koko sivusto englanniksi samaan osoitteeseen: molemmat kielet renderöidään, ja yläpalkin painike vaihtaa kielen selaimessa (`data-lang`, tallennus localStorageen). Englanninkieliset luvut ovat kansiossa `src/content/en/`, data kansiossa `src/data/en/`, ja otsikoiden id:t alkavat "en-" (Sätteri-laajennus, uusi riippuvuus `@astrojs/markdown-satteri`, MIT). Testit tarkistavat kielten rakenteen vastaavuuden | "käännä sama englanniks myös, tee toggle kielen kanssa"; vaihtoehdot: kaikki kerralla, sama osoite, nykyinen tyyli, haaraan ensin | Infinite (pyyntö), Väinämöinen |
+| 2026-11-30 | Editointikierros (issuet #1–#5) tehdään englannin jälkeen molemmille kielille. Compactionin suomenkielinen termi on "tiivistys", backlogin tarinoille lisätään prioriteetti, ja issue #2 suljetaan luvun 16 perusteella | Infiniten vastaukset toteutussuunnitelmaan | Infinite |
 
 ### Avoimet kysymykset
 

@@ -1,23 +1,44 @@
 ---
 import Flow from "../diagrams/Flow.astro";
+// Englanninkielinen MDX antaa lang="en"
+const en = Astro.props.lang === "en";
 ---
 <div data-attn="fig:AutonomousHarnessDiagram">
-  <Flow
-    caption="Pitkän ajon valjaat. Alustus tehdään kerran, ja jokainen myöhempi istunto alkaa tyhjällä kontekstilla ja lukee tilan tiedostoista. Hiekkalaatikko ja askel-, aika- ja kustannusrajat ympäröivät kaikkia vaiheita."
-    stack
-    lanes={[
-      { title: "Alustus (kerran)", steps: [
-        { title: "Tehtävä", text: "Lyhyt pyyntö, esimerkiksi sovelluksen kuvaus", kind: "data" },
-        { title: "Alustusagentti", text: "Laajentaa pyynnön ominaisuuslistaksi, jossa kaikki on aluksi hylätty", kind: "model" },
-        { title: "Tila tiedostoihin", text: "Ominaisuuslista (JSON), edistymisloki, käynnistysskripti ja ensimmäinen commit", kind: "store" },
-      ] },
-      { title: "Jokainen istunto", steps: [
-        { title: "Lue tila", text: "Git-loki, edistymisloki ja ominaisuuslista", kind: "store" },
-        { title: "Valitse yksi", text: "Tärkein keskeneräinen ominaisuus", kind: "model" },
-        { title: "Toteuta", text: "Tiedostomuokkaukset ja komennot hiekkalaatikossa", kind: "tool" },
-        { title: "Tarkista", text: "Päästä päähän -testi ja tarvittaessa erillinen arvioija", kind: "process" },
-        { title: "Kirjaa", text: "Commit, lokimerkintä ja passes-kenttä", kind: "store" },
-      ], loop: "Seuraava istunto jatkaa tiedostoista. Ajo päättyy, kun kaikki ominaisuudet ovat läpi tai jokin raja täyttyy." },
-    ]}
-  />
+  {en
+    ? <Flow
+      caption="A harness for a long run. Initialisation is done once, and every later session starts with an empty context and reads the state from files. The sandbox and the step, time and cost limits surround every phase."
+      stack
+      lanes={[
+        { title: "Initialisation (once)", steps: [
+          { title: "Task", text: "A short request, for example a description of the application", kind: "data" },
+          { title: "Initializer agent", text: "Expands the request into a feature list in which everything starts as failing", kind: "model" },
+          { title: "State into files", text: "The feature list (JSON), the progress log, a start-up script and the first commit", kind: "store" },
+        ] },
+        { title: "Every session", steps: [
+          { title: "Read the state", text: "The git log, the progress log and the feature list", kind: "store" },
+          { title: "Pick one", text: "The most important unfinished feature", kind: "model" },
+          { title: "Implement", text: "File edits and commands in the sandbox", kind: "tool" },
+          { title: "Check", text: "An end-to-end test and, if needed, a separate evaluator", kind: "process" },
+          { title: "Record", text: "A commit, a log entry and the passes field", kind: "store" },
+        ], loop: "The next session continues from the files. The run ends when every feature passes or a limit is reached." },
+      ]}
+    />
+    : <Flow
+      caption="Pitkän ajon valjaat. Alustus tehdään kerran, ja jokainen myöhempi istunto alkaa tyhjällä kontekstilla ja lukee tilan tiedostoista. Hiekkalaatikko ja askel-, aika- ja kustannusrajat ympäröivät kaikkia vaiheita."
+      stack
+      lanes={[
+        { title: "Alustus (kerran)", steps: [
+          { title: "Tehtävä", text: "Lyhyt pyyntö, esimerkiksi sovelluksen kuvaus", kind: "data" },
+          { title: "Alustusagentti", text: "Laajentaa pyynnön ominaisuuslistaksi, jossa kaikki on aluksi hylätty", kind: "model" },
+          { title: "Tila tiedostoihin", text: "Ominaisuuslista (JSON), edistymisloki, käynnistysskripti ja ensimmäinen commit", kind: "store" },
+        ] },
+        { title: "Jokainen istunto", steps: [
+          { title: "Lue tila", text: "Git-loki, edistymisloki ja ominaisuuslista", kind: "store" },
+          { title: "Valitse yksi", text: "Tärkein keskeneräinen ominaisuus", kind: "model" },
+          { title: "Toteuta", text: "Tiedostomuokkaukset ja komennot hiekkalaatikossa", kind: "tool" },
+          { title: "Tarkista", text: "Päästä päähän -testi ja tarvittaessa erillinen arvioija", kind: "process" },
+          { title: "Kirjaa", text: "Commit, lokimerkintä ja passes-kenttä", kind: "store" },
+        ], loop: "Seuraava istunto jatkaa tiedostoista. Ajo päättyy, kun kaikki ominaisuudet ovat läpi tai jokin raja täyttyy." },
+      ]}
+    />}
 </div>

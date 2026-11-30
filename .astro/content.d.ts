@@ -144,11 +144,29 @@ declare module 'astro:content' {
   filePath?: string;
   digest?: string | number;
 }>;
+"ai-architecture-en": Record<string, {
+  id: string;
+  body?: string;
+  collection: "ai-architecture-en";
+  data: InferEntrySchema<"ai-architecture-en">;
+  rendered?: RenderedContent;
+  filePath?: string;
+  digest?: string | number;
+}>;
 "ui-ux": Record<string, {
   id: string;
   body?: string;
   collection: "ui-ux";
   data: InferEntrySchema<"ui-ux">;
+  rendered?: RenderedContent;
+  filePath?: string;
+  digest?: string | number;
+}>;
+"ui-ux-en": Record<string, {
+  id: string;
+  body?: string;
+  collection: "ui-ux-en";
+  data: InferEntrySchema<"ui-ux-en">;
   rendered?: RenderedContent;
   filePath?: string;
   digest?: string | number;
@@ -183,6 +201,6 @@ declare module 'astro:content' {
 		LiveContentConfig['collections'][C]['loader']
 	>;
 
-	export type ContentConfig = typeof import("./../src/content.config.js");
+	export type ContentConfig = typeof import("../src/content.config.js");
 	export type LiveContentConfig = never;
 }

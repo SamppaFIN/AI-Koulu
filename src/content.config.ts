@@ -15,4 +15,7 @@ const chapter = z.object({
 export const collections = {
   "ai-architecture": defineCollection({ loader: glob({ pattern: "**/*.mdx", base: "./src/content/ai-architecture" }), schema: chapter }),
   "ui-ux": defineCollection({ loader: glob({ pattern: "**/*.mdx", base: "./src/content/ui-ux" }), schema: chapter }),
+  // Englanninkieliset luvut: samat tunnisteet (tiedostonimet) kuin suomenkielisissä
+  "ai-architecture-en": defineCollection({ loader: glob({ pattern: "**/*.mdx", base: "./src/content/en/ai-architecture" }), schema: chapter }),
+  "ui-ux-en": defineCollection({ loader: glob({ pattern: "**/*.mdx", base: "./src/content/en/ui-ux" }), schema: chapter }),
 };

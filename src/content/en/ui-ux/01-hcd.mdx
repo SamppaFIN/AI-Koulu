@@ -1,0 +1,73 @@
+---
+title: "Human-centred design"
+description: "The definition of usability, the human-centred design cycle, research methods, the sample size of a usability test and accessibility as part of design."
+order: 1
+section: "Perusperiaatteet"
+tags: ["HCD", "usability", "user research", "usability test", "persona"]
+published: true
+---
+
+Human-centred design (HCD) means that a solution is based on researched knowledge of the users, their tasks and their environment of use, and that the solution is tested repeatedly with real users. The alternative is to design on your own assumptions, but the designer is not the user: they know the system from the inside and do not see it as a new user does.
+
+## 1.1 What usability is
+
+In Nielsen's definition, usability is a quality attribute that tells how easy a user interface is to use. It has five components <Reference id="nielsen2012" lang="en" />:
+
+| Component | Question |
+|---|---|
+| Learnability | How easily do users accomplish basic tasks the first time? |
+| Efficiency | Once users have learned the design, how quickly can they perform tasks? |
+| Memorability | When users return after a break, how easily does the skill come back? |
+| Errors | How many errors occur, how severe are they and how easily do users recover from them? |
+| Satisfaction | How pleasant is the use? |
+
+The components can conflict. Keyboard shortcuts improve efficiency but not learnability. That is why design first decides who the user is and what matters most to them.
+
+## 1.2 The design cycle
+
+Norman describes human-centred design as a repeating cycle: observe users, generate ideas, build a prototype and test it. The test produces new observations, and the cycle starts again <Reference id="norman2013" lang="en" />. The prototype does not have to be a finished product. A paper sketch or a clickable image is enough when you test whether the user understands the structure.
+
+The most important property of the cycle is that it is short. An error found in a paper sketch is fixed with an eraser. The same error in a released product needs a code change, testing and a release.
+
+## 1.3 Research methods
+
+| Method | What it tells you | Limitation |
+|---|---|---|
+| Interview | Why users act as they do; goals and problems | People say what they think they do, not always what they do |
+| Contextual inquiry | How the work is really done in its own environment | Takes time; small sample |
+| Usability test | Where the user fails at a task | Tells you about problems, not how common they are |
+| Survey | How common an opinion or need is | Does not tell you why; the wording of questions affects the answers |
+| Analytics | What users do and how often | Does not tell you why |
+
+Qualitative methods (interview, observation, test) tell you *why* something happens. Quantitative ones (survey, analytics) tell you *how much*. Good research combines both (chapter 8).
+
+## 1.4 How many test users
+
+In Nielsen and Landauer's model, each test user finds on average a share *L* of all usability problems. With *n* users, the share of problems found is:
+
+<div class="formula">found / all = 1 − (1 − L)ⁿ</div>
+
+In Nielsen's projects *L* averaged 31%. Five users then find about 1 − 0.69⁵ ≈ 84% of the problems <Reference id="nielsen2000" lang="en" />. A sixth user finds mostly the same problems, so Nielsen recommends three tests with five users each, fixing the problems in between, instead of one test with 15 users.
+
+The model assumes the users are alike. If there are several user groups, for example students and teachers, each group needs its own test users <Reference id="nielsen2000" lang="en" />. The figure 31% is an average, not a constant, and five users do not find every problem.
+
+<ProblemDiscovery lang="en" />
+
+## 1.5 Personas and user journeys
+
+A **persona** is a research-based description of a user type: goals, tasks, environment and problems. A persona is useful only if it is based on interviews or observation. A persona invented in the office is an assumption that looks like research.
+
+A **user journey** describes the steps of a task from start to finish: what the user does, what they need and where they get stuck. The journey reveals problems that arise between steps, for example when information has to be entered again in another system.
+
+## 1.6 Accessibility belongs to design
+
+According to the WHO's estimate, about 1.3 billion people, about one in six, have a significant disability <Reference id="who2023" lang="en" />. In addition, temporary and situational limitations, such as a broken arm, bright sunlight or a noisy environment, affect everyone. Accessibility is therefore a starting point of design, not a feature added at the end. Its requirements and testing are covered in chapter 4.
+
+## Pitfalls
+
+- **"I would have used it like this."** The designer knows the system. Test with real users.
+- **Asking users what they want and building it.** Users know their problem better than the solution. Observe the task and ask about problems.
+- **One big test at the end.** The problems found are then expensive to fix. Test small and often.
+- **An invented persona.** Without research a persona reinforces the team's own assumptions.
+
+<ChapterQuiz chapterSlug="01-hcd" lang="en" />

@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from "react";
+import { createContext, useContext, useId, type ReactNode } from "react";
 
 // Demojen yhteiset palat: kehys, liukusäädin, numerokenttä, valintapainikkeet ja viivakaavio.
 // Kaavio on koriste ruudunlukijalle (aria-hidden); samat luvut kerrotaan tekstinä tilarivillä.
@@ -6,21 +6,32 @@ import { useId, type ReactNode } from "react";
 export const fi = (x: number, d = 2) => x.toLocaleString("fi-FI", { maximumFractionDigits: d, minimumFractionDigits: 0 });
 export const pct = (x: number, d = 0) => `${fi(x * 100, d)} %`;
 
-export function Demo({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
+// Kieli: demo saa lang-propin wrapperilta (englanninkielinen MDX antaa lang="en"). Luvut muotoillaan kielen mukaan.
+export type Lang = "fi" | "en";
+export const fmt = (lang: Lang = "fi") => {
+  const n = (x: number, d = 2) => x.toLocaleString(lang === "en" ? "en-US" : "fi-FI", { maximumFractionDigits: d, minimumFractionDigits: 0 });
+  return { n, pct: (x: number, d = 0) => (lang === "en" ? `${n(x * 100, d)}%` : `${n(x * 100, d)} %`) };
+};
+const LangCtx = createContext<Lang>("fi");
+export const useLang = () => useContext(LangCtx);
+
+export function Demo({ title, note, lang = "fi", children }: { title: string; note?: string; lang?: Lang; children: ReactNode }) {
   const id = useId();
   return (
-    <div className="demo" aria-labelledby={id}>
+    <LangCtx.Provider value={lang}>
+    <div className="demo" aria-labelledby={id} lang={lang}>
       <div className="demo-head"><h3 id={id}>{title}</h3>{note && <p className="demo-note">{note}</p>}</div>
       {children}
     </div>
+    </LangCtx.Provider>
   );
 }
 
 export function Range({ label, value, min, max, step = 1, onChange, show }: { label: string; value: number; min: number; max: number; step?: number; onChange: (v: number) => void; show?: string }) {
-  const id = useId();
+  const id = useId(), { n } = fmt(useLang());
   return (
     <div className="demo-field">
-      <label htmlFor={id}>{label}<output htmlFor={id}>{show ?? fi(value)}</output></label>
+      <label htmlFor={id}>{label}<output htmlFor={id}>{show ?? n(value)}</output></label>
       <input id={id} type="range" min={min} max={max} step={step} value={value} aria-valuetext={show} onChange={(e) => onChange(Number(e.target.value))} />
     </div>
   );
@@ -52,8 +63,9 @@ export function Choice<T extends string | number>({ label, options, value, onCha
 export type Series = { name: string; color: string; points: [number, number][]; dash?: boolean };
 
 // Viivakaavio: x lineaarisesti xMin–xMax, y 0–yMax. Pystyviiva merkitsee valitun x:n.
-export function LineChart({ series, xMin = 0, xMax, yMax = 1, xLabel, yTicks = [0, 0.5, 1], yFmt = (v: number) => pct(v), marker }:
+export function LineChart({ series, xMin = 0, xMax, yMax = 1, xLabel, yTicks = [0, 0.5, 1], yFmt, marker }:
   { series: Series[]; xMin?: number; xMax: number; yMax?: number; xLabel: string; yTicks?: number[]; yFmt?: (v: number) => string; marker?: number }) {
+  const F = fmt(useLang()), fi = F.n, yf = yFmt ?? ((v: number) => F.pct(v));
   const W = 320, H = 170, L = 40, R = 10, T = 10, B = 30;
   const x = (v: number) => L + ((v - xMin) / (xMax - xMin)) * (W - L - R), y = (v: number) => T + (1 - v / yMax) * (H - T - B);
   return (
@@ -62,7 +74,7 @@ export function LineChart({ series, xMin = 0, xMax, yMax = 1, xLabel, yTicks = [
         {yTicks.map((t) => (
           <g key={t}>
             <line x1={L} x2={W - R} y1={y(t)} y2={y(t)} stroke="var(--line)" strokeWidth="1" />
-            <text x={L - 6} y={y(t) + 4} textAnchor="end" fontSize="10" fill="var(--muted)">{yFmt(t)}</text>
+            <text x={L - 6} y={y(t) + 4} textAnchor="end" fontSize="10" fill="var(--muted)">{yf(t)}</text>
           </g>
         ))}
         <text x={L} y={H - 8} fontSize="10" fill="var(--muted)">{fi(xMin)}</text>

@@ -5,42 +5,69 @@ import "@fontsource-variable/atkinson-hyperlegible-mono";
 import "../styles/site.css";
 import { getCollection } from "astro:content";
 import { TECH } from "../data/tech";
+import { TECH_EN } from "../data/en/tech";
 import { LINES, PERSONAS } from "../data/crew";
+import { LINES_EN, PERSONAS_EN } from "../data/en/crew";
 import glossary from "../data/glossary.json";
+import glossaryEn from "../data/en/glossary.json";
+import T from "../components/site/T.astro";
 import { url } from "../lib/url";
+import { i18n, PART_EN, LANG_KEY } from "../lib/i18n";
+import { english } from "../lib/chapters";
 
 interface Props {
   title: string;
+  /** Otsikko englanniksi; puuttuessa käytetään suomenkielistä */
+  titleEn?: string;
   description?: string;
+  descriptionEn?: string;
   /** Yläpalkin aktiivinen kohta */
   nav?: "ai" | "ux" | "kehae" | "sanasto" | "haku";
 }
-const { title, description = "Suomenkielinen opetussivusto tekoälyjärjestelmien arkkitehtuurista ja UI/UX-käytännöistä insinööriopiskelijalle.", nav } = Astro.props;
+const {
+  title, titleEn = title,
+  description = "Suomenkielinen opetussivusto tekoälyjärjestelmien arkkitehtuurista ja UI/UX-käytännöistä insinööriopiskelijalle.",
+  descriptionEn = "A teaching site on AI system architecture and UI/UX practice for engineering students, in Finnish and English.",
+  nav,
+} = Astro.props;
 
 const ai = (await getCollection("ai-architecture", (e) => e.data.published)).sort((a, b) => a.data.order - b.data.order);
 const ux = (await getCollection("ui-ux", (e) => e.data.published)).sort((a, b) => a.data.order - b.data.order);
+const [aiEn, uxEn] = [await english("ai-architecture"), await english("ui-ux")];
 const chapters = [
-  ...ai.map((c) => ({ path: `ai-architecture/${c.id}/`, n: c.data.order, title: c.data.title, part: c.data.section, desc: c.data.description, tags: c.data.tags ?? [] })),
-  ...ux.map((c) => ({ path: `ui-ux/${c.id}/`, n: c.data.order, title: c.data.title, part: "UI/UX", desc: c.data.description, tags: c.data.tags ?? [] })),
-];
+  ...ai.map((c) => ({ c, en: aiEn.get(c.id), path: `ai-architecture/${c.id}/`, part: c.data.section })),
+  ...ux.map((c) => ({ c, en: uxEn.get(c.id), path: `ui-ux/${c.id}/`, part: "UI/UX" })),
+].map(({ c, en, path, part }) => ({
+  path, n: c.data.order, part,
+  title: c.data.title, titleEn: en?.data.title ?? c.data.title,
+  keys: [c.data.title, c.data.description, ...(c.data.tags ?? [])].join(" "),
+  keysEn: en ? [en.data.title, en.data.description, ...(en.data.tags ?? [])].join(" ") : "",
+}));
 const parts = ["Perusteet", "Rakennusmallit", "Agentit", "Tuotanto", "UI/UX"].map((p) => ({ name: p, items: chapters.filter((c) => c.part === p) }));
 
-// Selaimen tarvitsema data yhdessä JSON-lohkossa
+type G = { id: string; term: string; shortDef: string };
+// Selaimen tarvitsema data yhdessä JSON-lohkossa, molemmilla kielillä
 const siteData = {
   base: url(""),
-  tech: TECH,
-  lines: LINES,
-  personas: PERSONAS,
-  chapters: chapters.map(({ path, n, title, part, desc, tags }) => ({ path, n, title, part, keys: [title, desc, ...tags].join(" ") })),
-  glossary: (glossary as { id: string; term: string; shortDef: string }[]).map(({ id, term, shortDef }) => ({ id, term, shortDef })),
+  tech: TECH, techEn: TECH_EN,
+  lines: LINES, linesEn: LINES_EN,
+  personas: PERSONAS, personasEn: PERSONAS_EN,
+  chapters: chapters.map(({ path, n, title, titleEn, part, keys, keysEn }) => ({ path, n, title, titleEn, part, keys, keysEn })),
+  glossary: (glossary as G[]).map(({ id, term, shortDef }) => ({ id, term, shortDef })),
+  glossaryEn: (glossaryEn as G[]).map(({ id, term, shortDef }) => ({ id, term, shortDef })),
 };
 const cur = (k: string) => (nav === k ? "page" : undefined);
+const close = i18n("aria-label", "Sulje", "Close");
 ---
 <!doctype html>
-<html lang="fi">
+<html lang="fi" data-title-fi={`${title} · AI-Koulu`} data-title-en={`${titleEn} · AI-Koulu`}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Kieli ennen ensimmäistä piirtoa, jotta toinen kieli ei välähdä -->
+    <script is:inline define:vars={{ key: LANG_KEY }}>
+      try { if (localStorage.getItem(key) === "en") { const d = document.documentElement; d.dataset.lang = "en"; d.lang = "en"; document.title = d.dataset.titleEn; } } catch { /* ei tallennusta */ }
+    </script>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#0f1630" />
     <link rel="icon" href={url("favicon.svg")} type="image/svg+xml" />
@@ -48,27 +75,33 @@ const cur = (k: string) => (nav === k ? "page" : undefined);
     <meta property="og:title" content={`${title} · AI-Koulu`} />
     <meta property="og:description" content={description} />
     <meta property="og:locale" content="fi_FI" />
+    <meta property="og:locale:alternate" content="en_US" />
     <title>{title} · AI-Koulu</title>
   </head>
   <body>
-    <a class="skip-link" href="#main">Siirry sisältöön</a>
+    <a class="skip-link" href="#main"><T fi="Siirry sisältöön" en="Skip to content" /></a>
     <header class="topbar">
       <div class="wrap topbar-row">
         <a class="brand" href={url("")}>
           <svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="none" stroke="oklch(0.82 0.13 85)" stroke-width="2"></circle><circle cx="16" cy="16" r="8" fill="none" stroke="oklch(0.82 0.13 85)" stroke-width="1.2"></circle><path d="M5 25 27 7" stroke="oklch(0.94 0.03 85)" stroke-width="1.6"></path><circle cx="16" cy="16" r="2.2" fill="oklch(0.82 0.13 85)"></circle></svg>
           <span>AI-Koulu</span>
         </a>
-        <nav class="nav" aria-label="Päänavigaatio">
-          <a href={url("ai-architecture/")} aria-current={cur("ai")}>AI-arkkitehtuurit</a>
+        <nav class="nav" {...i18n("aria-label", "Päänavigaatio", "Main navigation")}>
+          <a href={url("ai-architecture/")} aria-current={cur("ai")}><T fi="AI-arkkitehtuurit" en="AI architectures" /></a>
           <a href={url("ui-ux/")} aria-current={cur("ux")}>UI/UX</a>
-          <a href={url("aikakehae/")} aria-current={cur("kehae")}>Aikakehä</a>
-          <a href={url("sanasto/")} aria-current={cur("sanasto")}>Sanasto</a>
+          <a href={url("aikakehae/")} aria-current={cur("kehae")}><T fi="Aikakehä" en="Timeline" /></a>
+          <a href={url("sanasto/")} aria-current={cur("sanasto")}><T fi="Sanasto" en="Glossary" /></a>
         </nav>
         <div class="topbar-tools">
-          <a class="btn btn-icon" href={url("haku/")} aria-label="Haku" aria-current={cur("haku")}>
+          {/* Näkyvä teksti on osa saavutettavaa nimeä (WCAG 2.5.3), joten nimi tulee piilotetusta tekstistä eikä aria-labelista */}
+          <button type="button" class="btn btn-icon lang-btn" id="lang-btn">
+            <span data-l="fi"><span lang="en">EN</span><span class="visually-hidden">, vaihda kieli englanniksi</span></span>
+            <span data-l="en"><span lang="fi">FI</span><span class="visually-hidden">, switch the language to Finnish</span></span>
+          </button>
+          <a class="btn btn-icon" href={url("haku/")} {...i18n("aria-label", "Haku", "Search")} aria-current={cur("haku")}>
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="m11 11 3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
           </a>
-          <button type="button" class="btn btn-icon" id="map-btn" aria-label="Avaa kartta" aria-haspopup="dialog" aria-controls="map-dialog">
+          <button type="button" class="btn btn-icon" id="map-btn" {...i18n("aria-label", "Avaa kartta", "Open map")} aria-haspopup="dialog" aria-controls="map-dialog">
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.5"></circle><circle cx="10" cy="10" r="4" fill="none" stroke="currentColor" stroke-width="1"></circle><path d="M3 16 17 4" stroke="currentColor" stroke-width="1.5"></path></svg>
           </button>
         </div>
@@ -76,13 +109,15 @@ const cur = (k: string) => (nav === k ? "page" : undefined);
     </header>
 
     <main id="main">
+      {/* Hakutuloksen otsikko kummallakin kielellä (haku.astro valitsee); otsikossa on muuten molemmat kielet peräkkäin */}
+      <span hidden data-pagefind-meta="title[data-v]" data-v={title}></span><span hidden data-pagefind-meta="title_en[data-v]" data-v={titleEn}></span>
       <slot />
     </main>
 
     <footer class="footer">
       <div class="wrap">
-        <p>AI-Koulu · Tekijä Infinite</p>
-        <p>Koodi MIT · Sisältö CC BY 4.0 · Fontit SIL OFL 1.1</p>
+        <p><T fi="AI-Koulu · Tekijä Infinite" en="AI-Koulu · By Infinite" /></p>
+        <p><T fi="Koodi MIT · Sisältö CC BY 4.0 · Fontit SIL OFL 1.1" en="Code MIT · Content CC BY 4.0 · Fonts SIL OFL 1.1" /></p>
       </div>
     </footer>
 
@@ -90,30 +125,34 @@ const cur = (k: string) => (nav === k ? "page" : undefined);
     <p class="crew-bubble" id="crew-bubble" aria-hidden="true"></p>
     <button type="button" class="ask-fab" id="ask-btn" aria-haspopup="dialog" aria-controls="ask-dialog">
       <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path d="M3 4h12v8H8l-4 3v-3H3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path></svg>
-      Kysy
+      <T fi="Kysy" en="Ask" />
     </button>
 
     <dialog id="ask-dialog" aria-labelledby="ask-title">
       <div class="dlg">
         <div class="dlg-head">
-          <h2 id="ask-title">Kysy insinööreiltä</h2>
+          <h2 id="ask-title"><T fi="Kysy insinööreiltä" en="Ask the engineers" /></h2>
           <button type="button" class="btn btn-sm" id="crew-toggle" aria-pressed="false">Piilota insinöörit</button>
-          <button type="button" class="btn btn-icon" data-close aria-label="Sulje">
+          <button type="button" class="btn btn-icon" data-close {...close}>
             <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14"><path d="M2 2 12 12M12 2 2 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>
           </button>
         </div>
-        <p class="muted" style="font-size: 0.875rem">Vastaukset tulevat sivuston omasta datasta: luvuista, sanastosta ja insinöörien repliikeistä. Kielimallia ei käytetä.</p>
-        <ol class="ask-log" id="ask-log" aria-label="Keskusteluloki" aria-live="polite"></ol>
+        <p class="muted" style="font-size: 0.875rem"><T fi="Vastaukset tulevat sivuston omasta datasta: luvuista, sanastosta ja insinöörien repliikeistä. Kielimallia ei käytetä." en="Answers come from the site's own data: chapters, glossary and the engineers' lines. No language model is used." /></p>
+        <ol class="ask-log" id="ask-log" {...i18n("aria-label", "Keskusteluloki", "Conversation log")} aria-live="polite"></ol>
         <div class="chip-row" id="ask-chips">
-          <button type="button" class="btn btn-sm">Mitä kompaktointi on?</button>
-          <button type="button" class="btn btn-sm">Missä luvussa on RAG?</button>
-          <button type="button" class="btn btn-sm">Mistä aloitan?</button>
-          <button type="button" class="btn btn-sm">Anna vinkki agentin rakentamiseen</button>
+          <button type="button" class="btn btn-sm" data-l="fi" lang="fi">Mitä kompaktointi on?</button>
+          <button type="button" class="btn btn-sm" data-l="fi" lang="fi">Missä luvussa on RAG?</button>
+          <button type="button" class="btn btn-sm" data-l="fi" lang="fi">Mistä aloitan?</button>
+          <button type="button" class="btn btn-sm" data-l="fi" lang="fi">Anna vinkki agentin rakentamiseen</button>
+          <button type="button" class="btn btn-sm" data-l="en" lang="en">What is compaction?</button>
+          <button type="button" class="btn btn-sm" data-l="en" lang="en">Which chapter covers RAG?</button>
+          <button type="button" class="btn btn-sm" data-l="en" lang="en">Where do I start?</button>
+          <button type="button" class="btn btn-sm" data-l="en" lang="en">Give me a tip for building agents</button>
         </div>
         <form class="ask-form" id="ask-form">
-          <label for="ask-q" class="visually-hidden">Kysymyksesi</label>
-          <input id="ask-q" type="text" autocomplete="off" placeholder="Kirjoita kysymys, esim. mitä RAG tarkoittaa" />
-          <button type="submit" class="btn btn-primary">Kysy</button>
+          <label for="ask-q" class="visually-hidden"><T fi="Kysymyksesi" en="Your question" /></label>
+          <input id="ask-q" type="text" autocomplete="off" {...i18n("placeholder", "Kirjoita kysymys, esim. mitä RAG tarkoittaa", "Type a question, e.g. what does RAG mean")} />
+          <button type="submit" class="btn btn-primary"><T fi="Kysy" en="Ask" /></button>
         </form>
       </div>
     </dialog>
@@ -121,15 +160,15 @@ const cur = (k: string) => (nav === k ? "page" : undefined);
     <dialog id="tech-dialog" aria-labelledby="tech-title">
       <div class="dlg">
         <div class="dlg-head">
-          <h2 id="tech-title">Tekniikka</h2>
-          <button type="button" class="btn btn-icon" data-close aria-label="Sulje">
+          <h2 id="tech-title"><T fi="Tekniikka" en="Technique" /></h2>
+          <button type="button" class="btn btn-icon" data-close {...close}>
             <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14"><path d="M2 2 12 12M12 2 2 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>
           </button>
         </div>
         <div class="dlg-body">
-          <h3 class="eyebrow">Tekniikka</h3><p id="tech-technique"></p>
-          <h3 class="eyebrow">Kaava</h3><pre id="tech-formula"></pre>
-          <h3 class="eyebrow">Miksi</h3><p id="tech-why"></p>
+          <h3 class="eyebrow"><T fi="Tekniikka" en="Technique" /></h3><p id="tech-technique"></p>
+          <h3 class="eyebrow"><T fi="Kaava" en="Formula" /></h3><pre id="tech-formula"></pre>
+          <h3 class="eyebrow"><T fi="Miksi" en="Why" /></h3><p id="tech-why"></p>
         </div>
       </div>
     </dialog>
@@ -137,21 +176,21 @@ const cur = (k: string) => (nav === k ? "page" : undefined);
     <dialog id="map-dialog" aria-labelledby="map-title">
       <div class="dlg">
         <div class="dlg-head">
-          <h2 id="map-title">Kartta</h2>
-          <button type="button" class="btn btn-icon" data-close aria-label="Sulje">
+          <h2 id="map-title"><T fi="Kartta" en="Map" /></h2>
+          <button type="button" class="btn btn-icon" data-close {...close}>
             <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14"><path d="M2 2 12 12M12 2 2 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>
           </button>
         </div>
         <div class="dlg-body">
           {parts.map((p) => p.items.length > 0 && (
             <section>
-              <h3 class="eyebrow" style="margin-bottom: 4px">{p.name}</h3>
+              <h3 class="eyebrow" style="margin-bottom: 4px"><T fi={p.name} en={PART_EN[p.name] ?? p.name} /></h3>
               <ol class="map-list">
-                {p.items.map((c) => <li><a href={url(c.path)}><span>{c.n}</span>{c.title}</a></li>)}
+                {p.items.map((c) => <li><a href={url(c.path)}><span>{c.n}</span><T fi={c.title} en={c.titleEn} /></a></li>)}
               </ol>
             </section>
           ))}
-          <p><a href={url("aikakehae/")}>Tekoälyn aikakehä 1950–2026</a> · <a href={url("sanasto/")}>Sanasto</a></p>
+          <p><a href={url("aikakehae/")}><T fi="Tekoälyn aikakehä 1950–2026" en="AI timeline 1950–2026" /></a> · <a href={url("sanasto/")}><T fi="Sanasto" en="Glossary" /></a></p>
         </div>
       </div>
     </dialog>

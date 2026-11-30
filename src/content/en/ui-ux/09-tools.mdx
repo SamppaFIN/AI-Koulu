@@ -1,0 +1,67 @@
+---
+title: "Tools and ways of working"
+description: "From design to code: prototypes, the design token pipeline, developing components in isolation, automated accessibility and performance tests, and coding agents in user interface work."
+order: 9
+section: "Työkalut"
+tags: ["tools", "design tokens", "Playwright", "axe-core", "coding agents"]
+published: true
+---
+
+Tools change faster than principles, so this chapter is organised by stages of work. For each stage it asks what the tool must do, and the example is this site's own implementation.
+
+## 9.1 Prototype before code
+
+The prototype of the design cycle (chapter 1) is made with the fastest medium that answers the question being tested. Paper or a wireframe is enough for testing structure and navigation. Testing interaction needs a clickable prototype, and testing performance or real data needs code. Design tools have gained features that produce a prototype or code from a description. For example, in May 2025 Figma introduced Figma Make, which turns a prompt into a working app prototype <Reference id="figma-config-2025" lang="en" />. A generated prototype is still a prototype: its accessibility and structure are checked like those of a hand-made one.
+
+This site's look was first made on a design canvas with real content, and implementation began only once the look was approved.
+
+## 9.2 The design token pipeline
+
+Design tokens (chapter 6) are the shared interface between design and code. A working pipeline looks like this:
+
+1. The values are defined in one place, for example as a JSON file in the DTCG format <Reference id="design-tokens" lang="en" />.
+2. A transformation tool produces CSS variables from them and, if needed, formats for other platforms.
+3. Components use only variables, not hard-coded values.
+4. A contrast test checks the pairs of uses, such as text against the background (chapter 2).
+
+This site defines its colours as OKLCH variables in one stylesheet, and the contrast of the text colour against the background is calculated with the WCAG formula.
+
+<TokenPipeline lang="en" />
+
+## 9.3 Components in isolation
+
+A component is developed and tested apart from the application so that every state is visible: empty, loading, error, long text and a narrow view. A component workshop (for example Storybook) shows the states side by side, and a visual comparison test detects unintended changes to the look. Most important is that the states are listed: an error state nobody has seen is often broken.
+
+## 9.4 Automated testing
+
+| What is tested | Tool (example) | What the test finds |
+|---|---|---|
+| Behaviour in the browser | Playwright | Broken paths, forms and navigation in a real browser |
+| Accessibility | axe-core | WCAG errors a machine can detect: names, contrast, roles (chapter 4) |
+| Performance | Lighthouse | Lab measurements and their causes (chapter 5) |
+| Logic and data | Vitest | Functions and data integrity |
+
+This site's tests run before every release: Playwright opens every page at desktop and mobile size, axe-core checks accessibility, and Vitest checks that every source citation, quiz and glossary term points to something that exists. A red test blocks the release.
+
+The tests wait for the page state, not for a fixed time. A fixed delay is either too short on a slow machine, so the test fails at random, or too long on a fast one, so the tests slow down.
+
+```ts
+// Wait until the Astro island has hydrated; do not wait 2 seconds
+await page.waitForFunction((sel) => {
+  const island = document.querySelector(sel)?.closest("astro-island");
+  return !!island && !island.hasAttribute("ssr");
+}, ".contrast-tool");
+```
+
+## 9.5 Coding agents in user interface work
+
+A coding agent (chapter 10 in the AI section) can write a component, fix an accessibility error or update a dependency. In user interface work verification is harder than in backend code, because "looks right" does not reduce to a test result. The Claude Code documentation mentions a browser screenshot next to the mock-up as one way of checking <Reference id="claude-code-best-practices" lang="en" />. In addition, automated tests such as an accessibility test and a visual comparison give the agent a pass or fail result, so it can fix its work itself before a human looks at it.
+
+## Pitfalls
+
+- **The tool before the question.** Choose the prototyping medium by what you want to test.
+- **Hard-coded values.** One deviating colour in a component bypasses the whole token system and its contrast check.
+- **Tests with fixed delays.** Wait for the state, not the time.
+- **A clean automated report as a sign of done.** Automated tests do not replace keyboard and screen reader testing (chapter 4) or user testing (chapter 1).
+
+<ChapterQuiz chapterSlug="09-tools" lang="en" />

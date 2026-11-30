@@ -1,21 +1,27 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import TechTag from "../components/site/TechTag.astro";
+import T from "../components/site/T.astro";
 import TimeDial from "../components/demo/TimeDial.tsx";
-import { chapters } from "../lib/chapters";
+import { chapters, english } from "../lib/chapters";
 import { CONCEPTS } from "../data/aikakehae";
 import { url } from "../lib/url";
-const published = [...(await chapters("ai-architecture")).map((c) => `ai-architecture/${c.id}`), ...(await chapters("ui-ux")).map((c) => `ui-ux/${c.id}`)];
+const ai = await chapters("ai-architecture"), ux = await chapters("ui-ux");
+const published = [...ai.map((c) => `ai-architecture/${c.id}`), ...ux.map((c) => `ui-ux/${c.id}`)];
+const aiEn = await english("ai-architecture");
+const labelsEn = Object.fromEntries(ai.map((c) => [`ai-architecture/${c.id}`, `Chapter ${c.data.order} · ${(aiEn.get(c.id) ?? c).data.title}`]));
+const n = CONCEPTS.length;
 ---
-<Layout title="Tekoälyn aikakehä" description={`${CONCEPTS.length} tekoälyn käsitettä julkaisuvuoden mukaan 1950–2026`} nav="kehae">
+<Layout title="Tekoälyn aikakehä" titleEn="The AI time dial" description={`${n} tekoälyn käsitettä julkaisuvuoden mukaan 1950–2026`} descriptionEn={`${n} AI concepts by year of publication, 1950–2026`} nav="kehae">
   <div class="chapter-head"><div class="wrap">
     <p class="eyebrow">1950–2026</p>
-    <h1>Tekoälyn aikakehä</h1>
-    <p class="lead">Käsitteet julkaisuvuoden mukaan neljällä renkaalla: mallit, tieto ja konteksti, agentit ja työkalut sekä tuotanto ja luottamus. Asteikko ei ole lineaarinen, koska vuodet 2020–2026 saavat puolet kehästä.</p>
-    <p><TechTag id="kehae" label="paloittainen asteikko" /></p>
+    <h1><T fi="Tekoälyn aikakehä" en="The AI time dial" /></h1>
+    <p class="lead"><T fi="Käsitteet julkaisuvuoden mukaan neljällä renkaalla: mallit, tieto ja konteksti, agentit ja työkalut sekä tuotanto ja luottamus. Asteikko ei ole lineaarinen, koska vuodet 2020–2026 saavat puolet kehästä." en="Concepts by year of publication on four rings: models, knowledge and context, agents and tools, and production and trust. The scale is not linear, because the years 2020–2026 get half of the dial." /></p>
+    <p><TechTag id="kehae" label="paloittainen asteikko" labelEn="piecewise scale" /></p>
   </div></div>
   <div class="wrap" style="padding-block: 32px 96px" data-attn="kehae">
-    <TimeDial client:visible base={url("")} published={published} />
-    <p class="muted" style="margin-top: 24px; font-size: 0.9375rem">Vuosi on käsitteen ensimmäisen julkaisun tai esittelyn ajankohta, tilanne 11/2026. Jokaisen käsitteen lähde näkyy sen tiedoissa.</p>
+    <div data-l="fi"><TimeDial client:visible base={url("")} published={published} /></div>
+    <div data-l="en" lang="en"><TimeDial client:visible base={url("")} published={published} lang="en" labelsEn={labelsEn} /></div>
+    <p class="muted" style="margin-top: 24px; font-size: 0.9375rem"><T fi="Vuosi on käsitteen ensimmäisen julkaisun tai esittelyn ajankohta, tilanne 11/2026. Jokaisen käsitteen lähde näkyy sen tiedoissa." en="The year is when the concept was first published or presented, as of 11/2026. Each concept's source is shown in its details." /></p>
   </div>
 </Layout>

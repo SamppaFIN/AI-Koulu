@@ -1,0 +1,69 @@
+---
+title: "UX research and measurement"
+description: "Qualitative and quantitative methods, the SUS questionnaire and its scoring, the HEART framework, the sample size of an A/B test and research as continuous work."
+order: 8
+section: "UX-tutkimus"
+tags: ["UX research", "SUS", "HEART", "A/B testing", "sample size"]
+published: true
+---
+
+Chapter 1 noted that qualitative methods tell you why something happens and quantitative ones how much. This chapter covers measurement: how to get numbers for usability and user experience, and how large a sample is needed to conclude anything from them.
+
+## 8.1 Qualitative methods
+
+- **Usability test:** the user performs typical tasks, and the researcher observes where they succeed and where they have difficulties <Reference id="nielsen2012" lang="en" />. Thinking aloud, where the user describes their thoughts as they work, reveals misunderstandings. Sample size is covered in chapter 1.
+- **Interview:** open questions about past actions ("Tell me how you last did…") are more reliable than questions about the future ("Would you use…?").
+- **Contextual inquiry:** the researcher follows the work in the user's own environment and sees workarounds the user would not mention.
+
+## 8.2 The SUS questionnaire
+
+The **System Usability Scale** (SUS) is a ten-statement questionnaire published by John Brooke in 1986, answered on a five-point scale <Reference id="sus" lang="en" />. Scoring:
+
+1. Odd statements (positive): points = answer − 1
+2. Even statements (negative): points = 5 − answer
+3. Add up the points of the ten statements (0–40) and multiply by 2.5
+
+<div class="formula">SUS = 2.5 · Σ points,   range 0–100</div>
+
+The average of about 500 studies is 68 <Reference id="sus" lang="en" />. SUS scores are not percentages: 68 means average, not "68% satisfied". The questionnaire gives the overall level but not what is wrong. That is why it is combined with a usability test.
+
+<SusCalculator lang="en" />
+
+## 8.3 The HEART framework
+
+Google's HEART framework divides user experience metrics into five categories: Happiness, Engagement, Adoption, Retention and Task success. The metrics are derived with the Goals–Signals–Metrics process <Reference id="rodden2010" lang="en" />:
+
+| Step | Question | Example: search |
+|---|---|---|
+| Goal | What must the user be able to do? | Find the chapter they are looking for quickly |
+| Signal | How do success or failure show in behaviour? | A result is opened after the search; the search is repeated with different words |
+| Metric | Which number tracks the signal? | The share of searches in which a result is opened without a new search |
+
+The benefit of the framework is the order: the goal first and only then the metric. Otherwise you measure what is easy to measure, such as page loads.
+
+## 8.4 A/B tests and sample size
+
+In an A/B test users are randomly split into two groups, one of which sees the current version and the other the new one, and the metric is compared between the groups. Randomisation is the most important part: it makes the groups alike on average, so the difference comes from the version.
+
+How many users are needed? When you measure a proportion *p* (for example the share who made a purchase) and want to detect a difference *δ*, the per-group sample size with the normal approximation is:
+
+<div class="formula">n ≈ (z₁₋α/₂ + z₁₋β)² · 2 · p(1 − p) / δ²</div>
+
+With the usual choices, a 5% significance level (z = 1.96) and 80% power (z = 0.84), the factor is (1.96 + 0.84)² · 2 ≈ 15.7, so the rule of thumb is *n* ≈ 16 · *p*(1 − *p*) / *δ*².
+
+Example: the current proportion is 10%, and you want to detect an improvement of 2 percentage points. *n* ≈ 16 · 0.1 · 0.9 / 0.02² = 3,600 users per group. Detecting a difference half as large needs a sample four times as large, because *δ* is squared in the denominator.
+
+Two mistakes are common. **Peeking:** the test is stopped as soon as the difference looks significant, which increases false findings. Decide the sample size in advance. **Many metrics:** with twenty metrics, one of them will look significant at the 5% level by chance alone.
+
+## 8.5 Research as continuous work
+
+Research is not the opening phase of a project but a recurring rhythm: a small usability test after every major change (chapter 1), tracking analytics and going through support requests. A quantitative metric tells you that something changed, and qualitative research tells you why. When a funnel shows that users abandon a form at a certain step, five usability tests tell you what is wrong with that step.
+
+## Pitfalls
+
+- **A survey without observation.** SUS tells you that usability is poor, but not why.
+- **Too small an A/B test.** A small difference needs a large sample. Calculate *n* before the test.
+- **Stopping the test early.** Peeking increases false findings.
+- **A metric without a goal.** Derive the metric from a goal and a signal.
+
+<ChapterQuiz chapterSlug="08-ux-research" lang="en" />

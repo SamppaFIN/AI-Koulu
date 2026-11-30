@@ -1,0 +1,106 @@
+---
+title: "Reference architectures"
+description: "Three complete systems built from the parts of earlier chapters: document search, a customer service agent and a coding agent in CI. For each, the components, decisions, threats, measurement and cost, and finally a design checklist."
+order: 14
+section: "Tuotanto"
+part: 4
+tags: ["reference architecture", "RAG", "customer service", "coding agent", "checklist"]
+---
+
+A reference architecture is a common solution to a common problem. The three examples in this chapter are assembled from the parts of earlier chapters, and for each the same questions are answered: which parts the system consists of, which decisions determine the quality, what can go wrong, how quality is measured and where the cost comes from. Product names are not listed, because the same parts are available from several vendors and the range changes quickly.
+
+## 14.1 Document search (RAG)
+
+An employee asks about the company's guidelines and gets an answer with source citations.
+
+**Components**
+
+1. Source systems and their access rights
+2. Indexing: structure-aware chunking, chunk metadata (source, date, permissions), embedding and a BM25 index (chapter 5)
+3. Query: hybrid search, filtering by the user's permissions, reranking
+4. Answer: a prompt with the retrieved chunks and an instruction to cite sources and say if the answer is not found
+5. Monitoring: the retrieved chunks, the answer and the user's feedback are logged (chapter 12)
+
+**Decisive decisions**
+
+- **Permissions in retrieval.** A chunk the user must not see must not reach the context (chapter 5). Permissions are stored in the chunk's metadata at indexing and updated when the source's permissions change.
+- **Updating the index.** A changed document is reindexed, and a deleted one is removed from the index. Otherwise the answer is based on old information.
+- **The chunk's context.** Contextual retrieval or metadata at the start of the chunk prevents a detached chunk from being misread (chapter 5).
+
+**Threats.** A document can contain an indirect prompt injection (chapter 13). The system has private data and untrusted content, so the third part of the lethal trifecta, external communication, must not be present: the assistant has no tools that send data out, and the answer shows no external image links.
+
+**Measurement.** Retrieval and the answer are measured separately: recall@k with questions whose correct source is known, and the answer's faithfulness to the retrieved chunks (chapters 5 and 11). The questions are collected from real user questions.
+
+**Cost.** Input tokens dominate: the retrieved chunks and the system prompt are sent every time. Put the stable system prompt in the cache (chapter 3) and keep *k* as small as recall allows.
+
+## 14.2 A customer service agent
+
+A customer asks about their order in a chat. The agent fetches the details, carries out limited actions itself and hands the rest to a human.
+
+**Components**
+
+1. Authentication: the customer is identified before the agent sees any customer data
+2. Routing: the message is classified (chapter 8), and simple questions are handled without the agent
+3. Tools: fetching an order with the authenticated customer's identity, creating a return request and handing over to a human (chapters 4 and 9)
+4. Conversation context: a long conversation is compacted or old tool results are removed (chapter 3)
+5. Stop conditions: limits on steps, tokens and time (chapter 8)
+
+**Decisive decisions**
+
+- **Limits in code.** For example "refund at most the order amount" and "only the customer's own order data" are checked in the tool's code, not in the prompt (chapter 10). The model proposes, the code decides.
+- **Approval.** Money-related actions over the limit go to a human. The approver sees the details of the action, not just an "approve" button (chapter 13).
+- **Handover to a human.** The agent hands the conversation over when it cannot find an answer, the customer asks for a human or a stop condition is met. The human gets the conversation and the tool results with it.
+- **Transparency.** Under Article 50 of the EU AI Act the customer is told that they are talking to an AI, unless it is obvious (chapter 13).
+
+**Threats.** The customer's message is untrusted content, and the agent sees customer data. The third part of the trifecta is left out: the agent cannot fetch arbitrary URLs or send messages to anyone other than the customer in the conversation. It does not see another customer's data, because the tools act with the authenticated customer's identity.
+
+**Measurement.** The tasks are collected from real customer conversations. The grader checks the outcome, for example whether the return request is in the system with the right details (chapter 11). For a customer-facing agent the number that counts is pass^k, because every customer must get the right service.
+
+**Cost.** The agent makes several calls per conversation, and the context grows with every call (chapter 8). Calculate the cost per resolved conversation (chapter 2), and track what share of conversations end up with a human.
+
+## 14.3 A coding agent in CI
+
+The agent receives an issue, makes a fix in a separate environment and opens a pull request for a human to review.
+
+**Components**
+
+1. An isolated runtime: a container or virtual machine with no production credentials (chapter 10)
+2. Network limited to the package registry and other essential addresses
+3. A project instruction file (`AGENTS.md` or `CLAUDE.md`) with the test, type-check and lint commands
+4. Checks that return pass or fail, and enforcements (hooks) that block forbidden actions
+5. A pull request and branch protection: a human approves the merge
+
+**Decisive decisions**
+
+- **The check is the definition of done.** The agent may open a pull request only when the tests pass, and it attaches the commands it ran and their output (chapter 10).
+- **Test changes separately.** If the agent changes tests, the change is flagged separately for the reviewer.
+- **No right to merge.** The agent can open a pull request but cannot merge it into the main branch or release.
+
+**Threats.** In a public repo anyone can write an issue, so the issue text is untrusted content. If the environment has secrets and an open network, the lethal trifecta is complete. That is why the environment holds no secrets the task does not strictly need, and the network is restricted.
+
+**Measurement.** Your own task set is collected from closed issues on the same principle as SWE-bench: a test that fails before the fix and passes after it, plus tests that must stay green (chapters 10 and 11).
+
+**Cost.** A long session accumulates files and command output in the context. Subagents and compaction keep the main context small (chapter 10). Set a per-task token or cost limit.
+
+## 14.4 Design checklist
+
+Go through these questions before implementation and whenever a tool or data source is added to the system:
+
+| # | Question | Chapter |
+|---|---|---|
+| 1 | Is one call or a predefined workflow enough, or is an agent needed? | 8 |
+| 2 | Where does the model get its information, and who may see which part? | 5 |
+| 3 | Which tools are there, with which permissions, and is the lethal trifecta complete? | 9, 13 |
+| 4 | Which actions need human approval, and which rules are implemented as enforcements? | 10, 13 |
+| 5 | How is quality measured before and after a change? | 11 |
+| 6 | What does one solved task cost, and what are the step, token and cost limits? | 2, 8, 12 |
+| 7 | What does the user see when the model does not respond or the response is cut off? | 4, 13 |
+| 8 | What is logged for every call and tool call? | 12 |
+
+<ArchitecturePicker lang="en" />
+
+<WhyItMatters lang="en">
+  The same solutions recur in all three examples: information is retrieved according to permissions, rules are implemented in code rather than in the prompt, a human approves irreversible actions and quality is measured from the outcome. Models and prices change often (chapter 2), but these structures remain.
+</WhyItMatters>
+
+<ChapterQuiz chapterSlug="14-viitearkkitehtuurit" lang="en" />

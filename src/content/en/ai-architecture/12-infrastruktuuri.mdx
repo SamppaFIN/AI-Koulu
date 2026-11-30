@@ -1,0 +1,107 @@
+---
+title: "Infrastructure and costs"
+description: "What happens on the server when a model runs: prefill and decoding, the key–value cache, batching, quantisation and speculative decoding. API or your own server, rate limits and monitoring."
+order: 12
+section: "Tuotanto"
+part: 4
+tags: ["inference", "KV cache", "vLLM", "quantisation", "rate limits", "costs"]
+---
+
+In chapter 2 cost was calculated from tokens. This chapter explains where latency, capacity and price come from when a model runs on a server (inference). The same mechanisms apply whether you use an API or your own server, but on your own server they are your responsibility.
+
+## 12.1 Prefill and decoding
+
+A model call has two phases that load the hardware differently <Reference id="patel2023" lang="en" />:
+
+- **Prefill** processes the whole input at once. All input tokens are computed in parallel, so the phase is **compute-bound**. The result is the first output token and the key–value cache (12.2).
+- **Decoding** produces the remaining tokens one at a time. At every step the model weights and the cache are read from memory, but there is little computation, so the phase is **memory-bound**.
+
+The phases have their own latency metrics <Reference id="zhong2024" lang="en" />: **TTFT** (time to first token) is the time to the first output token, and **TPOT** (time per output token) is the time per each following token. The total response time is approximately:
+
+<div class="formula">T ≈ TTFT + (N_output − 1) · TPOT</div>
+
+TTFT grows with the input length, and the second term grows with the response length. For example, if TPOT were 20 ms, decoding a 500-token response would take about 10 seconds. A long response is therefore usually slower than a long prompt, and streaming (chapter 4) shows the user the first tokens right after TTFT.
+
+When the same GPUs run both phases, they interfere with each other: the prefill of a long input slows other users' decoding. DistServe therefore runs the phases on different GPUs and sizes the resources for each separately <Reference id="zhong2024" lang="en" />.
+
+## 12.2 The key–value cache
+
+Self-attention (chapter 1) needs the keys *K* and values *V* of all earlier tokens at every decoding step. They are not recomputed at every step but stored in the **key–value cache** (KV cache). The cache size for one sequence is:
+
+<div class="formula">M_KV = 2 · L · H_kv · d_head · b · T</div>
+
+The factor 2 comes from keys and values. *L* is the number of layers, *H_kv* the number of key–value heads, *d_head* the head dimension, *b* the bytes per number and *T* the number of tokens. In an example model with *L* = 64, *H_kv* = 8, *d_head* = 128 and *b* = 2 (16-bit numbers), one token takes 262,144 bytes. A conversation of a hundred thousand tokens then takes about 26 GB, as the cache of a single user alone.
+
+<KvCacheCalculator lang="en" />
+
+That is why long context limits how many users the same GPU serves at once. The cache is reduced by cutting the number of key–value heads. Multi-query attention uses one key–value head for all query heads, which speeds up decoding but can reduce quality. **Grouped-query attention** (GQA) uses a middle ground: there is more than one key–value head but fewer than query heads. In the paper, GQA's quality was close to ordinary multi-head attention and its speed close to multi-query attention <Reference id="ainslie2023" lang="en" />.
+
+## 12.3 Batching on the server
+
+A GPU is efficient only if it processes many requests at once. In request-level batching a batch is formed once: a finished request waits until the whole batch is done, and a new request waits for the next batch. The Orca system instead schedules **per iteration**: the batch is updated between every decoding step, so a finished request leaves at once and a new one joins at once <Reference id="yu2022" lang="en" />. This is commonly called continuous batching.
+
+The other bottleneck is cache memory. If each request reserves a contiguous memory area for the largest possible length, memory is lost to fragmentation and duplicate copies. **PagedAttention** divides the cache into pages like an operating system's virtual memory; the pages can be anywhere in memory and can be shared between requests. vLLM, which is based on it, improved throughput 2–4-fold compared with FasterTransformer and Orca at the same latency <Reference id="kwon2023" lang="en" />.
+
+Batch size is a compromise. A larger batch raises throughput (tokens per second for the whole server), but each step takes longer, so an individual user's TPOT grows.
+
+## 12.4 Quantisation
+
+Quantisation stores the weights with fewer bits. The memory need is calculated with the formula from chapter 2 (parameters · bits / 8), so going from 16 to 4 bits reduces weight memory to a quarter. Less memory traffic also speeds up memory-bound decoding.
+
+- **GPTQ** quantises a finished model in one pass without retraining. It quantised a 175-billion-parameter model to 3 or 4 bits in about four GPU hours, and according to the paper accuracy degraded only slightly <Reference id="frantar2022" lang="en" />.
+- **AWQ** is based on the observation that about 1% of the weights are more important than the rest: protecting them reduces the quantisation error a lot. AWQ scales these channels based on activation statistics before quantisation <Reference id="lin2023" lang="en" />.
+
+The accuracy figures of the papers were measured with their own tests. Run your own eval (chapter 11) on the quantised model before deploying it, because the loss of quality depends on the task.
+
+## 12.5 Speculative decoding
+
+In speculative decoding a small, fast draft model proposes several next tokens, and the large model checks them in one parallel pass. The proposals are accepted in order, and at the first rejected position a new token is sampled from a corrected distribution derived from the large model's distribution. The method's sampling rule guarantees that the output distribution is exactly the same as with the large model alone. In the paper T5-XXL became 2–3 times faster without retraining or architectural changes <Reference id="leviathan2023" lang="en" />.
+
+The method benefits from decoding being memory-bound (12.1): since the weights have to be read from memory anyway, checking several tokens in the same pass costs little more than producing one. The speed-up depends on how often the draft model's proposals are accepted.
+
+## 12.6 API or your own server
+
+| | API | Own server (open weights) |
+|---|---|---|
+| Pricing | By tokens; unused capacity costs nothing | By GPU hours; idle time also costs |
+| Capacity | Rate limits (12.7) | The number of your own GPUs |
+| Data | Goes to the provider under the contract's terms | Stays in your own environment |
+| Maintenance | The provider | Your own: updates, monitoring, scaling, failures |
+| Models | Closed models too | Only open weights (chapter 2) |
+
+On your own server the price per token depends on utilisation. If the GPU-hour price is *h*, there are *G* GPUs, the server's throughput at full load is *R* tokens per second and the average utilisation is *u* (0–1), the price per million tokens is:
+
+<div class="formula">c = h · G · 10⁶ / (3600 · R · u)</div>
+
+Utilisation is in the denominator: if the server is in use only half the time, every token costs twice as much as at full load. A steady, high load favours your own server, a variable, low load the API. Take *h* for the calculation from the provider's price list and measure *R* with your own model and your own prompt lengths.
+
+## 12.7 Rate limits
+
+An API limits usage per organisation. As of 11/2026 the Claude API measures three limits per model class: requests per minute (RPM), input tokens per minute (ITPM) and output tokens per minute (OTPM). The limits are implemented with a token bucket algorithm, so capacity refills continuously rather than resetting at fixed moments. A short burst can therefore exceed the limit even if the per-minute average stays under it <Reference id="anthropic-rate-limits" lang="en" />.
+
+Three details affect sizing <Reference id="anthropic-rate-limits" lang="en" />:
+
+- **The cache raises capacity.** On most Claude models, input tokens read from the cache do not count against the ITPM limit. When the prefix hits the cache (chapter 3), the same limit covers a multiple of the total input.
+- **OTPM is counted from actual tokens.** The `max_tokens` parameter does not affect the OTPM limit.
+- **Two different 429 errors.** When a rate limit is exceeded the response is HTTP 429, and the `retry-after` header says how many seconds to wait. If the monthly spend limit fills up, the response is also 429, but without a `retry-after` header, and retries fail until usage can resume. Tell the cases apart by the error code `enforced_spend_limit_reached`.
+
+## 12.8 Monitoring
+
+For every model call, log at least the model, the input, output and cache tokens (`usage`), TTFT, the total time, the stop reason (`stop_reason`) and any error code. From these you get:
+
+- **the cost** per call, user and feature (chapter 2)
+- **the latency distribution**: track the median and high percentiles such as p95, because an average hides slow calls
+- **the cache hit rate**, which tells whether the prefix hits (chapter 3)
+- **quality signals**, such as the share of truncated responses (`max_tokens`) and refusals
+
+A fallback model helps when the service is overloaded, but it is not free. The cache is model-specific (chapter 2), and a prompt may behave differently on another model. Run the same eval (chapter 11) on the fallback model too before relying on it.
+
+## Pitfalls
+
+- **Average latency.** The average looks fine even though every twentieth user waits a minute. Track percentiles.
+- **Long context for every user.** Cache memory grows linearly with tokens and limits concurrent users.
+- **Quantisation without an eval.** A paper's "slight degradation" was measured with its own tests, not on your task.
+- **Your own server at low utilisation.** Idle time raises the price per token in the same proportion as utilisation falls.
+- **Retrying against the spend limit.** Waiting seconds does not fix a spend-limit 429, so tell it apart from the rate limit.
+
+<ChapterQuiz chapterSlug="12-infrastruktuuri" lang="en" />

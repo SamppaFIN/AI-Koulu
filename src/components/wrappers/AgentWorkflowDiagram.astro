@@ -1,17 +1,32 @@
 ---
 import Flow from "../diagrams/Flow.astro";
+// Englanninkielinen MDX antaa lang="en"
+const en = Astro.props.lang === "en";
 ---
 <div data-attn="fig:AgentWorkflowDiagram">
-  <Flow
-    caption="Agenttisilmukka (ReAct-malli). Malli päättää seuraavan askeleen, sovellus suorittaa työkalun, ja tulos palautetaan mallille."
-    lanes={[
-      { steps: [
-        { title: "Tehtävä", text: "Käyttäjän pyyntö ja käytettävissä olevat työkalut", kind: "data" },
-        { title: "Päättely", text: "Malli päättää, tarvitaanko työkalua ja mitä" , kind: "model" },
-        { title: "Työkalukutsu", text: "Malli palauttaa työkalun nimen ja argumentit rakenteisena" },
-        { title: "Suoritus", text: "Sovellus ajaa työkalun, esimerkiksi haun tai API-kutsun", kind: "tool" },
-        { title: "Havainto", text: "Työkalun tulos lisätään kontekstiin", kind: "data" },
-      ], loop: "Silmukka palaa päättelyyn, kunnes malli antaa lopullisen vastauksen tai sovelluksen askel- tai kustannusraja täyttyy." },
-    ]}
-  />
+  {en
+    ? <Flow
+      caption="The agent loop (ReAct pattern). The model decides the next step, the application runs the tool, and the result is returned to the model."
+      lanes={[
+        { steps: [
+          { title: "Task", text: "The user's request and the available tools", kind: "data" },
+          { title: "Reasoning", text: "The model decides whether a tool is needed and which", kind: "model" },
+          { title: "Tool call", text: "The model returns the tool name and arguments in structured form" },
+          { title: "Execution", text: "The application runs the tool, for example a search or an API call", kind: "tool" },
+          { title: "Observation", text: "The tool result is added to the context", kind: "data" },
+        ], loop: "The loop returns to reasoning until the model gives a final answer or the application's step or cost limit is reached." },
+      ]}
+    />
+    : <Flow
+      caption="Agenttisilmukka (ReAct-malli). Malli päättää seuraavan askeleen, sovellus suorittaa työkalun, ja tulos palautetaan mallille."
+      lanes={[
+        { steps: [
+          { title: "Tehtävä", text: "Käyttäjän pyyntö ja käytettävissä olevat työkalut", kind: "data" },
+          { title: "Päättely", text: "Malli päättää, tarvitaanko työkalua ja mitä" , kind: "model" },
+          { title: "Työkalukutsu", text: "Malli palauttaa työkalun nimen ja argumentit rakenteisena" },
+          { title: "Suoritus", text: "Sovellus ajaa työkalun, esimerkiksi haun tai API-kutsun", kind: "tool" },
+          { title: "Havainto", text: "Työkalun tulos lisätään kontekstiin", kind: "data" },
+        ], loop: "Silmukka palaa päättelyyn, kunnes malli antaa lopullisen vastauksen tai sovelluksen askel- tai kustannusraja täyttyy." },
+      ]}
+    />}
 </div>

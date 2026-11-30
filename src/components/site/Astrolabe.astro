@@ -1,9 +1,10 @@
 ---
 // Astrolabin staattinen piirros. Lasketaan buildissa, joten se toimii ilman JavaScriptiä ja on WebGL-heron varakuva.
 import { CONCEPTS, RING_R, angleOf, polar } from "../../data/aikakehae";
+import { i18n } from "../../lib/i18n";
 
-interface Props { variant?: "hero" | "mini"; class?: string; label?: string }
-const { variant = "hero", class: cls, label } = Astro.props;
+interface Props { variant?: "hero" | "mini"; class?: string; label?: string; labelEn?: string }
+const { variant = "hero", class: cls, label, labelEn = label } = Astro.props;
 
 const C = 360, R = 340, f = (v: number) => v.toFixed(1);
 const ticks = Array.from({ length: 72 }, (_, i) => {
@@ -29,7 +30,7 @@ const stars = CONCEPTS.map((c) => {
 const [sx, sy] = polar(C, C, R, -140), [ex, ey] = polar(C, C, R, 140);
 const sweep = `M ${f(sx)} ${f(sy)} A ${R} ${R} 0 1 1 ${f(ex)} ${f(ey)}`;
 ---
-<svg class={cls} viewBox="0 0 720 720" role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : "true"}>
+<svg class={cls} viewBox="0 0 720 720" role={label ? "img" : undefined} {...(label ? i18n("aria-label", label, labelEn!) : {})} aria-hidden={label ? undefined : "true"}>
   <circle cx="360" cy="360" r="352" fill="oklch(0.82 0.13 85)" opacity="0.035"></circle>
   <circle cx="360" cy="360" r={R} fill="none" stroke="oklch(0.82 0.13 85)" stroke-width="2"></circle>
   {variant === "hero" && (

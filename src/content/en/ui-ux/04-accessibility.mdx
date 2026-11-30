@@ -1,0 +1,102 @@
+---
+title: "Accessibility"
+description: "The structure and new criteria of WCAG 2.2, EU accessibility legislation, semantic HTML and ARIA, keyboard and focus, and automated and manual testing."
+order: 4
+section: "Saavutettavuus"
+tags: ["a11y", "WCAG 2.2", "ARIA", "European Accessibility Act", "screen reader"]
+published: true
+---
+
+Accessibility means that a service can also be used with a visual, hearing, motor or cognitive disability, and with assistive technology such as a screen reader, a keyboard or voice control. This chapter covers the requirements, implementation and testing.
+
+## 4.1 WCAG 2.2
+
+<TermTooltip term="wcag" lang="en">WCAG</TermTooltip> 2.2 became a W3C Recommendation on 5 October 2023 <Reference id="wcag22-new" lang="en" />. The guidelines are organised into four principles:
+
+| Principle | Purpose | Examples |
+|---|---|---|
+| Perceivable | Information can be perceived with some sense | A text alternative for an image, captions for video, sufficient contrast |
+| Operable | Every function can be used | Keyboard operation, enough time, no flashing that causes seizures |
+| Understandable | Content and operation are understandable | The page language marked, predictable navigation, explanations of errors |
+| Robust | Assistive technology interprets the content correctly | The name, role and value of elements available programmatically |
+
+Every success criterion has level A, AA or AAA. Legislation and this site use level AA, which includes the A and AA criteria.
+
+WCAG 2.2 added nine criteria and removed the obsolete criterion 4.1.1 Parsing <Reference id="wcag22-new" lang="en" />. Of the new A and AA criteria:
+
+| Criterion | Level | Requirement in brief |
+|---|---|---|
+| 2.4.11 Focus Not Obscured (Minimum) | AA | A fixed header or footer must not cover the focused element entirely |
+| 2.5.7 Dragging Movements | AA | A function done by dragging can also be done with single pointer actions |
+| 2.5.8 Target Size (Minimum) | AA | A pointer target of at least 24 × 24 CSS pixels or enough spacing |
+| 3.2.6 Consistent Help | A | If help or contact details repeat on several pages, they are in the same order relative to the other content |
+| 3.3.7 Redundant Entry | A | The same information is not asked again in the same process |
+| 3.3.8 Accessible Authentication (Minimum) | AA | Signing in does not require a memory task without an alternative |
+
+## 4.2 Legislation in the EU
+
+- The **Web Accessibility Directive** (EU) 2016/2102 covers public sector websites and mobile applications <Reference id="eu-wad" lang="en" />.
+- The **European Accessibility Act** ((EU) 2019/882) covers certain products and services, including e-commerce, banking services, e-books, passenger transport services, computers and smartphones <Reference id="eu-eaa" lang="en" />. Its requirements apply from 28 June 2025, and microenterprises providing services are excluded from the service requirements <Reference id="eu-eaa-text" lang="en" />.
+- **EN 301 549** is the European standard used to demonstrate that the directives' requirements are met. Its version 3.2.1 refers to WCAG 2.1 levels A and AA for web content and also contains requirements that WCAG does not have <Reference id="ec-en301549" lang="en" />.
+
+The standard is therefore not the same as the directive: the directive obliges, and the standard tells how compliance with the obligation can be demonstrated.
+
+## 4.3 The most common errors
+
+WebAIM analyses the home pages of the million most popular websites every year with an automated tool. In the February 2026 data, 95.9% of home pages had detectable WCAG 2 errors, on average 56.1 errors per page <Reference id="webaim-million" lang="en" />:
+
+| Error | Share of home pages |
+|---|---|
+| Low text contrast | 83.9% |
+| Image missing a text alternative | 53.1% |
+| Form field missing a label | 51.0% |
+| Empty link | 46.3% |
+| Empty button | 30.6% |
+| Page language not set | 13.5% |
+
+All six are fixed with HTML and CSS without any special technology.
+
+## 4.4 Semantic HTML and ARIA
+
+A native HTML element brings its role, keyboard operation and state with it. `<button>` is focusable, activates with Enter and Space and tells a screen reader that it is a button. `<div onclick>` does none of these.
+
+```html
+<!-- Bad: no focus, no keyboard, no role -->
+<div class="btn" onclick="send()">Send</div>
+
+<!-- Good -->
+<button type="submit">Send</button>
+```
+
+ARIA adds roles and states when HTML has no suitable element, for example for tabs. The first rule of ARIA use is: if a native HTML element or attribute already has the semantics and behaviour you need, use it <Reference id="using-aria" lang="en" />. ARIA changes only what assistive technology hears, not how the element behaves: `role="button"` does not make an element focusable or add Enter handling.
+
+The structure of the page is visible to assistive technology as landmarks and headings. Use the elements `<header>`, `<nav>`, `<main>` and `<footer>` and heading levels in order, so that a screen reader user can jump straight to the part they want.
+
+## 4.5 Keyboard and focus
+
+- **Every function with the keyboard** (2.1.1, A). Test the page with only the Tab, Shift+Tab, Enter, Space, arrow and Esc keys.
+- **Visible focus** (2.4.7, AA). Do not remove the focus outline (`outline: none`) without a replacement style. `:focus-visible` shows the outline for keyboard use but usually not on a mouse click.
+- **Focus is not hidden** (2.4.11, AA). A fixed header can cover the focused element. `scroll-padding-top` leaves room for the header when scrolling.
+- **Logical order** (2.4.3, A). Focus moves in the same order as the content is read. A positive `tabindex` value breaks the order.
+
+<AccessibilityLab lang="en" />
+
+## 4.6 Testing
+
+**Automated testing**, such as axe-core, Lighthouse and WAVE, finds errors that a machine can detect, for example missing names and low contrast. It cannot judge whether a text alternative is apt or whether the focus order makes sense. This site runs axe-core on every page in both the desktop and mobile view before release.
+
+**Manual testing** complements automated testing:
+
+1. Use the page with only the keyboard.
+2. Listen to the page with a screen reader: NVDA on Windows, VoiceOver on macOS and iOS or TalkBack on Android.
+3. Enlarge the text to 200% and narrow the window to 320 CSS pixels (1.4.4 and 1.4.10).
+4. Turn on the operating system's "reduce motion" setting and high contrast.
+
+## Pitfalls
+
+- **ARIA as a fix.** `role="button"` on a div is still a div without keyboard operation. Use the `<button>` element.
+- **Removing the focus outline.** A keyboard user cannot see where they are.
+- **An automated test as the only test.** A clean axe report does not mean an accessible page.
+- **Accessibility at the end.** Fixing a finished component library costs more than building it right from the start.
+
+<ChapterQuiz chapterSlug="04-accessibility" lang="en" />

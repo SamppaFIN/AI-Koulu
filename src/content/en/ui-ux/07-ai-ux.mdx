@@ -1,0 +1,63 @@
+---
+title: "AI in the user interface"
+description: "The 18 guidelines for human–AI interaction, the basic parts of a conversational interface, generative UI and transparency requirements."
+order: 7
+section: "AI ja UI/UX"
+tags: ["AI UX", "conversational interface", "generative UI", "MCP Apps", "transparency"]
+published: true
+---
+
+A user interface that uses a language model differs from an ordinary one in three ways. The same request can produce a different answer, the answer can be wrong, and the answer takes from seconds to minutes. The interface has to tell the user this and give them the means to correct and control the result.
+
+## 7.1 Guidelines for human–AI interaction
+
+Amershi et al. compiled 18 guidelines for user interfaces that include AI and tested them with 49 designers on 20 products <Reference id="amershi2019" lang="en" />. The guidelines are grouped into four phases: initially, during interaction, when wrong and over time. A selection of the guidelines and their implementation in a language model application:
+
+| Guideline | Implementation in a language model application |
+|---|---|
+| G1 Make clear what the system can do | The start view says what the assistant is meant for and what not |
+| G2 Make clear how well it can do it | A note that the answer can be wrong, and sources to check |
+| G9 Support efficient correction | Editing the question, regenerating the answer and an editable result |
+| G10 Scope services when in doubt | A clarifying question for an unclear request instead of guessing |
+| G11 Make clear why the system did what it did | Visible sources and tool calls |
+| G16 Convey the consequences of user actions | Before approval, show what the action does and where |
+| G17 Provide global controls | Memory, history and data-use settings in one place |
+| G18 Notify users about changes | Say when the model or its behaviour changes |
+
+## 7.2 The basic parts of a conversational interface
+
+**Streaming and stopping.** The answer is shown as it is generated, so the first feedback comes within a second (chapter 3). A stop button gives the user control when the answer goes in the wrong direction. Streaming is awkward for a screen reader: if the whole answer area is an `aria-live` region, the screen reader may try to read every update. One approach is to announce with a status message when the answer is ready and let the user read it at their own pace.
+
+<StreamingDemo lang="en" />
+
+**Sources.** When the answer is based on retrieved material (chapter 5 in the AI section), the source of each claim is shown as a link. The source makes an error detectable.
+
+**Tool calls and approval.** When the assistant uses tools, the user sees which tool is called and with which inputs. The MCP specification recommends showing the inputs before the call and confirming sensitive operations <Reference id="mcp-tools" lang="en" />. The approval dialog states the consequence of the action in plain language ("Sends an email to …"), not just the tool's name.
+
+**Error states.** A truncated answer, a refusal and a service error are shown as separate states with an explanation. A truncated answer is not shown as complete, nor an empty answer as a success (chapter 4 in the AI section).
+
+**Editing and branches.** The user can edit an earlier question or ask for a new answer. If the application keeps the old versions, the user can go back to a better one.
+
+## 7.3 Generative UI
+
+In a generative UI the model produces a user interface as its answer, not just text: a table, a form, a chart or a whole interactive view. There are two ways:
+
+1. **The model chooses from ready-made components.** The model returns structured output (chapter 4 in the AI section), for example `{ "component": "table", "rows": […] }`, and the application renders its own tested component. The look and accessibility stay under the application's control.
+2. **The model writes the interface code.** The model produces HTML and JavaScript that run in isolation. In the MCP Apps extension the server provides the interface as a `ui://` resource, the host shows it in a sandboxed iframe, and they communicate with JSON-RPC over the `postMessage` channel <Reference id="mcp-apps" lang="en" />.
+
+In November 2025 Google Research presented a generative UI in which Gemini 3 Pro designs and codes its own interactive view for each prompt. Raters preferred these views to ordinary text answers when the time taken to generate them was not considered, but pages made by experts were still rated best. The researchers mentioned as limitations that generating a view can take a minute or more and that the results sometimes contain errors <Reference id="google-genui" lang="en" />.
+
+An interface written by the model has not been tested before the user sees it. Its accessibility, contrast and keyboard operation therefore cannot be guaranteed the way they can for a ready-made component. Composing from ready-made components is the safer default, and freely generated code is run in isolation.
+
+## 7.4 Transparency
+
+Under Article 50 of the EU AI Act, users are told that they are interacting with an AI unless it is obvious, and synthetic content is marked in a machine-readable way <Reference id="aiact-art50" lang="en" />. The obligations and their timeline are covered in chapter 13 of the AI section. From a usability point of view the same information answers guidelines G1 and G2: users know what they are dealing with and how much they can trust the result.
+
+## Pitfalls
+
+- **A confident tone, no sources.** The user cannot judge when the answer is wrong.
+- **Approval without the consequence.** "Allow the tool send_email?" does not say what will happen. State the recipient and the content.
+- **Streaming to a screen reader as is.** Every update is read or interrupts the previous one. Announce completion.
+- **Generated UI without isolation or checks.** Run the code in isolation and prefer ready-made components.
+
+<ChapterQuiz chapterSlug="07-ai-ux" lang="en" />

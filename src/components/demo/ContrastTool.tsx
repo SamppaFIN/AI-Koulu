@@ -24,8 +24,14 @@ const PRESETS = [
   { name: "Harmaa & harmaa", text: "#666666", bg: "#f0f0f0" },
   { name: "Valkoinen & tumma", text: "#ffffff", bg: "#1a1a2e" },
 ];
+const PRESETS_EN = ["Black & white", "Brand & white", "Black & yellow", "Grey & grey", "White & dark"];
+const TEXT = {
+  fi: { title: "🎨 Värikontrastityökalu (WCAG 2.2)", sample: "Esimerkkiteksti", sampleLong: "Tämä on esimerkki tekstistä tällä kontrastilla", text: "Tekstin väri", textA: "Valitse tekstin väri", bg: "Taustan väri", bgA: "Valitse taustan väri", ratio: "Kontrastisuhde (WCAG 2.2):", presets: "Esiasetukset" },
+  en: { title: "🎨 Colour contrast tool (WCAG 2.2)", sample: "Sample text", sampleLong: "This is sample text at this contrast", text: "Text colour", textA: "Choose the text colour", bg: "Background colour", bgA: "Choose the background colour", ratio: "Contrast ratio (WCAG 2.2):", presets: "Presets" },
+};
 
-export default function ContrastTool() {
+export default function ContrastTool({ lang = "fi" }: { lang?: "fi" | "en" }) {
+  const L = TEXT[lang], en = lang === "en";
   const [textColor, setTextColor] = useState("#000000");
   const [bgColor, setBgColor] = useState("#ffffff");
 
@@ -48,7 +54,7 @@ export default function ContrastTool() {
       }}
     >
       <p style={{ fontWeight: 600, marginBottom: "0.75rem" }}>
-        🎨 Värikontrastityökalu (APCA)
+        {L.title}
       </p>
 
       {/* Esikatselu */}
@@ -65,10 +71,10 @@ export default function ContrastTool() {
         }}
       >
         <p style={{ fontSize: "1.3rem", fontWeight: 700, margin: "0 0 0.25rem 0" }}>
-          Esimerkkiteksti
+          {L.sample}
         </p>
         <p style={{ fontSize: "0.9rem", margin: 0, opacity: 0.8 }}>
-          Tämä on esimerkki tekstistä tällä kontrastilla
+          {L.sampleLong}
         </p>
       </div>
 
@@ -76,14 +82,14 @@ export default function ContrastTool() {
       <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", marginBottom: "1rem" }}>
         <div style={{ flex: 1, minWidth: "150px" }}>
           <label style={{ fontSize: "0.85rem", fontWeight: 600, display: "block", marginBottom: "0.25rem" }}>
-            Tekstin väri
+            {L.text}
           </label>
           <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
             <input
               type="color"
               value={textColor}
               onChange={(e) => setTextColor(e.target.value)}
-              aria-label="Valitse tekstin väri"
+              aria-label={L.textA}
               style={{ width: "3rem", height: "2.5rem", border: "none", borderRadius: "4px", cursor: "pointer" }}
             />
             <span style={{ fontSize: "0.85rem", fontFamily: "var(--font-mono)" }}>{textColor}</span>
@@ -91,14 +97,14 @@ export default function ContrastTool() {
         </div>
         <div style={{ flex: 1, minWidth: "150px" }}>
           <label style={{ fontSize: "0.85rem", fontWeight: 600, display: "block", marginBottom: "0.25rem" }}>
-            Taustan väri
+            {L.bg}
           </label>
           <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
             <input
               type="color"
               value={bgColor}
               onChange={(e) => setBgColor(e.target.value)}
-              aria-label="Valitse taustan väri"
+              aria-label={L.bgA}
               style={{ width: "3rem", height: "2.5rem", border: "none", borderRadius: "4px", cursor: "pointer" }}
             />
             <span style={{ fontSize: "0.85rem", fontFamily: "var(--font-mono)" }}>{bgColor}</span>
@@ -117,9 +123,9 @@ export default function ContrastTool() {
         }}
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.5rem" }}>
-          <span style={{ fontWeight: 600 }}>Kontrastisuhde (WCAG 2.2):</span>
+          <span style={{ fontWeight: 600 }}>{L.ratio}</span>
           <span style={{ fontWeight: 700, fontSize: "1.3rem", color: wcag.pass ? "var(--color-success)" : "var(--color-error)" }}>
-            {contrast.toFixed(2).replace(".", ",")}:1
+            {en ? contrast.toFixed(2) : contrast.toFixed(2).replace(".", ",")}:1
           </span>
         </div>
         <div style={{ display: "flex", gap: "0.5rem" }}>
@@ -153,10 +159,10 @@ export default function ContrastTool() {
       {/* Esiasetukset */}
       <div>
         <p style={{ fontSize: "0.85rem", fontWeight: 600, marginBottom: "0.5rem" }}>
-          Esiasetukset
+          {L.presets}
         </p>
         <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-          {PRESETS.map((preset) => (
+          {PRESETS.map((preset, pi) => (
             <button
               key={preset.name}
               onClick={() => setPreset(preset.text, preset.bg)}
@@ -170,7 +176,7 @@ export default function ContrastTool() {
                 color: "var(--color-text-secondary)",
               }}
             >
-              {preset.name}
+              {en ? PRESETS_EN[pi] : preset.name}
             </button>
           ))}
         </div>

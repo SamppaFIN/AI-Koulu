@@ -22,8 +22,23 @@ const ALL_ISSUES: Issue[] = [
   { id: "missing-alt", label: "Puuttuva alt-teksti", description: "Kuvalla ei ole alt-tekstiä", found: false },
 ];
 
-export default function AccessibilityLab() {
-  const [issues, setIssues] = useState<Issue[]>(ALL_ISSUES);
+const ISSUES_EN: Record<string, [string, string]> = {
+  "missing-label": ["Missing label", "The email field has no aria-label and no visible label"],
+  "low-contrast": ["Poor contrast", "The error message's pink text on a light background is hard to read"],
+  "no-focus": ["Missing focus indicator", "The Send button shows no focus ring"],
+  "empty-button": ["Empty button", "The close button has only an X with no aria-label"],
+  "missing-alt": ["Missing alt text", "The image has no alt text"],
+};
+const TEXT = {
+  fi: { title: "♿ Saavutettavuuslabra", intro: (n: number) => `Löydä ${n} saavutettavuusongelmaa lomakkeesta. Klikkaa ongelmaa löydettyäsi sen.`, name: "Nimi", namePh: "Syötä nimesi", email: "Sähköposti", err: "Virhe: täytä kaikki kentät", send: "Lähetä",
+    closeT: "Sulje (tahallaan ilman aria-labelia)", found: (a: number, b: number) => `Löydetyt ongelmat: ${a}/${b}`, all: "🎉 Kaikki ongelmat löydetty!", click: "Klikkaa löydettyäsi tämän ongelman", hint: (on: boolean) => (on ? "Piilota vihje" : "Näytä vihje"), hintL: "Vihje:", hintT: "Tutki labelit, kontrastit, focus-tyylit, painikkeiden saavutettavuus ja kuvien alt-tekstit." },
+  en: { title: "♿ Accessibility lab", intro: (n: number) => `Find ${n} accessibility problems in the form. Click a problem once you have found it.`, name: "Name", namePh: "Enter your name", email: "Email", err: "Error: fill in all fields", send: "Send",
+    closeT: "Close (deliberately without aria-label)", found: (a: number, b: number) => `Problems found: ${a}/${b}`, all: "🎉 All problems found!", click: "Click once you have found this problem", hint: (on: boolean) => (on ? "Hide hint" : "Show hint"), hintL: "Hint:", hintT: "Check the labels, contrast, focus styles, button accessibility and image alt texts." },
+};
+
+export default function AccessibilityLab({ lang = "fi" }: { lang?: "fi" | "en" }) {
+  const L = TEXT[lang];
+  const [issues, setIssues] = useState<Issue[]>(lang === "en" ? ALL_ISSUES.map((i) => ({ ...i, label: ISSUES_EN[i.id][0], description: ISSUES_EN[i.id][1] })) : ALL_ISSUES);
   const [foundCount, setFoundCount] = useState(0);
   const [showHint, setShowHint] = useState(false);
   const [name, setName] = useState("");
@@ -56,10 +71,10 @@ export default function AccessibilityLab() {
       }}
     >
       <p style={{ fontWeight: 600, marginBottom: "0.25rem" }}>
-        ♿ Saavutettavuuslabra
+        {L.title}
       </p>
       <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", marginBottom: "1rem" }}>
-        Löydä {total} saavutettavuusongelmaa lomakkeesta. Klikkaa ongelmaa löydettyäsi sen.
+        {L.intro(total)}
       </p>
 
       <div style={{ display: "flex", gap: "1.5rem", flexWrap: "wrap" }}>
@@ -76,12 +91,12 @@ export default function AccessibilityLab() {
           >
             {/* BUGBUG: puuttuu label, vain placeholder */}
             <div style={{ marginBottom: "1rem" }}>
-              <p style={{ fontSize: "0.8rem", fontWeight: 600, marginBottom: "0.25rem" }}>Nimi</p>
+              <p style={{ fontSize: "0.8rem", fontWeight: 600, marginBottom: "0.25rem" }}>{L.name}</p>
               <input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Syötä nimesi"
+                placeholder={L.namePh}
                 style={{
                   width: "100%",
                   padding: "0.6rem",
@@ -100,7 +115,7 @@ export default function AccessibilityLab() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="Sähköposti"
+                placeholder={L.email}
                 style={{
                   width: "100%",
                   padding: "0.6rem",
@@ -125,7 +140,7 @@ export default function AccessibilityLab() {
                   marginBottom: "0.75rem",
                 }}
               >
-                Virhe: täytä kaikki kentät
+                {L.err}
               </p>
             )}
 
@@ -146,7 +161,7 @@ export default function AccessibilityLab() {
               }}
               onFocus={(e) => (e.target.style.outline = "none")}
             >
-              Lähetä
+              {L.send}
             </button>
           </form>
 
@@ -167,7 +182,7 @@ export default function AccessibilityLab() {
                 fontSize: "1.2rem",
                 padding: "0.25rem 0.5rem",
               }}
-              title="Sulje (tahallaan ilman aria-labelia)"
+              title={L.closeT}
             >
               ✕
             </button>
@@ -177,7 +192,7 @@ export default function AccessibilityLab() {
         {/* Ongelmalista */}
         <div style={{ flex: 1, minWidth: "250px" }}>
           <p style={{ fontSize: "0.9rem", fontWeight: 600, marginBottom: "0.5rem" }}>
-            Löydetyt ongelmat: {found}/{total}
+            {L.found(found, total)}
           </p>
 
           <div
@@ -190,7 +205,7 @@ export default function AccessibilityLab() {
             }}
           >
             <p style={{ fontWeight: 600, margin: 0, color: "var(--color-success)" }}>
-              🎉 Kaikki ongelmat löydetty!
+              {L.all}
             </p>
           </div>
 
@@ -224,7 +239,7 @@ export default function AccessibilityLab() {
                     {issue.label}
                   </span>
                   <span style={{ fontSize: "0.8rem", color: "var(--color-text-muted)" }}>
-                    {issue.found ? issue.description : "Klikkaa löydettyäsi tämän ongelman"}
+                    {issue.found ? issue.description : L.click}
                   </span>
                 </div>
               </button>
@@ -246,13 +261,13 @@ export default function AccessibilityLab() {
                 color: "var(--color-text-secondary)",
               }}
             >
-              {showHint ? "Piilota vihje" : "Näytä vihje"}
+              {L.hint(showHint)}
             </button>
           )}
 
           {showHint && (
             <div style={{ marginTop: "0.5rem", fontSize: "0.8rem", color: "var(--color-accent)", background: "color-mix(in oklab, var(--color-accent) 8%, var(--color-bg))", borderRadius: "6px", padding: "0.5rem 0.75rem" }}>
-              <strong>Vihje:</strong> Tutki labelit, kontrastit, focus-tyylit, painikkeiden saavutettavuus ja kuvien alt-tekstit.
+              <strong>{L.hintL}</strong> {L.hintT}
             </div>
           )}
 

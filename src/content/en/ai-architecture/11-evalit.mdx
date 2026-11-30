@@ -1,0 +1,102 @@
+---
+title: "Evals and quality measurement"
+description: "How to measure the quality of a model's and an agent's work: tasks and graders, a language model as a grader, pass@k and pass^k, sample size, regression evals and reading transcripts."
+order: 11
+section: "Agentit"
+part: 3
+tags: ["eval", "pass@k", "LLM-as-a-judge", "regression", "benchmark"]
+---
+
+An <TermTooltip term="eval" lang="en">eval</TermTooltip> is a repeatable test that measures whether a model or agent does what it should. A language model's output varies from call to call, so a single successful try proves little. Without an eval, every change to a prompt, model or tool is a guess: you do not know whether it improved something or broke something else.
+
+## 11.1 Concepts
+
+Anthropic's article on agent evals uses these terms <Reference id="anthropic-evals" lang="en" />:
+
+| Term | Meaning |
+|---|---|
+| Task | One test with defined inputs and success criteria |
+| Trial | One run. A task is run several times, because the result varies |
+| Grader | Logic that scores some part of a run. A task can have several graders |
+| Transcript | The full record of a trial: outputs, tool calls, reasoning and intermediate results |
+| Outcome | The state of the environment when the trial ends |
+
+The difference between outcome and transcript matters. In a booking agent's eval it is not enough that the agent *says* it booked the appointment. The grader checks whether the booking really is in the database <Reference id="anthropic-evals" lang="en" />.
+
+## 11.2 Graders
+
+| Grader | Examples | Strengths | Weaknesses |
+|---|---|---|---|
+| Code | String comparison, unit tests, static analysis, checking tool calls | Fast, cheap, objective and repeatable | Rejects even correct answers that differ from the expected format; unsuitable for subjective tasks |
+| Language model | A rubric, natural-language assertions, pairwise comparison, comparison with a reference solution | Flexible, scales, suits open-ended answers | Not deterministic, more expensive, must be calibrated against human judgements |
+| Human | Expert review, spot checks, A/B tests | The best quality, expert judgement | Expensive and slow |
+
+The table is based on Anthropic's article <Reference id="anthropic-evals" lang="en" />. Use a code grader whenever success can be checked programmatically (the tests in chapter 10 are exactly that). A language model grader suits open-ended answers, and human judgements are used to check that the language model grader works.
+
+## 11.3 A language model as a grader
+
+A language model as a grader (LLM-as-a-judge) gets the task, the answer and grading instructions and returns a grade. Zheng et al. measured that strong language model graders, such as GPT-4, agreed with humans in over 80% of cases. That is the same level as the agreement between two humans. The same study found three biases and limited reasoning ability <Reference id="zheng2023" lang="en" />:
+
+| Bias | What happens | Countermeasure |
+|---|---|---|
+| Position | The grader favours an answer by its position, for example the one shown first | Grade the pair in both orders and accept only a consistent result |
+| Verbosity | The grader favours the longer answer | Write criteria that do not reward length, and check the relation between length and score |
+| Self-preference | The grader favours answers produced by its own model | Use a different model as the grader than the one being graded, or calibrate with human judgements |
+
+The countermeasures are practices derived from the mechanism of each bias. The surest check is always the same: grade some of the tasks with humans too and compare the results.
+
+## 11.4 Randomness: several trials
+
+Because the result varies, a task is run several times and the result is condensed into a metric. The choice depends on what is required of the product <Reference id="anthropic-evals" lang="en" />.
+
+**pass@k** is the probability that at least one of *k* trials succeeds. It grows as *k* grows and suits cases where one success is enough, for example when a developer picks the best of several suggestions. Chen et al. gave an unbiased estimate: generate *n* ≥ *k* answers for a task, count the correct ones *c* and average over the tasks <Reference id="chen2021" lang="en" />:
+
+<div class="formula">pass@k = 1 − C(n − c, k) / C(n, k)</div>
+
+**pass^k** is the probability that *all k* trials succeed. It shrinks as *k* grows and suits a customer-facing agent that has to work every time. If the trials are independent and a single trial succeeds with probability *p*:
+
+<div class="formula">pass^k = pᵏ,   for example 0.75³ ≈ 0.42</div>
+
+An agent that succeeds in 75% of trials therefore succeeds three times in a row with a probability of only about 42% <Reference id="anthropic-evals" lang="en" />.
+
+<PassKChart lang="en" />
+
+## 11.5 Tasks and sample size
+
+An eval does not have to be large to start. Anthropic considers 20–50 simple tasks collected from real failures a good start. Tasks come from manual checks, bug tracking and the customer support queue <Reference id="anthropic-evals" lang="en" />. A good task meets two conditions:
+
+- **Unambiguous:** two experts would independently reach the same verdict on whether an answer passes.
+- **Solvable:** the task has a reference solution that passes every grader. It proves that the task is solvable and the graders are set up correctly.
+
+If a task's pass rate is 0% over many trials, the fault is usually in the task, not the agent <Reference id="anthropic-evals" lang="en" />.
+
+A small eval is imprecise, however. The standard error of the pass rate *p* with *n* tasks is:
+
+<div class="formula">SE = √( p · (1 − p) / n )</div>
+
+Example: 40 of 50 tasks pass, so *p* = 0.8 and SE = √(0.8 · 0.2 / 50) ≈ 0.057. The approximately 95% confidence interval is ±1.96 · SE ≈ ±11 percentage points. A difference of five percentage points between two prompt versions therefore proves nothing yet with 50 tasks. Add tasks or trials before you decide on the basis of a small difference.
+
+## 11.6 Capability and regression evals
+
+- A **capability eval** asks what the agent can do. Its pass rate should be low at first, so that there is room for improvement.
+- A **regression eval** asks whether the agent can still do what it could before. It should be close to 100%, and it reveals regressions.
+
+When the tasks of a capability eval start to pass, they can be moved to the regression set <Reference id="anthropic-evals" lang="en" />. An eval **saturates** when the agent solves every solvable task. A 100% eval still tracks regressions but no longer tells you about improvements, so harder tasks are needed in its place <Reference id="anthropic-evals" lang="en" />.
+
+The same applies to public benchmarks. They also leak: public tasks and their solutions can end up in the models' training data. SWE-bench Verified was dropped from OpenAI's reporting in February 2026 partly for this reason (chapter 10) <Reference id="openai-swebench-retire" lang="en" />. Your own eval of your own tasks is therefore a more reliable basis for decisions than a public leaderboard.
+
+## 11.7 Read the transcripts
+
+You cannot know whether a grader works without reading the transcripts and grades of many trials. Reading reveals whether a failure was the agent's mistake or whether the grader rejected a valid solution. The reason for a failure should be clear: the reader has to see what went wrong <Reference id="anthropic-evals" lang="en" />.
+
+In practice: after every eval round, read at least a few failed and a few passed transcripts. The passed ones reveal a grader's overly loose conditions, the failed ones overly strict ones.
+
+## Pitfalls
+
+- **Measuring the answer, not the outcome.** The agent's own report of its work is not evidence. Check the state of the environment.
+- **One trial per task.** A single pass or fail is weak evidence, because the result varies.
+- **An uncalibrated language model grader.** If the grader has not been compared with human judgements, you do not know whether it measures the right thing.
+- **Tuning the prompt on the test set.** If you improve the prompt with the same tasks you measure with, the result improves on them but not necessarily elsewhere. Keep a separate test set that you do not use for tuning (compare chapter 6).
+- **Too small a difference on too small a set.** Calculate the standard error before you declare a winner.
+
+<ChapterQuiz chapterSlug="11-evalit" lang="en" />

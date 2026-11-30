@@ -1,7 +1,8 @@
 ---
-// Vertaus arkiseen asiaan. Otsikon voi antaa, oletus on "Vertaus".
-interface Props { title?: string }
-const raw = Astro.props.title ?? "Vertaus";
+// Vertaus arkiseen asiaan. Otsikon voi antaa, oletus on "Vertaus" (englanniksi "Analogy").
+import type { Lang } from "../../lib/i18n";
+interface Props { title?: string; lang?: Lang }
+const raw = Astro.props.title ?? (Astro.props.lang === "en" ? "Analogy" : "Vertaus");
 // Vanhoissa luvuissa otsikon alussa on emoji; se jätetään pois
 const title = raw.replace(/^[\p{Extended_Pictographic}️\s]+/u, "");
 ---

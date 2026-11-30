@@ -50,8 +50,9 @@ const COLORS = [
   "oklch(0.55 0.2 300 / 0.2)",
 ];
 
-export default function TokenizerDemo() {
-  const [input, setInput] = useState("Moikka maailma!");
+export default function TokenizerDemo({ lang = "fi" }: { lang?: "fi" | "en" }) {
+  const en = lang === "en";
+  const [input, setInput] = useState(en ? "Hello world!" : "Moikka maailma!");
   const tokens = simulateTokenize(input);
 
   return (
@@ -65,14 +66,14 @@ export default function TokenizerDemo() {
       }}
     >
       <p style={{ fontWeight: 600, marginBottom: "0.75rem" }}>
-        🔤 Tokenisaattori
+        🔤 {en ? "Tokenizer" : "Tokenisaattori"}
       </p>
 
       <input
         type="text"
         value={input}
         onChange={(e) => setInput(e.target.value)}
-        aria-label="Syötä tekstiä tokenisoitavaksi"
+        aria-label={en ? "Enter text to tokenize" : "Syötä tekstiä tokenisoitavaksi"}
         style={{
           width: "100%",
           padding: "0.75rem",
@@ -98,7 +99,7 @@ export default function TokenizerDemo() {
           border: "1px solid var(--color-border)",
         }}
         role="region"
-        aria-label="Tokenit"
+        aria-label={en ? "Tokens" : "Tokenit"}
       >
         {tokens.map((token, i) => (
           <span
@@ -136,11 +137,8 @@ export default function TokenizerDemo() {
           color: "var(--color-text-muted)",
         }}
       >
-        {tokens.length} token{tokens.length !== 1 ? "ia" : "i"}
-        {" — "}
-        kukin pala on värikoodattu ja merkitty ID-numerolla.
-        {" "}
-        <em>Tämä on yksinkertaistettu simulaatio.</em>
+        {en ? <>{tokens.length} token{tokens.length !== 1 ? "s" : ""}{" — "}each piece is colour-coded and labelled with an ID number.{" "}<em>This is a simplified simulation.</em></>
+          : <>{tokens.length} token{tokens.length !== 1 ? "ia" : "i"}{" — "}kukin pala on värikoodattu ja merkitty ID-numerolla.{" "}<em>Tämä on yksinkertaistettu simulaatio.</em></>}
       </p>
     </div>
   );

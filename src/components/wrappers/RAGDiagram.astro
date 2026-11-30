@@ -1,23 +1,44 @@
 ---
 import Flow from "../diagrams/Flow.astro";
+// Englanninkielinen MDX antaa lang="en"
+const en = Astro.props.lang === "en";
 ---
 <div data-attn="fig:RAGDiagram">
-  <Flow
-    caption="RAG-putki. Indeksointi tehdään etukäteen ja kysely jokaisella kysymyksellä. Kysymys ja palat upotetaan samaan vektoriavaruuteen, jotta niiden etäisyyttä voi verrata."
-    lanes={[
-      { title: "Indeksointi (etukäteen)", steps: [
-        { title: "Dokumentit", text: "Lähdetekstit, esimerkiksi ohjeet tai tiketit", kind: "data" },
-        { title: "Pilkkominen", text: "Teksti jaetaan paloiksi (chunk)" },
-        { title: "Upotus", text: "Upotusmalli muuttaa jokaisen palan vektoriksi" },
-        { title: "Vektori-indeksi", text: "Vektorit ja palat tallennetaan haettaviksi", kind: "store" },
-      ] },
-      { title: "Kysely (jokaisella kysymyksellä)", steps: [
-        { title: "Kysymys", text: "Käyttäjän viesti", kind: "data" },
-        { title: "Kysymyksen upotus", text: "Kysymys vektoriksi samaan avaruuteen kuin palat" },
-        { title: "Haku", text: "Lähimmät palat indeksistä (top-k)", kind: "store" },
-        { title: "Kontekstin muodostus", text: "Palat lisätään kehotteeseen" },
-        { title: "Kielimalli vastaa", text: "Malli muodostaa vastauksen haettujen palojen avulla", kind: "model" },
-      ] },
-    ]}
-  />
+  {en
+    ? <Flow
+      caption="The RAG pipeline. Indexing is done in advance and the query on every question. The question and the chunks are embedded in the same vector space so that their distance can be compared."
+      lanes={[
+        { title: "Indexing (in advance)", steps: [
+          { title: "Documents", text: "Source texts, for example guidelines or tickets", kind: "data" },
+          { title: "Chunking", text: "The text is split into pieces (chunks)" },
+          { title: "Embedding", text: "An embedding model turns each chunk into a vector" },
+          { title: "Vector index", text: "The vectors and chunks are stored for retrieval", kind: "store" },
+        ] },
+        { title: "Query (on every question)", steps: [
+          { title: "Question", text: "The user's message", kind: "data" },
+          { title: "Question embedding", text: "The question as a vector in the same space as the chunks" },
+          { title: "Retrieval", text: "The nearest chunks from the index (top-k)", kind: "store" },
+          { title: "Building the context", text: "The chunks are added to the prompt" },
+          { title: "The language model answers", text: "The model forms the answer with the help of the retrieved chunks", kind: "model" },
+        ] },
+      ]}
+    />
+    : <Flow
+      caption="RAG-putki. Indeksointi tehdään etukäteen ja kysely jokaisella kysymyksellä. Kysymys ja palat upotetaan samaan vektoriavaruuteen, jotta niiden etäisyyttä voi verrata."
+      lanes={[
+        { title: "Indeksointi (etukäteen)", steps: [
+          { title: "Dokumentit", text: "Lähdetekstit, esimerkiksi ohjeet tai tiketit", kind: "data" },
+          { title: "Pilkkominen", text: "Teksti jaetaan paloiksi (chunk)" },
+          { title: "Upotus", text: "Upotusmalli muuttaa jokaisen palan vektoriksi" },
+          { title: "Vektori-indeksi", text: "Vektorit ja palat tallennetaan haettaviksi", kind: "store" },
+        ] },
+        { title: "Kysely (jokaisella kysymyksellä)", steps: [
+          { title: "Kysymys", text: "Käyttäjän viesti", kind: "data" },
+          { title: "Kysymyksen upotus", text: "Kysymys vektoriksi samaan avaruuteen kuin palat" },
+          { title: "Haku", text: "Lähimmät palat indeksistä (top-k)", kind: "store" },
+          { title: "Kontekstin muodostus", text: "Palat lisätään kehotteeseen" },
+          { title: "Kielimalli vastaa", text: "Malli muodostaa vastauksen haettujen palojen avulla", kind: "model" },
+        ] },
+      ]}
+    />}
 </div>

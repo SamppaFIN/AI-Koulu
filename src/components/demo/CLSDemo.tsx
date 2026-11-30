@@ -7,7 +7,8 @@ import { useState, useRef } from "react";
  * jossa kuvan latautuminen myöhässä työntää sisältöä.
  */
 
-export default function CLSDemo() {
+export default function CLSDemo({ lang = "fi" }: { lang?: "fi" | "en" }) {
+  const en = lang === "en";
   const [showImage, setShowImage] = useState(false);
   const [shiftCount, setShiftCount] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -40,10 +41,10 @@ export default function CLSDemo() {
       }}
     >
       <p style={{ fontWeight: 600, marginBottom: "0.25rem" }}>
-        📐 CLS-virheen visualisointi
+        📐 {en ? "Visualising a CLS problem" : "CLS-virheen visualisointi"}
       </p>
       <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", marginBottom: "1rem" }}>
-        Klikkaa "Lisää kuva" nähdäksesi layout-shiftin vaikutuksen
+        {en ? "Click \"Add image\" to see the effect of a layout shift" : "Klikkaa \"Lisää kuva\" nähdäksesi layout-shiftin vaikutuksen"}
       </p>
 
       <div
@@ -101,9 +102,9 @@ export default function CLSDemo() {
             }}
           >
             {isAnimating ? (
-              <span>⚠️ Latautui myöhässä! Työnsi sisältöä alas</span>
+              <span>{en ? "⚠️ Loaded late! Pushed the content down" : "⚠️ Latautui myöhässä! Työnsi sisältöä alas"}</span>
             ) : (
-              <span>🖼️ Kuva ladattu</span>
+              <span>{en ? "🖼️ Image loaded" : "🖼️ Kuva ladattu"}</span>
             )}
           </div>
         </div>
@@ -125,7 +126,7 @@ export default function CLSDemo() {
             cursor: "pointer",
           }}
         >
-          {showImage ? "Lisää toinen kuva" : "Lisää kuva"}
+          {showImage ? (en ? "Add another image" : "Lisää toinen kuva") : en ? "Add image" : "Lisää kuva"}
         </button>
         <button
           onClick={reset}
@@ -138,14 +139,14 @@ export default function CLSDemo() {
             cursor: "pointer",
           }}
         >
-          Nollaa
+          {en ? "Reset" : "Nollaa"}
         </button>
         <div style={{ marginLeft: "auto", textAlign: "right" }}>
           <p style={{ margin: 0, fontWeight: 700, color: isAnimating ? "var(--color-error)" : "var(--color-text-muted)" }}>
-            CLS-pisteet: {(shiftCount * 0.25).toFixed(2)}
+            {en ? "CLS score" : "CLS-pisteet"}: {(shiftCount * 0.25).toFixed(2)}
           </p>
           <p style={{ margin: 0, fontSize: "0.75rem", color: "var(--color-text-muted)" }}>
-            Tavoite: &lt; 0.1
+            {en ? "Target" : "Tavoite"}: &lt; 0.1
           </p>
         </div>
       </div>

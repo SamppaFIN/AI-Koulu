@@ -1,12 +1,15 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import PartList from "../../components/site/PartList.astro";
+import T from "../../components/site/T.astro";
+import { chapters } from "../../lib/chapters";
+const n = (await chapters("ai-architecture")).length;
 ---
-<Layout title="AI-arkkitehtuurit" nav="ai">
+<Layout title="AI-arkkitehtuurit" titleEn="AI architectures" nav="ai">
   <div class="chapter-head"><div class="wrap">
-    <p class="eyebrow">16 lukua neljässä osassa</p>
-    <h1>AI-arkkitehtuurit</h1>
-    <p class="lead">Mallista sovellukseen, agenttiin ja tuotantoon. Luvut 1–3 ovat pohja muille.</p>
+    <p class="eyebrow"><T fi={`${n} lukua neljässä osassa`} en={`${n} chapters in four parts`} /></p>
+    <h1><T fi="AI-arkkitehtuurit" en="AI architectures" /></h1>
+    <p class="lead"><T fi="Mallista sovellukseen, agenttiin ja tuotantoon. Luvut 1–3 ovat pohja muille." en="From the model to the application, the agent and production. Chapters 1–3 are the foundation for the rest." /></p>
   </div></div>
   <div class="wrap" style="padding-block: 32px 96px" data-attn="parts"><PartList /></div>
 </Layout>

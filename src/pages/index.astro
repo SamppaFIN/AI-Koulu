@@ -3,6 +3,9 @@ import Layout from "../layouts/Layout.astro";
 import Astrolabe from "../components/site/Astrolabe.astro";
 import TechTag from "../components/site/TechTag.astro";
 import PartList from "../components/site/PartList.astro";
+import UxList from "../components/site/UxList.astro";
+import T from "../components/site/T.astro";
+import { i18n } from "../lib/i18n";
 import { chapters } from "../lib/chapters";
 import { CONCEPTS } from "../data/aikakehae";
 import { url } from "../lib/url";
@@ -10,26 +13,26 @@ import { url } from "../lib/url";
 const ux = await chapters("ui-ux");
 const ai = await chapters("ai-architecture", { drafts: true });
 ---
-<Layout title="Etusivu">
+<Layout title="Etusivu" titleEn="Home">
   <section class="hero" aria-labelledby="h-hero" data-attn="hero">
     <div class="hero-art"><Astrolabe /></div>
     <div class="wrap hero-inner">
       <div class="hero-card">
-        <p class="eyebrow">Tekoälyjärjestelmien arkkitehtuuri · tilanne 11/2026</p>
+        <p class="eyebrow"><T fi="Tekoälyjärjestelmien arkkitehtuuri · tilanne 11/2026" en="Architecture of AI systems · as of 11/2026" /></p>
         <h1 id="h-hero">AI-Koulu</h1>
-        <p class="lead">Kielimallit, konteksti, RAG, agentit ja niiden käyttöliittymät insinööriopiskelijalle: miten ne toimivat, mitä ne maksavat ja miten niitä testataan.</p>
+        <p class="lead"><T fi="Kielimallit, konteksti, RAG, agentit ja niiden käyttöliittymät insinööriopiskelijalle: miten ne toimivat, mitä ne maksavat ja miten niitä testataan." en="Language models, context, RAG, agents and their user interfaces for engineering students: how they work, what they cost and how to test them." /></p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href={url(`ai-architecture/${ai[0].id}/`)}>Aloita luvusta 1</a>
-          <a class="btn" href="#osat">Lukujärjestys</a>
+          <a class="btn btn-primary" href={url(`ai-architecture/${ai[0].id}/`)}><T fi="Aloita luvusta 1" en="Start with chapter 1" /></a>
+          <a class="btn" href="#osat"><T fi="Lukujärjestys" en="Reading order" /></a>
         </div>
         <a class="continue" href={url("")}>
-          <span class="muted" style="font-size: 0.875rem">Jatka siitä, mihin jäit</span>
+          <span class="muted" style="font-size: 0.875rem"><T fi="Jatka siitä, mihin jäit" en="Continue where you left off" /></span>
           <span class="continue-title" style="font-weight: 700"></span>
-          <progress value="0" max="1" aria-label="Luettujen lukujen määrä"></progress>
+          <progress value="0" max="1" {...i18n("aria-label", "Luettujen lukujen määrä", "Number of chapters read")}></progress>
           <span class="continue-count muted" style="font-size: 0.875rem"></span>
         </a>
       </div>
-      <div class="hero-foot"><TechTag id="hero" label="astrolabi ja WebGL" /></div>
+      <div class="hero-foot"><TechTag id="hero" label="astrolabi ja WebGL" labelEn="astrolabe and WebGL" /></div>
     </div>
   </section>
 
@@ -38,11 +41,11 @@ const ai = await chapters("ai-architecture", { drafts: true });
       <canvas class="scape" data-scape="glyphs" aria-hidden="true"></canvas>
       <div class="sec-head">
         <div>
-          <p class="eyebrow">{ai.length} lukua neljässä osassa</p>
-          <h2 id="h-osat">AI-arkkitehtuurit</h2>
-          <p class="muted" style="max-width: 62ch">Osat etenevät mallista sovellukseen, agenttiin ja tuotantoon. Luvut etenevät määritelmästä mekanismiin ja esimerkkiin, ja aikasidonnaisten väitteiden lähteet on merkitty.</p>
+          <p class="eyebrow"><T fi={`${ai.length} lukua neljässä osassa`} en={`${ai.length} chapters in four parts`} /></p>
+          <h2 id="h-osat"><T fi="AI-arkkitehtuurit" en="AI architectures" /></h2>
+          <p class="muted" style="max-width: 62ch"><T fi="Osat etenevät mallista sovellukseen, agenttiin ja tuotantoon. Luvut etenevät määritelmästä mekanismiin ja esimerkkiin, ja aikasidonnaisten väitteiden lähteet on merkitty." en="The parts progress from the model to the application, the agent and production. Each chapter moves from definition to mechanism and example, and time-sensitive claims have their sources marked." /></p>
         </div>
-        <TechTag id="glyphs" label="kirjaimet hajoavat tokeneiksi" />
+        <TechTag id="glyphs" label="kirjaimet hajoavat tokeneiksi" labelEn="letters break into tokens" />
       </div>
       <PartList />
     </section>
@@ -51,19 +54,12 @@ const ai = await chapters("ai-architecture", { drafts: true });
       <div class="scape-colonnade" aria-hidden="true"></div>
       <div class="sec-head">
         <div>
-          <p class="eyebrow">{ux.length} lukua</p>
-          <h2 id="h-uiux">UI/UX-käytännöt</h2>
+          <p class="eyebrow"><T fi={`${ux.length} lukua`} en={`${ux.length} chapters`} /></p>
+          <h2 id="h-uiux"><T fi="UI/UX-käytännöt" en="UI/UX practices" /></h2>
         </div>
-        <TechTag id="colonnade" label="pylväikkö clip-pathilla" />
+        <TechTag id="colonnade" label="pylväikkö clip-pathilla" labelEn="colonnade with clip-path" />
       </div>
-      <ol class="ux-list">
-        {ux.map((c) => (
-          <li><a href={url(`ui-ux/${c.id}/`)} data-path={`ui-ux/${c.id}/`} data-attn={`ch:ui-ux/${c.id}`}>
-            <span class="n">{c.data.order}</span>
-            <span class="t"><span style="font-weight: 700">{c.data.title}</span><small>{c.data.description}</small></span>
-          </a></li>
-        ))}
-      </ol>
+      <UxList />
     </section>
 
     <section class="sec wrap" aria-labelledby="h-kehae" data-attn="kehae">
@@ -71,14 +67,14 @@ const ai = await chapters("ai-architecture", { drafts: true });
       <div class="kehae-teaser">
         <div>
           <p class="eyebrow">1950–2026</p>
-          <h2 id="h-kehae">Tekoälyn aikakehä</h2>
-          <p class="muted" style="max-width: 60ch">{CONCEPTS.length} käsitettä julkaisuvuoden mukaan Turingin testistä vuoden 2026 adaptiiviseen päättelyyn. Jokaisesta pääsee lukuun, jossa se opetetaan.</p>
+          <h2 id="h-kehae"><T fi="Tekoälyn aikakehä" en="The AI time dial" /></h2>
+          <p class="muted" style="max-width: 60ch"><T fi={`${CONCEPTS.length} käsitettä julkaisuvuoden mukaan Turingin testistä vuoden 2026 adaptiiviseen päättelyyn. Jokaisesta pääsee lukuun, jossa se opetetaan.`} en={`${CONCEPTS.length} concepts by year of publication, from the Turing test to the adaptive reasoning of 2026. Each one links to the chapter that teaches it.`} /></p>
           <div class="chip-row" style="align-items: center">
-            <a class="btn" href={url("aikakehae/")}>Avaa aikakehä</a>
-            <TechTag id="sweep" label="@property-pyyhkäisy" />
+            <a class="btn" href={url("aikakehae/")}><T fi="Avaa aikakehä" en="Open the time dial" /></a>
+            <TechTag id="sweep" label="@property-pyyhkäisy" labelEn="@property sweep" />
           </div>
         </div>
-        <Astrolabe variant="mini" label={`Pienoiskuva aikakehästä: ${CONCEPTS.length} käsitettä neljällä renkaalla`} />
+        <Astrolabe variant="mini" label={`Pienoiskuva aikakehästä: ${CONCEPTS.length} käsitettä neljällä renkaalla`} labelEn={`Miniature of the time dial: ${CONCEPTS.length} concepts on four rings`} />
       </div>
     </section>
 
@@ -86,17 +82,17 @@ const ai = await chapters("ai-architecture", { drafts: true });
       <canvas class="scape" data-scape="flow" aria-hidden="true"></canvas>
       <div class="sec-head">
         <div>
-          <h2 id="h-sanasto">Sanasto ja haku</h2>
-          <p class="muted" style="max-width: 60ch">Sanaston termit ovat samat kuin luvuissa. Luvun tekstissä termin määritelmä aukeaa osoittimella tai fokuksella.</p>
+          <h2 id="h-sanasto"><T fi="Sanasto ja haku" en="Glossary and search" /></h2>
+          <p class="muted" style="max-width: 60ch"><T fi="Sanaston termit ovat samat kuin luvuissa. Luvun tekstissä termin määritelmä aukeaa osoittimella tai fokuksella." en="The glossary terms are the same as in the chapters. In a chapter, a term's definition opens on pointer or focus." /></p>
         </div>
-        <TechTag id="flow" label="virtauskenttä" />
+        <TechTag id="flow" label="virtauskenttä" labelEn="flow field" />
       </div>
       <form class="ask-form" action={url("haku/")} method="get" style="max-width: 560px">
-        <label for="home-q" class="visually-hidden">Hae luvuista ja sanastosta</label>
-        <input id="home-q" name="q" type="search" placeholder="esim. kompaktointi" />
-        <button class="btn btn-primary" type="submit">Hae</button>
+        <label for="home-q" class="visually-hidden"><T fi="Hae luvuista ja sanastosta" en="Search the chapters and the glossary" /></label>
+        <input id="home-q" name="q" type="search" {...i18n("placeholder", "esim. kompaktointi", "e.g. compaction")} />
+        <button class="btn btn-primary" type="submit"><T fi="Hae" en="Search" /></button>
       </form>
-      <p style="margin-top: 14px"><a href={url("sanasto/")}>Koko sanasto</a></p>
+      <p style="margin-top: 14px"><a href={url("sanasto/")}><T fi="Koko sanasto" en="Full glossary" /></a></p>
     </section>
   </div>
 </Layout>

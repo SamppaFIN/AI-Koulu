@@ -1,0 +1,19 @@
+---
+// UI/UX-luvut numeroituna listana (etusivu ja UI/UX-sisällys)
+import T from "./T.astro";
+import { chapters, english } from "../../lib/chapters";
+import { url } from "../../lib/url";
+const ux = await chapters("ui-ux");
+const en = await english("ui-ux");
+---
+<ol class="ux-list">
+  {ux.map((c) => {
+    const e = en.get(c.id) ?? c;
+    return (
+      <li><a href={url(`ui-ux/${c.id}/`)} data-path={`ui-ux/${c.id}/`} data-attn={`ch:ui-ux/${c.id}`}>
+        <span class="n">{c.data.order}</span>
+        <span class="t"><span style="font-weight: 700"><T fi={c.data.title} en={e.data.title} /></span><small><T fi={c.data.description} en={e.data.description} /></small></span>
+      </a></li>
+    );
+  })}
+</ol>

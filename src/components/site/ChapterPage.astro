@@ -3,7 +3,9 @@
 import Layout from "../../layouts/Layout.astro";
 import TechTag from "./TechTag.astro";
 import { render } from "astro:content";
-import { chapters, demosOf, refsOf, type Chapter, type Coll } from "../../lib/chapters";
+import { chapters, demosOf, english, refsOf, type Chapter, type Coll } from "../../lib/chapters";
+import { i18n, PART_EN, refIn } from "../../lib/i18n";
+import T from "./T.astro";
 import { url } from "../../lib/url";
 import refs from "../../data/references.json";
 import quizzes from "../../data/quizzes.json";
@@ -50,56 +52,77 @@ import BotGraphDiagram from "../wrappers/BotGraphDiagram.astro";
 
 interface Props { chapter: Chapter; coll: Coll }
 const { chapter, coll } = Astro.props;
+const enMap = await english(coll);
+const en = enMap.get(chapter.id);
 const { Content, headings } = await render(chapter);
+// Englanninkielinen sisältö renderöidään samalle sivulle; otsikoiden id:t alkavat "en-" (src/lib/en-heading-ids.ts)
+const enR = en ? await render(en) : undefined;
 const all = await chapters(coll);
 const i = all.findIndex((c) => c.id === chapter.id), prev = all[i - 1], next = all[i + 1];
+const enOf = (c: Chapter) => enMap.get(c.id) ?? c;
 const path = `${coll}/${chapter.id}/`;
-const sources = refsOf(chapter).map((id) => (refs as { id: string; authors: string; title: string; year: number; venue: string; url: string }[]).find((r) => r.id === id)).filter(Boolean);
+type Ref = { id: string; authors: string; title: string; year: number; venue: string; url: string };
+const sources = refsOf(chapter).map((id) => (refs as Ref[]).find((r) => r.id === id)).filter((r): r is Ref => Boolean(r));
 const quizCount = (quizzes as { chapterSlug: string }[]).filter((q) => q.chapterSlug === chapter.id).length;
 const demos = demosOf(chapter);
-const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const tocOf = (hs: { depth: number; slug: string; text: string }[]) => hs.filter((h) => h.depth === 2 || h.depth === 3);
+const toc = tocOf(headings), tocEn = enR ? tocOf(enR.headings) : [];
+const parts = toc.filter((h) => h.depth === 2).length;
+const n = chapter.data.order, title = chapter.data.title, titleEn = (en ?? chapter).data.title;
 const partLabel = coll === "ai-architecture" ? `AI-arkkitehtuurit · ${chapter.data.section}` : "UI/UX-käytännöt";
+const partLabelEn = coll === "ai-architecture" ? `AI architectures · ${PART_EN[chapter.data.section ?? ""] ?? chapter.data.section}` : "UI/UX practices";
 const components = { Callout, AnalogyBox, WhyItMatters, Reference, Diagram, TermTooltip, TokenizerDemo, ContextDemo, RAGPlayground, AgentSimulation, MultimodalComparison, ChapterQuiz, RAGDiagram, TransformerDiagram, AgentWorkflowDiagram, McpDiagram, CodingAgentDiagram, AutonomousHarnessDiagram, HicksLawGame, ContrastTool, CLSDemo, AccessibilityLab, SkeletonStudio, CostCalculator, ToolCallStepper, LoraCalculator, IntegrationGraph, VerifyLoop, PassKChart, KvCacheCalculator, BackoffSimulator, ArchitecturePicker, ChainReliability, ProblemDiscovery, ContainerQueryDemo, StreamingDemo, SusCalculator, TokenPipeline, BotLoopSimulator, BotGraphDiagram };
+const EnContent = enR?.Content;
 ---
-<Layout title={chapter.data.title} description={chapter.data.description} nav={coll === "ai-architecture" ? "ai" : "ux"}>
-  <div class="chapter-head" data-chapter={path} data-title={`Luku ${chapter.data.order} · ${chapter.data.title}`} data-attn={`ch:${coll}/${chapter.id}`}>
+<Layout title={title} titleEn={titleEn} description={chapter.data.description} descriptionEn={(en ?? chapter).data.description} nav={coll === "ai-architecture" ? "ai" : "ux"}>
+  <div class="chapter-head" data-chapter={path} data-title={`Luku ${n} · ${title}`} data-title-en={`Chapter ${n} · ${titleEn}`} data-attn={`ch:${coll}/${chapter.id}`}>
     <div class="wrap">
-      <nav class="crumbs" aria-label="Murupolku">
-        <a href={url("")}>AI-Koulu</a><span aria-hidden="true">/</span><a href={url(`${coll}/`)}>{partLabel}</a><span aria-hidden="true">/</span><span aria-current="page">Luku {chapter.data.order}</span>
+      <nav class="crumbs" {...i18n("aria-label", "Murupolku", "Breadcrumb")}>
+        <a href={url("")}>AI-Koulu</a><span aria-hidden="true">/</span><a href={url(`${coll}/`)}><T fi={partLabel} en={partLabelEn} /></a><span aria-hidden="true">/</span><span aria-current="page"><T fi={`Luku ${n}`} en={`Chapter ${n}`} /></span>
       </nav>
-      <p class="eyebrow" style="color: var(--gold)">Luku {chapter.data.order}</p>
-      <h1>{chapter.data.title}</h1>
-      <p class="lead">{chapter.data.description}</p>
+      <p class="eyebrow" style="color: var(--gold)"><T fi={`Luku ${n}`} en={`Chapter ${n}`} /></p>
+      <h1><T fi={title} en={titleEn} /></h1>
+      <p class="lead"><T fi={chapter.data.description} en={(en ?? chapter).data.description} /></p>
       <div class="chip-row">
-        {coll === "ai-architecture" && <span class="chip">Tilanne 11/2026</span>}
-        {toc.filter((h) => h.depth === 2).length > 1 && <span class="chip">{toc.filter((h) => h.depth === 2).length} osaa</span>}
-        {demos.map((d) => <span class="chip chip-gold">Demo: {d}</span>)}
-        {quizCount > 0 && <span class="chip">Visa · {quizCount} kysymystä</span>}
+        {coll === "ai-architecture" && <span class="chip"><T fi="Tilanne 11/2026" en="As of 11/2026" /></span>}
+        {parts > 1 && <span class="chip"><T fi={`${parts} osaa`} en={`${parts} parts`} /></span>}
+        {demos.map((d) => <span class="chip chip-gold"><T fi={`Demo: ${d.fi}`} en={`Demo: ${d.en}`} /></span>)}
+        {quizCount > 0 && <span class="chip"><T fi={`Visa · ${quizCount} kysymystä`} en={`Quiz · ${quizCount} questions`} /></span>}
       </div>
     </div>
   </div>
   <div class="wrap chapter-body">
     {toc.length > 0 && (
-      <details class="toc-wrap" open>
+      <details class="toc-wrap" open data-l={EnContent ? "fi" : undefined}>
         <summary class="eyebrow">Tässä luvussa</summary>
         <nav class="toc" aria-label="Luvun osat">
           {toc.map((h) => <a href={`#${h.slug}`} class={h.depth === 3 ? "l3" : undefined}>{h.text}</a>)}
         </nav>
       </details>
     )}
+    {tocEn.length > 0 && (
+      <details class="toc-wrap" open data-l="en" lang="en">
+        <summary class="eyebrow">In this chapter</summary>
+        <nav class="toc" aria-label="Chapter sections">
+          {tocEn.map((h) => <a href={`#${h.slug}`} class={h.depth === 3 ? "l3" : undefined}>{h.text}</a>)}
+        </nav>
+      </details>
+    )}
     <article class="chapter-article">
-      <div class="mdx"><Content components={components} /></div>
+      <div class="mdx" data-l={EnContent ? "fi" : undefined} lang="fi"><Content components={components} /></div>
+      {EnContent && <div class="mdx" data-l="en" lang="en"><EnContent components={components} /></div>}
       {sources.length > 0 && (
         <section class="sources" aria-labelledby="h-sources">
-          <h2 id="h-sources" style="font-size: 1.25rem; font-family: var(--font-body)">Lähteet</h2>
-          <ol>{sources.map((r) => <li>{r!.authors} {r!.year}. <a href={r!.url}>{r!.title}</a>. {r!.venue}.</li>)}</ol>
+          <h2 id="h-sources" style="font-size: 1.25rem; font-family: var(--font-body)"><T fi="Lähteet" en="Sources" /></h2>
+          <ol data-l="fi">{sources.map((r) => <li>{r.authors} {r.year}. <a href={r.url}>{r.title}</a>. {r.venue}.</li>)}</ol>
+          <ol data-l="en" lang="en">{sources.map((r) => refIn(r, "en")).map((r) => <li>{r.authors} {r.year}. <a href={r.url}>{r.title}</a>. {r.venue}.</li>)}</ol>
         </section>
       )}
-      <nav class="pager" aria-label="Luvusta toiseen">
-        {prev ? <a href={url(`${coll}/${prev.id}/`)}><small>Edellinen</small>Luku {prev.data.order} · {prev.data.title}</a> : <span></span>}
-        {next ? <a class="next" href={url(`${coll}/${next.id}/`)}><small>Seuraava</small>Luku {next.data.order} · {next.data.title}</a> : <a class="next" href={url(`${coll}/`)}><small>Osio valmis</small>Takaisin sisällykseen</a>}
+      <nav class="pager" {...i18n("aria-label", "Luvusta toiseen", "Between chapters")}>
+        {prev ? <a href={url(`${coll}/${prev.id}/`)}><small><T fi="Edellinen" en="Previous" /></small><T fi={`Luku ${prev.data.order} · ${prev.data.title}`} en={`Chapter ${prev.data.order} · ${enOf(prev).data.title}`} /></a> : <span></span>}
+        {next ? <a class="next" href={url(`${coll}/${next.id}/`)}><small><T fi="Seuraava" en="Next" /></small><T fi={`Luku ${next.data.order} · ${next.data.title}`} en={`Chapter ${next.data.order} · ${enOf(next).data.title}`} /></a> : <a class="next" href={url(`${coll}/`)}><small><T fi="Osio valmis" en="Section complete" /></small><T fi="Takaisin sisällykseen" en="Back to contents" /></a>}
       </nav>
-      <p style="margin-top: 24px"><TechTag id="crew" label="insinöörit" /></p>
+      <p style="margin-top: 24px"><TechTag id="crew" label="insinöörit" labelEn="the engineers" /></p>
     </article>
   </div>
 </Layout>

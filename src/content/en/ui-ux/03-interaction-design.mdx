@@ -1,0 +1,101 @@
+---
+title: "Interaction design"
+description: "Norman's concepts, Nielsen's heuristics, Hick's and Fitts's laws, the limits of response times, and forms, notifications and modals with the requirements of WCAG 2.2."
+order: 3
+section: "Vuorovaikutussuunnittelu"
+tags: ["IxD", "Fitts's law", "Hick's law", "heuristics", "forms"]
+published: true
+---
+
+Interaction design deals with what the user *does*: how they find a function, start it, get feedback and correct an error. This chapter gives the concepts with which a design can be justified and two laws with which it can be calculated.
+
+## 3.1 Norman's concepts
+
+Norman describes interaction with a few concepts <Reference id="norman2013" lang="en" />:
+
+- **Affordance:** what can be done with an object or element.
+- **Signifier:** how the user sees what can be done. A button's shape and text are signifiers.
+- **Mapping:** the relationship between a control and its effect, for example a slider that moves in the same direction as the value grows.
+- **Feedback:** the system immediately says that the action was received and what happened.
+- **Constraints:** invalid actions are prevented in advance, for example a date picker in which a past date cannot be chosen.
+
+## 3.2 Nielsen's heuristics
+
+Nielsen's ten heuristics from 1994 are the most common checklist for an expert review <Reference id="nielsen1994" lang="en" />:
+
+1. Visibility of system status
+2. Match between the system and the real world
+3. User control and freedom
+4. Consistency and standards
+5. Error prevention
+6. Recognition rather than recall
+7. Flexibility and efficiency of use
+8. Aesthetic and minimalist design
+9. Help users recognise, diagnose and recover from errors
+10. Help and documentation
+
+A heuristic review finds obvious problems quickly, but it does not replace a test with real users (chapter 1).
+
+## 3.3 Hick's and Fitts's laws
+
+**Hick's law** describes how choice time grows with the number of options *n*. Because the time grows logarithmically, doubling the options adds a constant amount of time rather than doubling it <Reference id="hick1952" lang="en" />:
+
+<div class="formula">T = b · log₂(n + 1)</div>
+
+In Hick's experiments the participants knew the options and reacted to them. If the user first has to read the options one at a time, reading also takes time for each option, and the logarithmic model is no longer enough. A long menu should therefore be grouped and ordered predictably, for example alphabetically.
+
+<HicksLawGame lang="en" />
+
+**Fitts's law** describes the duration of a pointing movement when the target's distance is *D* and its width in the direction of movement *W*. The most common form is MacKenzie's Shannon formulation <Reference id="fitts1954" lang="en" /> <Reference id="mackenzie1992" lang="en" />:
+
+<div class="formula">MT = a + b · log₂(D / W + 1)</div>
+
+The argument of the logarithm is the index of difficulty in bits. The consequences: a large, nearby target is fast to hit, and a target at the edge of the screen has practically infinite width with a mouse, because the pointer stops at the edge. On a touch screen a small target increases errors. At level AA, WCAG 2.2 requires a pointer target to be at least 24 × 24 CSS pixels or small targets to be far enough apart <Reference id="wcag-target-size" lang="en" />.
+
+## 3.4 Response times
+
+Nielsen compiled three limits based on the research of Miller (1968) and Card et al. (1991) <Reference id="nielsen1993" lang="en" />:
+
+| Limit | Experience | Consequence for design |
+|---|---|---|
+| 0.1 s | The action feels instantaneous | Showing the result is enough |
+| 1 s | The flow of thought is not interrupted, though the delay is noticed | Separate feedback is usually not needed |
+| 10 s | Attention still stays on the task | For longer delays, show when the work will be done so that the user can do something else meanwhile |
+
+A language model's response often takes seconds (chapter 12 in the AI section). Streaming keeps the first feedback within the first second even if the whole response takes longer.
+
+## 3.5 Forms
+
+The most important form requirements of WCAG 2.2 <Reference id="w3c2023" lang="en" />:
+
+| Criterion | Level | Requirement |
+|---|---|---|
+| 3.3.1 Error Identification | A | An invalid field is identified and the error is described in text |
+| 3.3.2 Labels or Instructions | A | Every field has a name or instruction |
+| 3.3.3 Error Suggestion | AA | If the correction is known, it is suggested |
+| 3.3.7 Redundant Entry | A | Information already given in the same process is not asked again but is filled in or available to select |
+| 3.3.8 Accessible Authentication (Minimum) | AA | Signing in does not require a memory task, such as remembering a password, without an alternative. Pasting a password and password managers are allowed |
+
+The last two are new in WCAG 2.2 <Reference id="wcag22-new" lang="en" />. In the implementation the field's name belongs in a `<label>` element. A placeholder disappears while typing and therefore does not replace the name.
+
+```html
+<label for="email">Email</label>
+<input id="email" type="email" autocomplete="email"
+       aria-invalid="true" aria-describedby="email-error">
+<p id="email-error">The address is missing the @ sign.</p>
+```
+
+## 3.6 Notifications and modals
+
+- A **status message** (for example "Saved") does not move focus, but a screen reader must announce it. WCAG 4.1.3 Status Messages (AA) requires this, and it is implemented, for example, with a `role="status"` region <Reference id="w3c2023" lang="en" />.
+- A **self-dismissing notification** must not be the only place where important information appears: the user may be a slow reader or looking elsewhere. Errors stay visible until they are fixed.
+- A **modal** interrupts work, so it is reserved for decisions without which the user cannot continue. The `<dialog>` element and the `showModal()` method make the rest of the page inert and close the window with the Esc key without custom code <Reference id="mdn-dialog" lang="en" />. When the window is closed, focus returns to the element it was opened from.
+
+## Pitfalls
+
+- **No feedback.** A button that does not react at once gets pressed again. Show the state in under 0.1 seconds.
+- **A placeholder instead of a name.** The name disappears when the user starts typing.
+- **Small touch targets side by side.** Check 24 × 24 px or enough spacing.
+- **A modal for a notification.** A notification that requires no decision must not block work.
+
+<ChapterQuiz chapterSlug="03-interaction-design" lang="en" />

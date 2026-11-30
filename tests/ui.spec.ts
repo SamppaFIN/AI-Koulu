@@ -7,9 +7,10 @@ const state = (page: Page) => page.evaluate(() => (window as unknown as { aiKoul
 const ready = (page: Page) => page.waitForFunction(() => (window as any).aiKoulu?.ready === true);
 const isMobile = (page: Page) => page.viewportSize()!.width < 760;
 // React-saareke (client:visible) hydratoituu vasta näkyessään; klikkaus ennen sitä ei tee mitään
+// Sivulla ovat molemmat kielet, ja piilotetun kielen elementti on display: none; testit kohdistuvat näkyvään
 const hydrated = async (page: Page, sel: string) => {
-  await page.locator(sel).first().scrollIntoViewIfNeeded();
-  await page.waitForFunction((s) => { const i = document.querySelector(s)?.closest("astro-island"); return !!i && !i.hasAttribute("ssr"); }, sel);
+  await page.locator(`${sel} >> visible=true`).first().scrollIntoViewIfNeeded();
+  await page.waitForFunction((s) => { const e = [...document.querySelectorAll(s)].find((x) => x.getClientRects().length); const i = e?.closest("astro-island"); return !!i && !i.hasAttribute("ssr"); }, sel);
 };
 
 test.describe("Perusta", () => {
@@ -83,7 +84,7 @@ test.describe("Perusta", () => {
   test("vanha lukuosoite ohjautuu uuteen", async ({ page }) => {
     await page.goto("ai-architecture/02-2-rag/");
     await page.waitForURL(/\/AI-Koulu\/ai-architecture\/05-rag\/$/);
-    await expect(page.locator("h1")).toHaveText("RAG");
+    await expect.poll(() => page.locator("h1").evaluate((e) => (e as HTMLElement).innerText)).toBe("RAG");
   });
 });
 
@@ -163,7 +164,7 @@ test.describe("Insinöörit ja Kysy", () => {
   test("osoitettu kohde: hahmot siirtyvät sen kehälle ja puhuvat vasta perillä", async ({ page }) => {
     test.skip(isMobile(page), "Mobiilissa kohde valitaan vierityksestä");
     await page.goto("ai-architecture/03-kontekstin-hallinta/"); await ready(page);
-    const demo = page.locator('[data-attn="demo:konteksti"]');
+    const demo = page.locator('[data-attn="demo:konteksti"] >> visible=true');
     await demo.scrollIntoViewIfNeeded();
     const box = (await demo.boundingBox())!;
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
@@ -179,14 +180,15 @@ test.describe("Insinöörit ja Kysy", () => {
   test("mobiili: näkymän keskellä oleva kohde saa repliikit vierityksen mukana", async ({ page }) => {
     test.skip(!isMobile(page), "Vain mobiili");
     await page.goto("ai-architecture/03-kontekstin-hallinta/"); await ready(page);
-    await page.locator('[data-attn="demo:konteksti"]').evaluate((e) => e.scrollIntoView({ block: "center" }));
+    await page.locator('[data-attn="demo:konteksti"] >> visible=true').evaluate((e) => e.scrollIntoView({ block: "center" }));
     await page.waitForFunction(() => (window as any).aiKoulu.crew.line?.key === "demo:konteksti", null, { timeout: 15_000 });
   });
 
   test("luku 15: lukukohdan vinkki puhutaan, kun kohde on näkymän keskellä", async ({ page }) => {
     await page.goto("ai-architecture/15-autonomiset-agentit/"); await ready(page);
-    await page.locator('[data-attn="vinkki:tila"]').evaluate((e) => e.scrollIntoView({ block: "center" }));
-    if (!isMobile(page)) { const b = (await page.locator('[data-attn="vinkki:tila"]').boundingBox())!; await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); }
+    const tip = page.locator('[data-attn="vinkki:tila"] >> visible=true');
+    await tip.evaluate((e) => e.scrollIntoView({ block: "center" }));
+    if (!isMobile(page)) { const b = (await tip.boundingBox())!; await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); }
     await page.waitForFunction(() => (window as any).aiKoulu.crew.line?.key === "vinkki:tila", null, { timeout: 20_000 });
   });
 
@@ -243,7 +245,7 @@ test.describe("Uudet demot", () => {
   for (const [path, name, action] of DEMO_PAGES) {
     test(`${name} reagoi: /${path}`, async ({ page }) => {
       await page.goto(path);
-      const demo = page.locator(`[data-attn="demo:${name}"]`), status = demo.locator("[role=status]");
+      const demo = page.locator(`[data-attn="demo:${name}"] >> visible=true`), status = demo.locator("[role=status]");
       await hydrated(page, `[data-attn="demo:${name}"] .demo`);
       const before = await status.innerText();
       if (action === "range") { const r = demo.locator("input[type=range]").first(); await r.focus(); await page.keyboard.press("ArrowLeft"); await page.keyboard.press("ArrowLeft"); }
@@ -258,7 +260,7 @@ test.describe("Uudet demot", () => {
     for (const [path, name, text] of [["ai-architecture/02-mallimaisema/", "CostCalculator", "110 $ päivässä"], ["ai-architecture/12-infrastruktuuri/", "KvCacheCalculator", "yhteensä 26,2 Gt"], ["ui-ux/01-hcd/", "ProblemDiscovery", "84 % ongelmista"]]) {
       await page.goto(path);
       await hydrated(page, `[data-attn="demo:${name}"] .demo`);
-      await expect(page.locator(`[data-attn="demo:${name}"] [role=status]`)).toContainText(text);
+      await expect(page.locator(`[data-attn="demo:${name}"] [role=status] >> visible=true`)).toContainText(text);
     }
   });
 
@@ -284,7 +286,7 @@ test.describe("Aikakehä ja demot", () => {
   test("Kontekstidemo: vuoro kasvattaa syötettä, kehotteen muutos nollaa välimuistin", async ({ page }) => {
     await page.goto("ai-architecture/03-kontekstin-hallinta/");
     await hydrated(page, ".demo");
-    const status = page.locator(".demo [role=status]");
+    const status = page.locator(".demo [role=status] >> visible=true");
     await expect(status).toContainText("Syöte 50 % ikkunasta");
     await page.getByRole("button", { name: "Lisää keskusteluvuoro" }).click();
     await expect(status).toContainText("Syöte 58 % ikkunasta");
@@ -302,5 +304,66 @@ test.describe("Aikakehä ja demot", () => {
     await expect(page.locator(".continue")).toBeVisible();
     await expect(page.locator(".continue-title")).toHaveText("Luku 3 · Kontekstin hallinta");
     await expect(page.locator('[data-path="ai-architecture/03-kontekstin-hallinta/"] .read')).toBeVisible();
+  });
+});
+
+// Kielivalinta: sama osoite, kieli vaihtuu selaimessa ja tallentuu. Englanninkielisten otsikoiden id:t alkavat "en-".
+test.describe("Kieli", () => {
+  const en = (page: Page) => page.addInitScript(() => { try { localStorage.setItem("ai-koulu-lang", "en"); } catch {} });
+
+  test("vaihto englantiin ja takaisin: otsikko, lang-attribuutti ja välilehden nimi; valinta säilyy uudelleenlatauksessa", async ({ page }) => {
+    await page.goto("ai-architecture/03-kontekstin-hallinta/"); await ready(page);
+    // Otsikossa ovat molemmat kielet; näkyvä teksti luetaan innerTextistä
+    const h1 = () => page.locator("h1").evaluate((e) => (e as HTMLElement).innerText);
+    await expect.poll(h1).toBe("Kontekstin hallinta");
+    await page.locator("#lang-btn").click();
+    await expect.poll(h1).toBe("Context engineering");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page).toHaveTitle(/^Context engineering/);
+    await expect(page.getByRole("button", { name: /^FI\b.*switch the language to Finnish$/ })).toBeVisible();
+    await page.reload(); await ready(page);
+    await expect.poll(h1).toBe("Context engineering");
+    expect((await state(page)).lang).toBe("en");
+    await page.locator("#lang-btn").click();
+    await expect.poll(h1).toBe("Kontekstin hallinta");
+    await expect(page.locator("html")).toHaveAttribute("lang", "fi");
+  });
+
+  test("englanninkielinen sisällysluettelo osoittaa näkyviin otsikoihin, ja suomenkieliset ovat piilossa", async ({ page }) => {
+    await en(page);
+    await page.goto("ai-architecture/03-kontekstin-hallinta/"); await ready(page);
+    if (isMobile(page)) await page.locator(".toc-wrap[data-l=en] summary").click();
+    const link = page.locator(".toc-wrap[data-l=en] .toc a").first();
+    await expect(link).toHaveAttribute("href", /^#en-/);
+    const id = (await link.getAttribute("href"))!.slice(1);
+    await expect(page.locator(`[id="${id}"]`)).toBeVisible();
+    await expect(page.locator(".mdx[data-l=fi]")).toBeHidden();
+    await expect(page.locator(".mdx[data-l=en] h2").first()).toContainText("3.1 The context window");
+  });
+
+  test("demo toimii englanniksi ja muotoilee luvut englantilaisittain", async ({ page }) => {
+    await en(page);
+    await page.goto("ai-architecture/02-mallimaisema/"); await ready(page);
+    const demo = page.locator(".mdx[data-l=en] [data-attn='demo:CostCalculator']");
+    await hydrated(page, ".mdx[data-l=en] [data-attn='demo:CostCalculator'] .demo");
+    await expect(demo.locator("[role=status]")).toContainText("$110 per day");
+  });
+
+  test("Kysy vastaa englanniksi ja linkittää englanninkieliseen sanastoon; insinöörien painike vaihtaa kieltä", async ({ page }) => {
+    await en(page);
+    await page.goto(""); await ready(page);
+    await page.locator("#ask-btn").click();
+    await page.locator("#ask-chips button", { hasText: "What is compaction?" }).click();
+    const last = page.locator("#ask-log li").last();
+    await expect(last).toContainText("Context engineering");
+    await expect(page.locator("#ask-log a[href*='sanasto/#en-compaction']")).toHaveCount(1);
+    await expect(page.locator("#crew-toggle")).toHaveText(/engineers/);
+  });
+
+  test("sanaston englanninkielinen ankkuri osuu termiin", async ({ page }) => {
+    await en(page);
+    await page.goto("sanasto/#en-compaction"); await ready(page);
+    await expect(page.locator("#en-compaction h2")).toHaveText("Compaction");
+    await expect(page.locator("#en-compaction")).toBeInViewport();
   });
 });

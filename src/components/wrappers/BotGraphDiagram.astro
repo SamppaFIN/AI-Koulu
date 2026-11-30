@@ -1,17 +1,32 @@
 ---
 import Flow from "../diagrams/Flow.astro";
+// Englanninkielinen MDX antaa lang="en"
+const en = Astro.props.lang === "en";
 ---
 <div data-attn="fig:BotGraphDiagram">
-  <Flow
-    caption="Botti tilagraafina. Solmut tekevät työn, ja ehdolliset kaaret päättävät, mitä ajetaan seuraavaksi. Silmukan katkaisu on Suodata-solmusta lähtevä kaari loppuun."
-    lanes={[
-      { steps: [
-        { title: "Herätys", text: "Käyttäjän viesti, rutiinin aikataulu, tapahtuma tai toisen botin viesti", kind: "data" },
-        { title: "Suodata", text: "Onko viesti osoitettu tälle botille? Onko lähettäjä botti? Onko hyppylaskuri alle rajan? Jos ei, kaari vie loppuun.", kind: "process" },
-        { title: "Agenttisilmukka", text: "Malli ja työkalut yhden herätyksen sisällä (luku 8)", kind: "model" },
-        { title: "Hyväksyntä", text: "Ulospäin näkyvä toimi keskeyttää graafin ja odottaa ihmistä", kind: "tool" },
-        { title: "Vastaa ja tallenna", text: "Vastaus tallennetaan alkuperäisen viestin avaimella; tarkistuspiste tallentaa tilan", kind: "store" },
-      ], loop: "Vastaus voi herättää toisen botin, jolloin ketju palaa Herätys-solmuun. Ilman Suodata-solmun ehtoa graafi pyörii askelrajaan asti." },
-    ]}
-  />
+  {en
+    ? <Flow
+      caption="A bot as a state graph. The nodes do the work, and conditional edges decide what runs next. Breaking the loop is the edge from the Filter node to the end."
+      lanes={[
+        { steps: [
+          { title: "Wake-up", text: "A user message, a routine's schedule, an event or a message from another bot", kind: "data" },
+          { title: "Filter", text: "Is the message addressed to this bot? Is the sender a bot? Is the hop counter under the limit? If not, the edge leads to the end.", kind: "process" },
+          { title: "Agent loop", text: "The model and tools within one wake-up (chapter 8)", kind: "model" },
+          { title: "Approval", text: "An externally visible action interrupts the graph and waits for a human", kind: "tool" },
+          { title: "Reply and save", text: "The reply is saved under the key of the original message; a checkpoint saves the state", kind: "store" },
+        ], loop: "The reply may wake another bot, and the chain returns to the Wake-up node. Without the Filter node's condition, the graph runs until the step limit." },
+      ]}
+    />
+    : <Flow
+      caption="Botti tilagraafina. Solmut tekevät työn, ja ehdolliset kaaret päättävät, mitä ajetaan seuraavaksi. Silmukan katkaisu on Suodata-solmusta lähtevä kaari loppuun."
+      lanes={[
+        { steps: [
+          { title: "Herätys", text: "Käyttäjän viesti, rutiinin aikataulu, tapahtuma tai toisen botin viesti", kind: "data" },
+          { title: "Suodata", text: "Onko viesti osoitettu tälle botille? Onko lähettäjä botti? Onko hyppylaskuri alle rajan? Jos ei, kaari vie loppuun.", kind: "process" },
+          { title: "Agenttisilmukka", text: "Malli ja työkalut yhden herätyksen sisällä (luku 8)", kind: "model" },
+          { title: "Hyväksyntä", text: "Ulospäin näkyvä toimi keskeyttää graafin ja odottaa ihmistä", kind: "tool" },
+          { title: "Vastaa ja tallenna", text: "Vastaus tallennetaan alkuperäisen viestin avaimella; tarkistuspiste tallentaa tilan", kind: "store" },
+        ], loop: "Vastaus voi herättää toisen botin, jolloin ketju palaa Herätys-solmuun. Ilman Suodata-solmun ehtoa graafi pyörii askelrajaan asti." },
+      ]}
+    />}
 </div>

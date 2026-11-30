@@ -1,0 +1,76 @@
+---
+title: "RAG"
+description: "Retrieval before answering: chunking, embeddings, hybrid search, reranking, evaluation and the most common failure modes."
+order: 5
+section: "Rakennusmallit"
+part: 2
+tags: ["RAG", "embedding", "vector search", "BM25", "reranking", "retrieval"]
+---
+
+<TermTooltip term="rag" lang="en">RAG</TermTooltip> (Retrieval-Augmented Generation) combines retrieval and text generation: before answering, relevant pieces of text are retrieved and given to the model in the context <Reference id="lewis2020" lang="en" />. This gives the model information that is not in its training data, such as a company's own documents or things after the training cut-off. The answer can also cite its sources.
+
+## 5.1 Why retrieve when the context holds a million tokens
+
+Sometimes the whole material can be sent in the context (chapter 3). Retrieval is still often better:
+
+- **Cost and latency:** every call is paid for by input tokens (chapter 2), so sending thousands of pages with every question is expensive.
+- **Quality:** information in the middle of a long context is used less well than information at the start and end <Reference id="liu2023" lang="en" />.
+- **Freshness and permissions:** the index can be updated one document at a time, and retrieval can be limited to what the user is allowed to see.
+
+## 5.2 Indexing
+
+<RAGDiagram lang="en" />
+
+**Chunking.** Documents are split into pieces (chunks). The simplest method is a fixed length with a small overlap, so that a sentence at a chunk boundary is not cut entirely. Structure-aware chunking at headings and paragraphs keeps things that belong together in the same chunk. Chunk size is a compromise: too small a chunk loses its context, and too large a chunk dilutes the match.
+
+**Embedding.** An embedding model turns each chunk into a vector in which texts with similar meanings are close to each other. Similarity is usually measured with cosine similarity:
+
+<div class="formula">cos(a, b) = (a · b) / (‖a‖ · ‖b‖)</div>
+
+**Index.** Exact nearest-neighbour search goes through every vector, which is slow on a large dataset. Vector databases use approximate search, for example an HNSW graph, in which the search proceeds layer by layer along the nearest neighbours <Reference id="malkov2018" lang="en" />. The same capability exists both in dedicated vector databases and as extensions to ordinary databases.
+
+## 5.3 Retrieval
+
+- **Dense retrieval** compares the embeddings of the question and the chunks. For example, DPR trains separate encoders for questions and documents that produce vectors in the same space <Reference id="karpukhin2020" lang="en" />. Dense retrieval finds text with a similar meaning even when the words differ.
+- **Sparse retrieval** (for example BM25) scores chunks by shared words <Reference id="robertson2009" lang="en" />. It finds exact terms, such as product codes and names, that an embedding can lose.
+- **Hybrid search** combines both. The result sets can be merged, for example, with the rank-based RRF method, which does not require scaling the scores to the same range <Reference id="cormack2009" lang="en" />.
+- **Reranking** rescores the retrieval candidates with a more precise model that reads the question and the chunk together (a cross-encoder) <Reference id="nogueira2019" lang="en" />. It is slower, so it is used only for tens of candidates.
+
+**Contextual retrieval.** A single chunk often loses its context: the sentence "revenue grew 3%" does not say which company or which year it is about. In Anthropic's method, a language model writes a short description of each chunk's place in the document, and the description is prepended to the chunk before embedding and BM25 indexing. In the published experiments the share of hits missing from the top 20 chunks fell by 35% with contextual embeddings, by 49% when contextual BM25 was added, and by 67% when reranking was also used <Reference id="anthropic-contextual-retrieval" lang="en" />.
+
+## 5.4 Forming the answer
+
+The retrieved chunks are added to the prompt with an instruction: answer only from the given material, cite the source and say if the answer is not there. Citing the source makes the answer checkable. If nothing is found, an honest "I can't find this in the material" is better than a plausible guess.
+
+<RAGPlayground lang="en" />
+
+The playground is an illustration: its documents and retrieval are simplified, and it does not use a real embedding model.
+
+## 5.5 Evaluation
+
+Retrieval and the answer are evaluated separately, because the error can be in either.
+
+| Stage | Metric | What it tells you |
+|---|---|---|
+| Retrieval | Recall@k | Was the right chunk among the first k |
+| Retrieval | MRR | How high the first right chunk ranks |
+| Answer | Faithfulness | Is the answer based on the retrieved chunks |
+| Answer | Relevance | Does the answer address the question |
+
+The answer metrics can be computed automatically with a language model, for example with the RAGAS framework <Reference id="es2023" lang="en" />. An automatic grade is itself a metric, however, whose reliability is checked by comparing it with human judgements (chapter 11).
+
+## 5.6 Failure modes
+
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| The right information is in the material, but the answer is wrong | Retrieval did not find the chunk | Measure recall@k; try hybrid search, contextual chunks or reranking |
+| The answer mixes up different documents | The chunks have lost their context | Structure-aware chunking, metadata, contextual retrieval |
+| The answer is out of date | The index is old | Update the index when a document changes |
+| The user sees information they are not authorised to see | Retrieval ignores permissions | Filter the chunks by permissions already in retrieval |
+| The model follows an instruction hidden in a document | Indirect prompt injection | Treat retrieved text as data, not as instructions (chapter 13) |
+
+<WhyItMatters lang="en">
+  The quality of a RAG system is often decided by retrieval, not by the model. If the right chunk is not retrieved, even the best model cannot answer correctly. Measure retrieval separately before you change the model.
+</WhyItMatters>
+
+<ChapterQuiz chapterSlug="05-rag" lang="en" />
