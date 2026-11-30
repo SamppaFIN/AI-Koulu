@@ -155,7 +155,7 @@ export default function SkeletonStudio({ lang = "fi" }: { lang?: "fi" | "en" }) 
       }}
     >
       <p style={{ fontWeight: 600, marginBottom: "0.25rem" }}>
-        🦴 {en ? "Skeleton loader studio" : "Skeleton loader -studio"}
+        {en ? "Skeleton loader studio" : "Skeleton loader -studio"}
       </p>
       <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", marginBottom: "1rem" }}>
         {en ? "Compare skeleton screens and spinners at different counts and speeds" : "Vertaa skeleton-näyttöjä ja spinnereita eri määrillä ja nopeuksilla"}
@@ -247,7 +247,7 @@ export default function SkeletonStudio({ lang = "fi" }: { lang?: "fi" | "en" }) 
             cursor: "pointer",
           }}
         >
-          🔄 {en ? "Reload" : "Lataa uudelleen"}
+          {en ? "Reload" : "Lataa uudelleen"}
         </button>
       </div>
 
@@ -267,8 +267,8 @@ export default function SkeletonStudio({ lang = "fi" }: { lang?: "fi" | "en" }) 
 
       <p style={{ fontSize: "0.75rem", color: "var(--color-text-muted)", marginTop: "1rem" }}>
         {mode === "skeleton"
-          ? en ? "💡 Skeleton: shows the structure of the coming content — the user sees right away what is on its way." : "💡 Skeleton: näyttää tulevan sisällön rakenteen — käyttäjä näkee heti mitä on tulossa."
-          : en ? "💡 Spinner: says that something is happening — but the user does not know what or when." : "💡 Spinner: kertoo että jotain tapahtuu — mutta käyttäjä ei tiedä mitä tai milloin."}
+          ? en ? "Skeleton: shows the structure of the coming content — the user sees right away what is on its way." : "Skeleton: näyttää tulevan sisällön rakenteen — käyttäjä näkee heti mitä on tulossa."
+          : en ? "Spinner: says that something is happening — but the user does not know what or when." : "Spinner: kertoo että jotain tapahtuu — mutta käyttäjä ei tiedä mitä tai milloin."}
       </p>
 
       <style>{`

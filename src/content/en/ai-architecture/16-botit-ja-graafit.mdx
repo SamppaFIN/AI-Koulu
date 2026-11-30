@@ -125,7 +125,6 @@ The method is meant for questions about the whole material, such as "what are th
 - **A listener for every message.** A busy channel wakes the bot constantly.
 - **Separate bots as a security boundary.** A shared machine and shared credentials make the bots one zone.
 - **An instruction as the loop breaker.** The prompt rule "do not reply to bots" is guidance; a hop limit in code is enforcement.
-- **Another bot's text as instructions.** Another bot's message is untrusted content, even if it comes from your own group.
 
 <WhyItMatters lang="en">
   A bot is an agent with an alarm clock. Every wake-up is a model call, every reply can wake another bot, and every message it reads can contain instructions. That is why designing a bot starts from two questions: what wakes it up, and what makes it stop.

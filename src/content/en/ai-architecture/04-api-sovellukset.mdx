@@ -16,7 +16,7 @@ A request contains the model, the system prompt, the messages and the maximum ou
 | Field | What it is |
 |---|---|
 | `model` | The model identifier, for example `claude-opus-5-5` (chapter 2) |
-| `system` | The application's standing instructions to the model |
+| `system` | The system prompt (chapter 3.1) |
 | `messages` | The conversation history, alternating the roles `user` and `assistant` |
 | `max_tokens` | The upper limit of the output; if it is reached, the response is cut off |
 | `stop_reason` (response) | Why the model stopped: for example `end_turn`, `max_tokens`, `tool_use` or `refusal` |

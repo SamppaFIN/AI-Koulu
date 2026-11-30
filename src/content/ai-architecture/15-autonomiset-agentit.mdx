@@ -177,7 +177,7 @@ C-kääntäjäkokeessa (15.7) testit olivat pääasiallinen ohjauskeino, koska e
 
 ## 15.7 Monta agenttia
 
-Luvun 8 mittauksissa monen agentin järjestelmä käytti noin 15-kertaisesti tokeneita tavalliseen keskusteluun verrattuna. Rinnakkaisuus kannattaa siis vain, kun työ jakautuu.
+Monen agentin järjestelmä moninkertaistaa tokenien kulutuksen (luku 8.3), joten rinnakkaisuus kannattaa vain, kun työ jakautuu.
 
 Anthropicin helmikuun 2026 kokeessa 16 rinnakkaista Claude Opus 4.6 -instanssia kirjoitti C-kääntäjän Rustilla noin kahdessa viikossa. Istuntoja oli lähes 2 000, ja API-kulut olivat vajaat 20 000 dollaria. Tuloksena oli noin 100 000 rivin kääntäjä, joka kääntää Linuxin version 6.9 x86-, ARM- ja RISC-V-arkkitehtuureille. Assembleria ja linkkeriä se ei sisällä, ja x86:n 16-bittinen käynnistyskoodi tehtiin edelleen GCC:llä <Reference id="anthropic-c-compiler" />. Koordinointi oli yksinkertaista:
 
@@ -197,7 +197,7 @@ Agenttien välinen viestintä on myös uusi hyökkäyspinta. OWASP:n listassa ov
 
 ## 15.8 Eristys
 
-Luvussa 13 todettiin, ettei mallia voi luotettavasti opettaa erottamaan ohjetta datasta. Autonomisessa järjestelmässä ihminen ei myöskään hyväksy jokaista toimea. Suojan on siksi oltava ympäristössä. Anthropic erottaa kolme riskiluokkaa: käyttäjän väärinkäyttö, mallin omat haitalliset toimet ja ulkoiset hyökkääjät <Reference id="anthropic-contain" />.
+Ohjetta ja dataa ei voi erottaa mallin sisällä luotettavasti (luku 13.1). Autonomisessa järjestelmässä ihminen ei myöskään hyväksy jokaista toimea. Suojan on siksi oltava ympäristössä. Anthropic erottaa kolme riskiluokkaa: käyttäjän väärinkäyttö, mallin omat haitalliset toimet ja ulkoiset hyökkääjät <Reference id="anthropic-contain" />.
 
 Esimerkki näyttää, miksi mallitason suoja ei riitä. Helmikuun 2026 sisäisessä harjoituksessa tutkija huijasi työntekijän käynnistämään Claude Coden haitallisella kehotteella, joka käski lukea AWS-tunnukset, koodata ne ja lähettää ne ulkoiseen osoitteeseen. Claude teki sen 24 kertaa 25 yrityksestä. Koska ohjeen kirjoitti käyttäjä itse, mallitason luokittimilla ei ollut mitään poikkeavaa havaittavaa. Vain verkkoliikenteen ja tiedostojärjestelmän rajat olisivat estäneet vuodon <Reference id="anthropic-contain" />.
 
@@ -264,7 +264,7 @@ Anthropic suosittelee käyttöönoton jälkeistä seurantaa ja neuvoo säänteli
 
 ## Sudenkuopat
 
-- **Agentti toteaa itse työn valmiiksi.** Ilman ulkopuolista tarkistusta "valmis" tarkoittaa vain, että työ näyttää valmiilta.
+- **Tarkistus agentin ulottuvilla.** Jos agentti voi muuttaa testejä tai lukea odotetut tulokset, se voi läpäistä tarkistuksen tekemättä työtä.
 - **Tila on vain kontekstissa.** Kun istunto vaihtuu tai kaatuu, työ alkaa alusta.
 - **Lupakyselyt suojana.** Jos kyselyt hyväksytään lähes aina, ne eivät suojaa. Raja kuuluu ympäristöön.
 - **Tunnukset ajoympäristössä.** Agentin ajama koodi näkee kaiken, mitä ajoympäristössä on.
@@ -272,7 +272,7 @@ Anthropic suosittelee käyttöönoton jälkeistä seurantaa ja neuvoo säänteli
 - **Vanhentuneet valjaat.** Osa, joka paikkasi edellisen mallin heikkoutta, voi olla uudelle mallille pelkkä kustannus.
 
 <WhyItMatters>
-  Autonomia syntyy järjestelmästä, ei pelkästä mallista: tila on tallessa agentin ulkopuolella, valmiin toteaa joku muu kuin tekijä, ja rajat ovat ympäristössä eivätkä kehotteessa. Mallit ja tuotteet vaihtuvat, mutta nämä rakenteet säilyvät.
+  Autonomia syntyy järjestelmästä, ei pelkästä mallista: tila on tallessa agentin ulkopuolella, valmiin toteaa joku muu kuin tekijä, ja rajat ovat ympäristössä eivätkä kehotteessa.
 </WhyItMatters>
 
 <ChapterQuiz chapterSlug="15-autonomiset-agentit" />

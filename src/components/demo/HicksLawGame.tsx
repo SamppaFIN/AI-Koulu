@@ -15,10 +15,10 @@ interface RoundResult {
 }
 
 const TEXT = {
-  fi: { title: "🎯 Hickin laki -peli", hint: "Klikkaa oikeaa kohdetta mahdollisimman nopeasti", start: "Paina aloittaaksesi", wait: "Odota seuraavaa kierrosta...", go: "Aloita peli", next: "Valmistaudu seuraavaan...",
-    avg: "📊 Reaktioajat (keskiarvo)", opts: (n: number) => `${n} vaihtoehtoa`, runs: (n: number) => `(${n} mittausta)`, law: "Hickin laki: T = b · log₂(n + 1). Vaihtoehtojen kaksinkertaistaminen lisää aikaa vakiomäärän.", clear: "Tyhjennä tulokset" },
-  en: { title: "🎯 Hick's law game", hint: "Click the right target as fast as you can", start: "Press to start", wait: "Wait for the next round...", go: "Start the game", next: "Get ready for the next one...",
-    avg: "📊 Reaction times (average)", opts: (n: number) => `${n} options`, runs: (n: number) => `(${n} measurements)`, law: "Hick's law: T = b · log₂(n + 1). Doubling the options adds a constant amount of time.", clear: "Clear results" },
+  fi: { title: "Hickin laki -peli", hint: "Klikkaa oikeaa kohdetta mahdollisimman nopeasti", start: "Paina aloittaaksesi", wait: "Odota seuraavaa kierrosta...", go: "Aloita peli", next: "Valmistaudu seuraavaan...",
+    avg: "Reaktioajat (keskiarvo)", opts: (n: number) => `${n} vaihtoehtoa`, runs: (n: number) => `(${n} mittausta)`, law: "Hickin laki: T = b · log₂(n + 1). Vaihtoehtojen kaksinkertaistaminen lisää aikaa vakiomäärän.", clear: "Tyhjennä tulokset" },
+  en: { title: "Hick's law game", hint: "Click the right target as fast as you can", start: "Press to start", wait: "Wait for the next round...", go: "Start the game", next: "Get ready for the next one...",
+    avg: "Reaction times (average)", opts: (n: number) => `${n} options`, runs: (n: number) => `(${n} measurements)`, law: "Hick's law: T = b · log₂(n + 1). Doubling the options adds a constant amount of time.", clear: "Clear results" },
 };
 
 export default function HicksLawGame({ lang = "fi" }: { lang?: "fi" | "en" }) {

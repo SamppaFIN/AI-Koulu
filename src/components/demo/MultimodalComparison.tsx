@@ -89,7 +89,7 @@ export default function MultimodalComparison({ lang = "fi" }: { lang?: "fi" | "e
       }}
     >
       <p style={{ fontWeight: 600, marginBottom: "0.75rem" }}>
-        🖼️ {en ? "Multimodal comparison" : "Multimodaalinen vertailu"}
+        {en ? "Multimodal comparison" : "Multimodaalinen vertailu"}
       </p>
 
       <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", marginBottom: "1rem" }}>
@@ -179,7 +179,7 @@ export default function MultimodalComparison({ lang = "fi" }: { lang?: "fi" | "e
             }}
           >
             <p style={{ fontSize: "0.8rem", fontWeight: 600, marginBottom: "0.5rem", color: "var(--color-brand)" }}>
-              📝 {en ? "Description" : "Kuvaus"}
+              {en ? "Description" : "Kuvaus"}
             </p>
             <p style={{ margin: 0, lineHeight: 1.6 }}>
               {selectedImage.description}
@@ -195,7 +195,7 @@ export default function MultimodalComparison({ lang = "fi" }: { lang?: "fi" | "e
             }}
           >
             <p style={{ fontSize: "0.8rem", fontWeight: 600, marginBottom: "0.5rem", color: "var(--color-info)" }}>
-              🔍 {en ? "Analysis details" : "Analyysin yksityiskohdat"}
+              {en ? "Analysis details" : "Analyysin yksityiskohdat"}
             </p>
             <pre
               style={{

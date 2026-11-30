@@ -41,7 +41,7 @@ export default function CLSDemo({ lang = "fi" }: { lang?: "fi" | "en" }) {
       }}
     >
       <p style={{ fontWeight: 600, marginBottom: "0.25rem" }}>
-        📐 {en ? "Visualising a CLS problem" : "CLS-virheen visualisointi"}
+        {en ? "Visualising a CLS problem" : "CLS-virheen visualisointi"}
       </p>
       <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", marginBottom: "1rem" }}>
         {en ? "Click \"Add image\" to see the effect of a layout shift" : "Klikkaa \"Lisää kuva\" nähdäksesi layout-shiftin vaikutuksen"}
@@ -102,9 +102,9 @@ export default function CLSDemo({ lang = "fi" }: { lang?: "fi" | "en" }) {
             }}
           >
             {isAnimating ? (
-              <span>{en ? "⚠️ Loaded late! Pushed the content down" : "⚠️ Latautui myöhässä! Työnsi sisältöä alas"}</span>
+              <span>{en ? "Loaded late and pushed the content down" : "Latautui myöhässä ja työnsi sisältöä alas"}</span>
             ) : (
-              <span>{en ? "🖼️ Image loaded" : "🖼️ Kuva ladattu"}</span>
+              <span>{en ? "Image loaded" : "Kuva ladattu"}</span>
             )}
           </div>
         </div>

@@ -7,7 +7,7 @@ part: 3
 tags: ["MCP", "Agent Skills", "computer use", "tools", "JSON-RPC"]
 ---
 
-In chapter 4 a tool was defined directly in the API call: a name, a description and an input schema. That is enough when one application uses a few tools of its own. This chapter covers three situations where it is not enough:
+In chapter 4 a tool was defined directly in the API call with its name, description and input schema. That is enough when one application uses a few tools of its own. This chapter covers three situations where it is not enough:
 
 - **Many applications, many systems:** the same tool is wanted in several applications. The solution is a shared protocol, MCP.
 - **A multi-step way of working:** the agent needs to know how something is done, for example the house report template or the release process. The solution is a skill.
@@ -70,7 +70,7 @@ Statelessness makes a remote server easier to scale. Because a request does not 
 
 ### Extensions and governance
 
-Optional extensions are defined on top of the core protocol, and both the client and the server must support them. Examples are Tasks (long-running operations), Skills over MCP (distributing skills through MCP) and MCP Apps (interactive user interface elements in the conversation) <Reference id="mcp-spec" lang="en" />. MCP Apps was released in January 2026 as the first official extension. The server provides the interface as a `ui://` resource, and the host shows it in a sandboxed iframe <Reference id="mcp-apps" lang="en" />. Generative UI is also covered in chapter 7 of the UI/UX section.
+Optional extensions are defined on top of the core protocol, and both the client and the server must support them. Examples are Tasks (long-running operations), Skills over MCP (distributing skills through MCP) and MCP Apps (interactive user interface elements in the conversation) <Reference id="mcp-spec" lang="en" />. MCP Apps was released in January 2026 as the first official extension <Reference id="mcp-apps" lang="en" />. How it works, and generative UI in general, is covered in chapter 7.3 of the UI/UX section.
 
 In December 2025 the Linux Foundation founded the Agentic AI Foundation (AAIF). Its founding projects were Anthropic's MCP, Block's goose and OpenAI's AGENTS.md <Reference id="lf-aaif" lang="en" />. MCP is therefore no longer governed by a single company.
 

@@ -26,8 +26,8 @@ const PRESETS = [
 ];
 const PRESETS_EN = ["Black & white", "Brand & white", "Black & yellow", "Grey & grey", "White & dark"];
 const TEXT = {
-  fi: { title: "🎨 Värikontrastityökalu (WCAG 2.2)", sample: "Esimerkkiteksti", sampleLong: "Tämä on esimerkki tekstistä tällä kontrastilla", text: "Tekstin väri", textA: "Valitse tekstin väri", bg: "Taustan väri", bgA: "Valitse taustan väri", ratio: "Kontrastisuhde (WCAG 2.2):", presets: "Esiasetukset" },
-  en: { title: "🎨 Colour contrast tool (WCAG 2.2)", sample: "Sample text", sampleLong: "This is sample text at this contrast", text: "Text colour", textA: "Choose the text colour", bg: "Background colour", bgA: "Choose the background colour", ratio: "Contrast ratio (WCAG 2.2):", presets: "Presets" },
+  fi: { title: "Värikontrastityökalu (WCAG 2.2)", sample: "Esimerkkiteksti", sampleLong: "Tämä on esimerkki tekstistä tällä kontrastilla", text: "Tekstin väri", textA: "Valitse tekstin väri", bg: "Taustan väri", bgA: "Valitse taustan väri", ratio: "Kontrastisuhde (WCAG 2.2):", presets: "Esiasetukset" },
+  en: { title: "Colour contrast tool (WCAG 2.2)", sample: "Sample text", sampleLong: "This is sample text at this contrast", text: "Text colour", textA: "Choose the text colour", bg: "Background colour", bgA: "Choose the background colour", ratio: "Contrast ratio (WCAG 2.2):", presets: "Presets" },
 };
 
 export default function ContrastTool({ lang = "fi" }: { lang?: "fi" | "en" }) {

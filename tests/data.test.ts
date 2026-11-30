@@ -214,3 +214,28 @@ describe("termit", () => {
   it("suomenkielisessä sisällössä ei ole kiellettyjä termimuotoja", () => expect(hits(fi, WRONG_FI)).toEqual([]));
   it("englanninkielisessä sisällössä ei ole kiellettyjä termimuotoja", () => expect(hits(en, WRONG_EN)).toEqual([]));
 });
+
+// Toistot (issue #5): käsite selitetään yhdessä pääluvussa, ja muut luvut viittaavat siihen "(luku N)".
+// Kahdeksan sanan pätkä, joka esiintyy kahdessa luvussa, on lähes aina kopioitu selitys.
+describe("toistot", () => {
+  const chapters = (root: string) => ["ai-architecture", "ui-ux"].flatMap((dir) =>
+    fs.readdirSync(path.join(root, dir)).filter((f) => f.endsWith(".mdx")).map((f) => ({ id: `${dir}/${f.slice(0, 2)}`, text: fs.readFileSync(path.join(root, dir, f), "utf8") })));
+  const words = (s: string) => s.replace(/^---[\s\S]*?---/, "").replace(/```[\s\S]*?```/g, " ").replace(/<[^>]+>/g, " ")
+    .toLowerCase().replace(/[^a-zåäö0-9 ]+/g, " ").split(/\s+/).filter(Boolean);
+  const repeats = (root: string) => {
+    const seen = new Map<string, string>();
+    const out = new Set<string>();
+    for (const c of chapters(root)) {
+      const w = words(c.text);
+      for (let i = 0; i + 8 <= w.length; i++) {
+        const g = w.slice(i, i + 8).join(" ");
+        const first = seen.get(g);
+        if (first === undefined) seen.set(g, c.id);
+        else if (first !== c.id) out.add(`${first} + ${c.id}: ${g}`);
+      }
+    }
+    return [...out];
+  };
+  it("suomenkielisissä luvuissa ei ole samaa 8 sanan pätkää kahdessa luvussa", () => expect(repeats(CONTENT)).toEqual([]));
+  it("englanninkielisissä luvuissa ei ole samaa 8 sanan pätkää kahdessa luvussa", () => expect(repeats(path.join(CONTENT, "en"))).toEqual([]));
+});

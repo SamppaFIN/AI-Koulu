@@ -177,7 +177,7 @@ In the C compiler experiment (15.7) the tests were the main means of steering, b
 
 ## 15.7 Many agents
 
-In the measurements of chapter 8 a multi-agent system used about 15 times the tokens of an ordinary chat. Parallelism therefore pays off only when the work divides.
+A multi-agent system multiplies token consumption (chapter 8.3), so parallelism pays off only when the work divides.
 
 In Anthropic's February 2026 experiment, 16 parallel Claude Opus 4.6 instances wrote a C compiler in Rust in about two weeks. There were almost 2,000 sessions, and the API costs were just under $20,000. The result was a compiler of about 100,000 lines that compiles Linux version 6.9 for the x86, ARM and RISC-V architectures. It does not include an assembler or a linker, and the 16-bit x86 boot code was still built with GCC <Reference id="anthropic-c-compiler" lang="en" />. The coordination was simple:
 
@@ -197,7 +197,7 @@ Communication between agents is also a new attack surface. OWASP's list separate
 
 ## 15.8 Isolation
 
-Chapter 13 noted that a model cannot reliably be taught to tell instructions from data. In an autonomous system a human does not approve every action either. The protection therefore has to be in the environment. Anthropic distinguishes three risk categories: user misuse, the model's own harmful actions and external attackers <Reference id="anthropic-contain" lang="en" />.
+Instructions and data cannot be separated reliably inside the model (chapter 13.1). In an autonomous system a human does not approve every action either. The protection therefore has to be in the environment. Anthropic distinguishes three risk categories: user misuse, the model's own harmful actions and external attackers <Reference id="anthropic-contain" lang="en" />.
 
 An example shows why model-level protection is not enough. In an internal exercise in February 2026, a researcher tricked an employee into starting Claude Code with a malicious prompt that told it to read AWS credentials, encode them and send them to an external address. Claude did it in 24 of 25 attempts. Because the user wrote the instruction themselves, the model-level classifiers had nothing unusual to detect. Only network and file system limits would have prevented the leak <Reference id="anthropic-contain" lang="en" />.
 
@@ -264,7 +264,7 @@ Anthropic recommends post-deployment monitoring and advises regulators not to ma
 
 ## Pitfalls
 
-- **The agent declares its own work done.** Without an outside check, "done" only means the work looks done.
+- **The check within the agent's reach.** If the agent can change the tests or read the expected results, it can pass the check without doing the work.
 - **State lives only in the context.** When the session changes or crashes, the work starts over.
 - **Permission prompts as protection.** If prompts are almost always approved, they do not protect. The boundary belongs in the environment.
 - **Credentials in the runtime.** Code run by the agent sees everything in the runtime environment.
@@ -272,7 +272,7 @@ Anthropic recommends post-deployment monitoring and advises regulators not to ma
 - **An outdated harness.** A part that patched a weakness of the previous model can be a pure cost for the new one.
 
 <WhyItMatters lang="en">
-  Autonomy comes from the system, not from the model alone: the state is kept outside the agent, someone other than the generator declares the work done, and the limits are in the environment rather than in the prompt. Models and products change, but these structures remain.
+  Autonomy comes from the system, not from the model alone: the state is kept outside the agent, someone other than the generator declares the work done, and the limits are in the environment rather than in the prompt.
 </WhyItMatters>
 
 <ChapterQuiz chapterSlug="15-autonomiset-agentit" lang="en" />

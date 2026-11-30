@@ -50,7 +50,7 @@ Asiakas kysyy tilauksestaan chatissa. Agentti hakee tiedot, tekee rajatut toimet
 - **Rajat koodissa.** Esimerkiksi "hyvitys enintään tilauksen summa" ja "vain oman tilauksen tiedot" tarkistetaan työkalun koodissa, ei kehotteessa (luku 10). Malli ehdottaa, koodi päättää.
 - **Hyväksyntä.** Rahaan liittyvät toimet rajan yli menevät ihmiselle. Hyväksyjä näkee toimen tiedot, ei pelkkää "hyväksy"-painiketta (luku 13).
 - **Siirto ihmiselle.** Agentti siirtää keskustelun, kun se ei löydä vastausta, asiakas pyytää ihmistä tai pysäytysehto täyttyy. Ihminen saa keskustelun ja työkalujen tulokset mukaan.
-- **Läpinäkyvyys.** EU:n tekoälysäädöksen 50 artiklan mukaan asiakkaalle kerrotaan, että hän keskustelee tekoälyn kanssa, ellei se ole ilmeistä (luku 13).
+- **Läpinäkyvyys.** Keskustelun alussa kerrotaan, että vastaaja on tekoäly (50 artikla, luku 13.7).
 
 **Uhat.** Asiakkaan viesti on epäluotettavaa sisältöä, ja agentti näkee asiakasdataa. Kolmikon kolmas osa jätetään pois: agentti ei voi hakea mielivaltaisia URL-osoitteita eikä lähettää viestejä muille kuin keskustelun asiakkaalle. Toisen asiakkaan dataa se ei näe, koska työkalut toimivat tunnistetun asiakkaan tunnuksella.
 
@@ -100,7 +100,7 @@ Käy nämä kysymykset läpi ennen toteutusta ja aina, kun järjestelmään lis�
 <ArchitecturePicker />
 
 <WhyItMatters>
-  Kolmessa esimerkissä toistuvat samat ratkaisut: tieto haetaan oikeuksien mukaan, säännöt toteutetaan koodissa eikä kehotteessa, peruuttamattomat toimet hyväksyy ihminen ja laatu mitataan lopputilasta. Mallit ja hinnat vaihtuvat usein (luku 2), mutta nämä rakenteet säilyvät.
+  Kolmessa esimerkissä toistuvat samat ratkaisut: tieto haetaan oikeuksien mukaan, säännöt toteutetaan koodissa eikä kehotteessa, peruuttamattomat toimet hyväksyy ihminen ja laatu mitataan lopputilasta.
 </WhyItMatters>
 
 <ChapterQuiz chapterSlug="14-viitearkkitehtuurit" />

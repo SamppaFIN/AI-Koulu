@@ -149,7 +149,7 @@
         "STORY-027",
         "STORY-028"
       ],
-      "progress": 40
+      "progress": 60
     }
   ],
   "stories": [
@@ -755,15 +755,15 @@
       "depends_on": [
         "STORY-024"
       ],
-      "status": "todo",
+      "status": "review",
       "acceptance_criteria": [
         "Jokaisella toistuvalla käsitteellä (esim. tappava kolmikko, ohje vai pakote, \"valmis näyttää valmiilta\") on yksi pääluku, ja muut luvut viittaavat siihen",
         "Sudenkuopat-listat eivät toista luvun omaa tekstiä",
         "Geneeriset loppulauseet ja vanhojen demojen DeepSeek-tyyliset tekstit on poistettu tai kirjoitettu uudelleen",
-        "Testi löytää lukujen väliset 8 sanan päällekkäisyydet (sallittu lista WCAG-kriteerien nimille)",
+        "Testi löytää lukujen väliset 8 sanan päällekkäisyydet suomeksi ja englanniksi",
         "Muutokset on tehty suomeksi ja englanniksi"
       ],
-      "progress": 0,
+      "progress": 100,
       "linked": {
         "plan": "PLAN-001",
         "implementation": "TICKET-IMPL-003",
@@ -929,7 +929,7 @@
       "id": "TICKET-IMPL-003",
       "story": "STORY-025",
       "title": "Toistojen poisto",
-      "status": "todo",
+      "status": "done",
       "files": [
         "src/content/",
         "src/components/demo/",
@@ -1334,15 +1334,46 @@
       "id": "TICKET-TEST-006",
       "story": "STORY-025",
       "implementation_ticket": "TICKET-IMPL-003",
-      "status": "todo",
+      "status": "review",
       "fix_summary": {
-        "problem_and_root_cause": "Sama käsite selitetään useassa luvussa; sudenkuopat toistavat tekstiä.",
-        "files_changed": []
+        "problem_and_root_cause": "Sama asia selitettiin useassa luvussa (tokenin määritelmä, 128 000 tokenin tuloste, Geminin syötemuodot, MCP Apps, MCP-asiakkaan suositus, AI Actin 50 artikla, WebAIM-luvut, WCAG 3.3.7–3.3.8, ohjeen ja datan erottaminen, luvun 8 kustannusmittaus) ja sudenkuopat toistivat luvun tekstiä. Juurisyy: luvut kirjoitettiin erikseen ilman pääluku-sääntöä. Korjaus: yksi pääluku per käsite ja muualla viittaus \"(luku N.M)\", toistavat sudenkuopat ja geneeriset loppulauseet pois, vanhojen demojen koriste-emojit ja visan mainoslauseet kirjoitettu asiatekstiksi. Testi estää uudet 8 sanan päällekkäisyydet molemmilla kielillä; WCAG-nimien sallittua listaa ei tarvittu, koska taulukkorivit ovat nyt vain luvussa 3.",
+        "files_changed": [
+          "src/content/ai-architecture/02, 03, 04, 09, 13, 14, 15, 16",
+          "src/content/ui-ux/02, 04, 07, 08, 09",
+          "src/content/en/ (samat luvut)",
+          "src/components/demo/ (10 demoa, ChapterQuiz)",
+          "tests/data.test.ts"
+        ]
       },
       "ai_testing": {
         "environment": "Linux, Node 22, Chromium (Playwright)",
         "tooling": "Vitest, Playwright, @axe-core/playwright",
-        "cases": [],
+        "cases": [
+          {
+            "steps": "npm test (toistot)",
+            "expected": "Sama 8 sanan pätkä ei esiinny kahdessa luvussa suomeksi eikä englanniksi",
+            "result": "44/44 läpi",
+            "outcome": "pass"
+          },
+          {
+            "steps": "Mutaatio: UI/UX 2:een palautettu WebAIM-lause luvusta 4",
+            "expected": "Testi löytää päällekkäisyyden",
+            "result": "Löysi 'ui-ux/02 + ui-ux/04' -osumat; lause palautettiin viittaukseksi",
+            "outcome": "pass"
+          },
+          {
+            "steps": "npm run lint && npm run build",
+            "expected": "Ei tyyppivirheitä, build onnistuu",
+            "result": "OK",
+            "outcome": "pass"
+          },
+          {
+            "steps": "npx playwright test (UI + axe, desktop 1440 ja mobiili 390, suomi ja englanti)",
+            "expected": "Kaikki läpi",
+            "result": "263 läpi, 5 ohitettu",
+            "outcome": "pass"
+          }
+        ],
         "console_findings": [],
         "screenshots": []
       },

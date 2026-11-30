@@ -109,7 +109,7 @@ export default function RAGPlayground({ lang = "fi" }: { lang?: "fi" | "en" }) {
       }}
     >
       <p style={{ fontWeight: 600, marginBottom: "0.75rem" }}>
-        📚 {en ? "RAG playground" : "RAG-leikkikenttä"}
+        {en ? "RAG playground" : "RAG-leikkikenttä"}
       </p>
 
       <div style={{ display: "flex", gap: "0.5rem", marginBottom: "1rem" }}>
@@ -159,7 +159,7 @@ export default function RAGPlayground({ lang = "fi" }: { lang?: "fi" | "en" }) {
             }}
           >
             <p style={{ fontSize: "0.8rem", fontWeight: 600, marginBottom: "0.5rem", color: "var(--color-brand)" }}>
-              🔍 {en ? `Retrieved documents (${result.chunks.length})` : `Haetut dokumentit (${result.chunks.length} kpl)`}
+              {en ? `Retrieved documents (${result.chunks.length})` : `Haetut dokumentit (${result.chunks.length} kpl)`}
             </p>
             {result.chunks.map((chunk) => (
               <div
@@ -202,7 +202,7 @@ export default function RAGPlayground({ lang = "fi" }: { lang?: "fi" | "en" }) {
             }}
           >
             <p style={{ fontSize: "0.8rem", fontWeight: 600, marginBottom: "0.5rem", color: "var(--color-accent)" }}>
-              🤖 {en ? "Generated answer" : "Generoitu vastaus"}
+              {en ? "Generated answer" : "Generoitu vastaus"}
             </p>
             <p style={{ fontSize: "0.95rem", lineHeight: 1.6, margin: 0 }}>
               {result.answer}

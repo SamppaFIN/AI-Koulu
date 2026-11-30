@@ -35,12 +35,12 @@ function shuffleArray<T>(arr: T[]): T[] {
  * ChapterQuiz — lukukohtainen tietovisa skenaariopohjaisilla kysymyksillä.
  */
 const TEXT = {
-  fi: { intro: (n: number) => `Muistitesti — ${n} kysymystä`, sub: "Testaa oppimaasi käytännön skenaarioilla. Ei pänttäystä — vaan oikean elämän tilanteita, joissa sovellat juuri lukemiasi asioita.", start: "Aloita testi 🚀",
-    q: (a: number, b: number) => `Kysymys ${a}/${b}`, scen: "📖 Skenaario", right: "✅ Oikein!", wrong: "❌ Väärin", result: "Näytä tulos 📊", next: "Seuraava →", score: (a: number, b: number) => `Tulos: ${a}/${b} oikein`,
-    perfect: "Täydellinen! Hallitset luvun asiat.", good: "Hyvin tehty! Muutama asia kaipaa kertausta.", more: "Jatka harjoittelua — käytännön oppiminen vaatii toistoja!", correct: "Oikea vastaus", again: "🔄 Uudelleen" },
-  en: { intro: (n: number) => `Memory test — ${n} questions`, sub: "Test what you learned with practical scenarios. No cramming — real-life situations where you apply what you just read.", start: "Start the test 🚀",
-    q: (a: number, b: number) => `Question ${a}/${b}`, scen: "📖 Scenario", right: "✅ Correct!", wrong: "❌ Wrong", result: "Show result 📊", next: "Next →", score: (a: number, b: number) => `Score: ${a}/${b} correct`,
-    perfect: "Perfect! You have mastered this chapter.", good: "Well done! A few things need revisiting.", more: "Keep practising — practical learning takes repetition!", correct: "Correct answer", again: "🔄 Again" },
+  fi: { intro: (n: number) => `Visa · ${n} kysymystä`, sub: "Kysymykset ovat tilanteita, joissa sovellat luvun asioita. Jokaisen vastauksen jälkeen näet perustelun.", start: "Aloita visa",
+    q: (a: number, b: number) => `Kysymys ${a}/${b}`, scen: "Tilanne", right: "✅ Oikein", wrong: "❌ Väärin", result: "Näytä tulos", next: "Seuraava →", score: (a: number, b: number) => `Tulos: ${a}/${b} oikein`,
+    perfect: "Kaikki oikein.", good: "Yli puolet oikein. Lue väärien vastausten perustelut alta.", more: "Alle puolet oikein. Lue perustelut alta ja palaa luvun kohtiin, joita ne käsittelevät.", correct: "Oikea vastaus", again: "Uudelleen" },
+  en: { intro: (n: number) => `Quiz · ${n} questions`, sub: "The questions are situations in which you apply the chapter. After each answer you see the explanation.", start: "Start the quiz",
+    q: (a: number, b: number) => `Question ${a}/${b}`, scen: "Situation", right: "✅ Correct", wrong: "❌ Wrong", result: "Show result", next: "Next →", score: (a: number, b: number) => `Score: ${a}/${b} correct`,
+    perfect: "All correct.", good: "More than half correct. Read the explanations of the wrong answers below.", more: "Less than half correct. Read the explanations below and return to the parts of the chapter they cover.", correct: "Correct answer", again: "Again" },
 };
 
 export default function ChapterQuiz({ chapterSlug, lang = "fi" }: ChapterQuizProps) {
@@ -133,7 +133,6 @@ export default function ChapterQuiz({ chapterSlug, lang = "fi" }: ChapterQuizPro
       {/* Intro-tila */}
       {state === "intro" && (
         <div style={{ textAlign: "center", padding: "1.5rem 0" }}>
-          <p style={{ fontSize: "2.5rem", margin: "0 0 1rem 0" }}>🧠</p>
           <h3 style={{ margin: "0 0 0.5rem 0", color: "var(--color-brand)" }}>
             {L.intro(total)}
           </h3>
@@ -350,9 +349,6 @@ export default function ChapterQuiz({ chapterSlug, lang = "fi" }: ChapterQuizPro
       {/* Valmis-tila */}
       {state === "finished" && (
         <div style={{ textAlign: "center", padding: "1rem 0" }}>
-          <p style={{ fontSize: "3rem", margin: "0 0 0.5rem 0" }}>
-            {score === total ? "🏆" : score >= total / 2 ? "👏" : "💪"}
-          </p>
           <h3 style={{ margin: "0 0 0.5rem 0" }}>
             {L.score(score, total)}
           </h3>

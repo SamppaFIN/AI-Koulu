@@ -50,7 +50,7 @@ A customer asks about their order in a chat. The agent fetches the details, carr
 - **Limits in code.** For example "refund at most the order amount" and "only the customer's own order data" are checked in the tool's code, not in the prompt (chapter 10). The model proposes, the code decides.
 - **Approval.** Money-related actions over the limit go to a human. The approver sees the details of the action, not just an "approve" button (chapter 13).
 - **Handover to a human.** The agent hands the conversation over when it cannot find an answer, the customer asks for a human or a stop condition is met. The human gets the conversation and the tool results with it.
-- **Transparency.** Under Article 50 of the EU AI Act the customer is told that they are talking to an AI, unless it is obvious (chapter 13).
+- **Transparency.** The start of the conversation says that the agent answering is an AI (Article 50, chapter 13.7).
 
 **Threats.** The customer's message is untrusted content, and the agent sees customer data. The third part of the trifecta is left out: the agent cannot fetch arbitrary URLs or send messages to anyone other than the customer in the conversation. It does not see another customer's data, because the tools act with the authenticated customer's identity.
 
@@ -100,7 +100,7 @@ Go through these questions before implementation and whenever a tool or data sou
 <ArchitecturePicker lang="en" />
 
 <WhyItMatters lang="en">
-  The same solutions recur in all three examples: information is retrieved according to permissions, rules are implemented in code rather than in the prompt, a human approves irreversible actions and quality is measured from the outcome. Models and prices change often (chapter 2), but these structures remain.
+  The same solutions recur in all three examples: information is retrieved according to permissions, rules are implemented in code rather than in the prompt, a human approves irreversible actions and quality is measured from the outcome.
 </WhyItMatters>
 
 <ChapterQuiz chapterSlug="14-viitearkkitehtuurit" lang="en" />

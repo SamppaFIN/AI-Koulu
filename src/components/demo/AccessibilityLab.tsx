@@ -30,10 +30,10 @@ const ISSUES_EN: Record<string, [string, string]> = {
   "missing-alt": ["Missing alt text", "The image has no alt text"],
 };
 const TEXT = {
-  fi: { title: "♿ Saavutettavuuslabra", intro: (n: number) => `Löydä ${n} saavutettavuusongelmaa lomakkeesta. Klikkaa ongelmaa löydettyäsi sen.`, name: "Nimi", namePh: "Syötä nimesi", email: "Sähköposti", err: "Virhe: täytä kaikki kentät", send: "Lähetä",
-    closeT: "Sulje (tahallaan ilman aria-labelia)", found: (a: number, b: number) => `Löydetyt ongelmat: ${a}/${b}`, all: "🎉 Kaikki ongelmat löydetty!", click: "Klikkaa löydettyäsi tämän ongelman", hint: (on: boolean) => (on ? "Piilota vihje" : "Näytä vihje"), hintL: "Vihje:", hintT: "Tutki labelit, kontrastit, focus-tyylit, painikkeiden saavutettavuus ja kuvien alt-tekstit." },
-  en: { title: "♿ Accessibility lab", intro: (n: number) => `Find ${n} accessibility problems in the form. Click a problem once you have found it.`, name: "Name", namePh: "Enter your name", email: "Email", err: "Error: fill in all fields", send: "Send",
-    closeT: "Close (deliberately without aria-label)", found: (a: number, b: number) => `Problems found: ${a}/${b}`, all: "🎉 All problems found!", click: "Click once you have found this problem", hint: (on: boolean) => (on ? "Hide hint" : "Show hint"), hintL: "Hint:", hintT: "Check the labels, contrast, focus styles, button accessibility and image alt texts." },
+  fi: { title: "Saavutettavuuslabra", intro: (n: number) => `Löydä ${n} saavutettavuusongelmaa lomakkeesta. Klikkaa ongelmaa löydettyäsi sen.`, name: "Nimi", namePh: "Syötä nimesi", email: "Sähköposti", err: "Virhe: täytä kaikki kentät", send: "Lähetä",
+    closeT: "Sulje (tahallaan ilman aria-labelia)", found: (a: number, b: number) => `Löydetyt ongelmat: ${a}/${b}`, all: "Kaikki ongelmat löydetty.", click: "Klikkaa löydettyäsi tämän ongelman", hint: (on: boolean) => (on ? "Piilota vihje" : "Näytä vihje"), hintL: "Vihje:", hintT: "Tutki labelit, kontrastit, focus-tyylit, painikkeiden saavutettavuus ja kuvien alt-tekstit." },
+  en: { title: "Accessibility lab", intro: (n: number) => `Find ${n} accessibility problems in the form. Click a problem once you have found it.`, name: "Name", namePh: "Enter your name", email: "Email", err: "Error: fill in all fields", send: "Send",
+    closeT: "Close (deliberately without aria-label)", found: (a: number, b: number) => `Problems found: ${a}/${b}`, all: "All problems found.", click: "Click once you have found this problem", hint: (on: boolean) => (on ? "Hide hint" : "Show hint"), hintL: "Hint:", hintT: "Check the labels, contrast, focus styles, button accessibility and image alt texts." },
 };
 
 export default function AccessibilityLab({ lang = "fi" }: { lang?: "fi" | "en" }) {
@@ -284,7 +284,7 @@ export default function AccessibilityLab({ lang = "fi" }: { lang?: "fi" | "en" }
               color: "var(--color-text-secondary)",
             }}
           >
-            🔄 Aloita alusta
+            Aloita alusta
           </button>
         </div>
       </div>

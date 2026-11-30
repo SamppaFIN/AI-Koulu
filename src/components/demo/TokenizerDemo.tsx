@@ -66,7 +66,7 @@ export default function TokenizerDemo({ lang = "fi" }: { lang?: "fi" | "en" }) {
       }}
     >
       <p style={{ fontWeight: 600, marginBottom: "0.75rem" }}>
-        🔤 {en ? "Tokenizer" : "Tokenisaattori"}
+        {en ? "Tokenizer" : "Tokenisaattori"}
       </p>
 
       <input
