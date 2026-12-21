@@ -95,3 +95,21 @@ export function botLoop(o: { bots: number; rounds: number; owner: boolean; menti
   }
   return { perRound, total: perRound.reduce((a, b) => a + b, 0), last };
 }
+
+// Luku 17.3: hyökkäys etenee vaiheittain, ja se pysähtyy ensimmäiseen vaiheeseen, jonka jokin valittu suoja katkaisee.
+// Demo olettaa pahimman tapauksen (malli tekee aina hyökkääjän pyynnön), joten kehotteen kielto (prompt) ei katkaise mitään.
+export const CONTROLS = ["prompt", "rights", "approve", "scope", "limits", "pin", "output"] as const;
+export type Control = (typeof CONTROLS)[number];
+export const ATTACKS = {
+  mail: { risks: ["LLM01", "LLM03"], stops: [[], [], ["rights"], ["approve"]] },
+  search: { risks: ["LLM09", "LLM02"], stops: [[], ["scope"], [], []] },
+  loop: { risks: ["LLM06"], stops: [[], [], ["limits"], []] },
+  pack: { risks: ["LLM07", "LLM04"], stops: [[], [], ["pin"], []] },
+  image: { risks: ["LLM01", "LLM10"], stops: [[], [], ["output"], []] },
+} as const satisfies Record<string, { risks: readonly string[]; stops: readonly (readonly Control[])[] }>;
+export type Attack = keyof typeof ATTACKS;
+export function attackStop(id: Attack, on: readonly Control[]): { step: number; by: Control } | null {
+  const stops: readonly (readonly Control[])[] = ATTACKS[id].stops;
+  for (let i = 0; i < stops.length; i++) { const by = stops[i].find((c) => on.includes(c)); if (by) return { step: i, by }; }
+  return null;
+}

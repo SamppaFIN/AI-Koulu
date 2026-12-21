@@ -6,7 +6,7 @@ Suomenkielinen opetussivusto tekoälyjärjestelmien arkkitehtuurista ja UI/UX-k�
 
 ## Sisältö
 
-- **AI-arkkitehtuurit**, 16 lukua neljässä osassa: perusteet (kielimalli, mallimaisema, kontekstin hallinta), rakennusmallit (API, RAG, hienosäätö, multimodaalisuus), agentit (suunnittelumallit, MCP ja Agent Skills, koodausagentit, evalit) ja tuotanto (infrastruktuuri, luotettavuus, viitearkkitehtuurit, autonomiset agenttijärjestelmät, botit, bottisilmukat ja graafit).
+- **AI-arkkitehtuurit**, 17 lukua neljässä osassa: perusteet (kielimalli, mallimaisema, kontekstin hallinta), rakennusmallit (API, RAG, hienosäätö, multimodaalisuus), agentit (suunnittelumallit, MCP ja Agent Skills, koodausagentit, evalit) ja tuotanto (infrastruktuuri, luotettavuus, viitearkkitehtuurit, autonomiset agenttijärjestelmät, botit, bottisilmukat ja graafit, OWASP Top 10).
 - **UI/UX-käytännöt**, 9 lukua: ihmiskeskeinen suunnittelu, saavutettavuus, suorituskyky ja tekoälyn vaikutus käyttöliittymiin.
 - **Tekoälyn aikakehä**: 28 käsitettä julkaisuvuoden mukaan 1950–2026.
 - **Kaksi kieltä samassa osoitteessa:** suomi ja englanti. Kieli vaihtuu selaimessa ilman sivunlatausta, ja valinta tallentuu selaimeen.

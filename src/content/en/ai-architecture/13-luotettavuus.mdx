@@ -32,26 +32,26 @@ If all three are in the same agent, an instruction written into the untrusted co
 Because a model cannot reliably be taught to tell instructions from data, protection has to be based on what the model *can do*, not on it noticing the attack. Classifiers that look for attacks in the input help, but according to Anthropic they do not replace other precautions <Reference id="anthropic-computer-use" lang="en" />.
 
 - **Least privilege:** each tool has only the permissions the task needs (chapter 9).
-- **Human approval** for irreversible and externally visible actions (13.2).
+- **Human approval** for irreversible and externally visible actions (13.4).
 - **Restricting outbound traffic:** network traffic only to allowed addresses.
 - **Separating control from data:** the CaMeL system derives the program's order of execution from the trusted user request, so retrieved data cannot change it, and it blocks private data from flowing to unauthorised destinations. In the AgentDojo test it solved 77% of the tasks with provable security, while the undefended system solved 84% <Reference id="debenedetti2025" lang="en" />. Security therefore costs some capability.
 
 ## 13.2 The OWASP risk list
 
-OWASP's Top 10 for LLM Applications 2025 is a good checklist for a design review <Reference id="owasp-llm-2025" lang="en" />:
+OWASP's Top 10 for LLM Applications 2026 is a good checklist for a design review <Reference id="owasp-llm-2026" lang="en" />. Chapter 17 explains each risk with an analogy and lists the defences. This table shows where the background of each risk is covered:
 
 | ID | Risk | Where covered |
 |---|---|---|
 | LLM01 | Prompt Injection | 13.1 |
 | LLM02 | Sensitive Information Disclosure | chapter 5 (permissions in retrieval) |
-| LLM03 | Supply Chain | chapter 9 (servers and skills) |
-| LLM04 | Data and Model Poisoning | chapter 6 (fine-tuning data) |
-| LLM05 | Improper Output Handling | 13.3 |
-| LLM06 | Excessive Agency | 13.4 |
-| LLM07 | System Prompt Leakage | 13.3 |
-| LLM08 | Vector and Embedding Weaknesses | chapter 5 |
-| LLM09 | Misinformation | 13.5 |
-| LLM10 | Unbounded Consumption | chapters 8 and 12 (limits) |
+| LLM03 | Excessive Agency | 13.4 |
+| LLM04 | Supply Chain | chapter 9 (servers and skills) |
+| LLM05 | Data and Model Poisoning | chapter 6 (fine-tuning data) |
+| LLM06 | Unbounded Consumption | chapters 8 and 12 (limits) |
+| LLM07 | Misinformation | 13.5 |
+| LLM08 | Hidden Context Exposure | 13.3 |
+| LLM09 | Vector and Embedding Weaknesses | chapter 5 |
+| LLM10 | Improper Output Handling | 13.3 |
 
 ## 13.3 Model output is untrusted data
 

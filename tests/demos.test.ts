@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { botLoop, cost, lora, integrations, passAtK, passHatK, stdErr, kvBytes, responseTime, backoff, retryTimes, histogram, chain, discovered, susScore, hslToRgb, toHex } from "../src/lib/demos";
+import { ATTACKS, CONTROLS, attackStop, botLoop, cost, lora, integrations, passAtK, passHatK, stdErr, kvBytes, responseTime, backoff, retryTimes, histogram, chain, discovered, susScore, hslToRgb, toHex } from "../src/lib/demos";
 
 // Demojen kaavat tuottavat samat luvut kuin lukujen tekstin esimerkit.
 describe("demojen laskenta lukujen esimerkeillä", () => {
@@ -45,6 +45,14 @@ describe("demojen laskenta lukujen esimerkeillä", () => {
     expect(free(3)).toEqual([3, 6, 12, 24]);
     expect(botLoop({ bots: 3, rounds: 6, owner: true, mentionOnly: true, hopLimit: 3 })).toMatchObject({ perRound: [1, 1, 1, 0, 0, 0], total: 3 });
     expect(botLoop({ bots: 3, rounds: 5, owner: false, mentionOnly: false, hopLimit: 3 }).perRound).toEqual([3, 6, 12, 0, 0]);
+  });
+  it("luku 17.3: kehotteen kielto ei katkaise mitään, jokaisella hyökkäyksellä on rakenteellinen suoja", () => {
+    const ids = Object.keys(ATTACKS) as (keyof typeof ATTACKS)[];
+    expect(ids.filter((id) => attackStop(id, ["prompt"]))).toEqual([]);
+    expect(ids.filter((id) => !attackStop(id, CONTROLS))).toEqual([]);
+    expect(attackStop("mail", ["approve"])).toEqual({ step: 3, by: "approve" });
+    expect(attackStop("mail", ["approve", "rights"])).toEqual({ step: 2, by: "rights" }); // aiempi vaihe katkaisee ensin
+    expect(CONTROLS.filter((c) => c !== "prompt" && !ids.some((id) => attackStop(id, [c])))).toEqual([]); // jokaisella muulla suojalla on tehtävä
   });
   it("UI/UX 1.4: viisi käyttäjää löytää noin 84 % ongelmista, kun L = 31 %", () => expect(discovered(0.31, 5)).toBeCloseTo(0.84, 2));
   it("UI/UX 8.2: SUS 0–100, neutraalit vastaukset 50", () => {

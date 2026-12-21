@@ -1,6 +1,6 @@
 # CLAUDE.md — AI-Koulu
 
-> Generoitu `init-project`-alustuksella 2026-11-03T11:32:55Z · päivitetty 2026-11-30
+> Generoitu `init-project`-alustuksella 2026-11-03T11:32:55Z · päivitetty 2026-12-21
 > Lue tämä kokonaan ennen ensimmäistä vastausta jokaisessa uudessa keskustelussa.
 > Osiot 1–11 syntyivät haastattelusta. Osiot 12 ja 13 kasvavat projektin mukana —
 > päivitä päivämäärä aina, kun muutat tiedostoa.
@@ -194,7 +194,7 @@ kertaus, ei ainoa paikka.
 {
   "size_class": "Pieni",
   "users": "Ei mitattu (ei analytiikkaa). Julkinen staattinen sivusto.",
-  "data_volume": "25 MDX-lukua (AI 16, UI/UX 9) suomeksi ja englanniksi, glossary.json 72 termiä, quizzes.json 85 visaa (kumpikin myös englanniksi), references.json 179 lähdettä. Kasvaa lukujen mukana.",
+  "data_volume": "26 MDX-lukua (AI 17, UI/UX 9) suomeksi ja englanniksi, glossary.json 75 termiä, quizzes.json 91 visaa (kumpikin myös englanniksi), references.json 197 lähdettä. Kasvaa lukujen mukana.",
   "availability": "GitHub Pagesin taso, ei omaa vaatimusta",
   "performance_target": "Core Web Vitals hyvällä tasolla: LCP < 2,5 s, INP < 200 ms, CLS < 0,1. Sivusto opettaa nämä luvussa ui-ux/05, joten sen pitää itse läpäistä ne.",
   "outlook_12m": "Sisältö päivitetään noin puolen vuoden välein mallimaiseman mukana"
@@ -284,7 +284,7 @@ hakemisto.
 ```json
 {
   "EPIC-001": { "title": "Perusta kuntoon", "status": "in_progress", "stories": ["STORY-001", "STORY-002", "STORY-003", "STORY-004"] },
-  "EPIC-002": { "title": "AI-arkkitehtuurit 11/2026", "status": "in_progress", "stories": ["STORY-005", "STORY-006", "STORY-007", "STORY-008", "STORY-009", "STORY-020", "STORY-022"] },
+  "EPIC-002": { "title": "AI-arkkitehtuurit 11/2026", "status": "in_progress", "stories": ["STORY-005", "STORY-006", "STORY-007", "STORY-008", "STORY-009", "STORY-020", "STORY-022", "STORY-029"] },
   "EPIC-003": { "title": "UI/UX-käytännöt 11/2026", "status": "in_progress", "stories": ["STORY-010", "STORY-011"] },
   "EPIC-004": { "title": "Demot, kaaviot ja data", "status": "in_progress", "stories": ["STORY-012", "STORY-013", "STORY-014", "STORY-021"] },
   "EPIC-005": { "title": "Aleksandrian kirjasto -käyttöliittymä", "status": "in_progress", "stories": ["STORY-015", "STORY-016", "STORY-017", "STORY-018", "STORY-019"] },
@@ -378,6 +378,8 @@ docs/tickets/testing/TICKET-TEST-NNN.json
 | harness | valjaat | harness | ajoympäristö harnessin merkityksessä |
 | runtime, ajopaikka | ajoympäristö | runtime environment | – |
 | prompt | kehote | prompt | prompti |
+| least privilege | vähimmät oikeudet | least privilege | – |
+| Rule of Two | kahden sääntö | Rule of Two | – |
 
 **Kiellettyä:** Uusi termi tai synonyymi lukuun ilman, että sanasto ja tämä lista päivitetään samalla.
 
@@ -414,6 +416,7 @@ docs/tickets/testing/TICKET-TEST-NNN.json
 | 2026-11-27 | Haara `uudistus-2026-11` (luvut 15–16, demot jokaisessa luvussa) vietiin mainiin ja julkaistiin | "Juu julkaise" | Infinite |
 | 2026-11-30 | Koko sivusto englanniksi samaan osoitteeseen: molemmat kielet renderöidään, ja yläpalkin painike vaihtaa kielen selaimessa (`data-lang`, tallennus localStorageen). Englanninkieliset luvut ovat kansiossa `src/content/en/`, data kansiossa `src/data/en/`, ja otsikoiden id:t alkavat "en-" (Sätteri-laajennus, uusi riippuvuus `@astrojs/markdown-satteri`, MIT). Testit tarkistavat kielten rakenteen vastaavuuden | "käännä sama englanniks myös, tee toggle kielen kanssa"; vaihtoehdot: kaikki kerralla, sama osoite, nykyinen tyyli, haaraan ensin | Infinite (pyyntö), Väinämöinen |
 | 2026-11-30 | Editointikierros (issuet #1–#5) tehdään englannin jälkeen molemmille kielille. Compactionin suomenkielinen termi on "tiivistys", backlogin tarinoille lisätään prioriteetti, ja issue #2 suljetaan luvun 16 perusteella | Infiniten vastaukset toteutussuunnitelmaan | Infinite |
+| 2026-12-21 | Uusi luku 17 OWASP Top 10: riskit ja suojat osaan Tuotanto (luvut 12–17): jokaisesta riskistä arkinen vertaus, mekanismi ja suojaus. Perustana vuoden 2026 lista (julkaistu elokuussa 2026), ja luvun 13.2 taulukko päivitettiin vuoden 2025 listasta samaan versioon. Demo DefenseLab. Tunnukset kirjoitetaan vuoden kanssa, kun versio voi sekoittua | "Lisää kappale AI Owasp top 10 ja kertoo reaalimaailman analogioilla, mistä on kyse. Kertoo myös tavat suojata" | Infinite (pyyntö), Väinämöinen |
 
 ### Avoimet kysymykset
 
@@ -424,4 +427,4 @@ docs/tickets/testing/TICKET-TEST-NNN.json
 - **.astro-kansio** on .gitignoressa, mutta sen tiedostot ovat versionhallinnassa, joten jokainen build muuttaa niitä. Poistetaanko ne seurannasta?
 - **Kaksi tyylitiedostoa:** selvitetty. `src/styles/globals.css` on kuollutta koodia (sitä ei tuoda mihinkään), ja sivu käyttää `public/styles/site.css`:ää. Molemmat korvataan uudella tyylitiedostolla.
 - **claude.ai-projekti:** käytetäänkö? Jos käytetään, INSTRUCTIONS-FINAL.md ja SETUP.md:n vaihe 6 koskevat sitä.
-- **Lukujen 15–16 paikka:** nyt osassa Tuotanto (luvut 12–16). Jos agenttikoulutuksesta tulee vielä lisää lukuja, oma osa "V · Fokus: autonomiset agentit" vaatii muutoksen `PARTS`-listaan, PartListin roomalaisiin numeroihin ja Layoutin osalistaan.
+- **Lukujen 15–16 paikka:** nyt osassa Tuotanto (luvut 12–17). Jos agenttikoulutuksesta tulee vielä lisää lukuja, oma osa "V · Fokus: autonomiset agentit" vaatii muutoksen `PARTS`-listaan, PartListin roomalaisiin numeroihin ja Layoutin osalistaan.

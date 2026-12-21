@@ -27,7 +27,7 @@ export function start(D: SiteData, state: Record<string, unknown>) {
 
   // Hakusanat ilman ääkkösiä, koska kysymys normalisoidaan
   // Kysymyssanat eivät kerro aiheesta, joten ne ohitetaan
-  const STOP = new Set(["mita", "mika", "mitka", "missa", "mista", "miten", "miksi", "kuinka", "onko", "kuka", "joka", "jossa", "tama", "sita", "luvussa", "tarkoittaa", "ovat", "oleva"]);
+  const STOP = new Set(["mita", "mika", "mitka", "missa", "mista", "miten", "miksi", "kuinka", "monta", "onko", "kuka", "joka", "jossa", "tama", "sita", "luvussa", "tarkoittaa", "ovat", "oleva"]);
   const words = (s: string) => norm(s).split(/[^a-z0-9]+/).filter((w) => w.length >= 3 && !STOP.has(w));
   const stem = (w: string) => w.slice(0, Math.max(4, w.length - 2));
   const answerFi = (q: string): Msg[] => {
@@ -64,7 +64,7 @@ export function start(D: SiteData, state: Record<string, unknown>) {
   };
 
   // Englanninkieliset aikomukset: samat toiminnot, englanninkielinen sanasto ja lukujen englanninkieliset otsikot
-  const STOP_EN = new Set(["what", "which", "where", "when", "how", "why", "does", "the", "and", "for", "chapter", "mean", "means", "about", "covers", "cover", "are", "with", "this", "that", "explain"]);
+  const STOP_EN = new Set(["what", "which", "where", "when", "how", "many", "why", "does", "the", "and", "for", "chapter", "mean", "means", "about", "covers", "cover", "are", "with", "this", "that", "explain"]);
   const wordsEn = (s: string) => norm(s).split(/[^a-z0-9]+/).filter((w) => w.length >= 3 && !STOP_EN.has(w));
   const answerEn = (q: string): Msg[] => {
     const n = " " + norm(q) + " ", qs = wordsEn(q).map(stem);

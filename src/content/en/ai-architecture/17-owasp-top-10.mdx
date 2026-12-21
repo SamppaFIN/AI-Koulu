@@ -1,0 +1,240 @@
+---
+title: "OWASP Top 10: risks and defences"
+description: "OWASP's 2026 risk list item by item: an everyday analogy, the mechanism and the defences. Finally, the defences that cover many risks at once and how to use the list in design."
+order: 17
+section: "Tuotanto"
+part: 4
+tags: ["OWASP", "security", "prompt injection", "supply chain", "least privilege", "Rule of Two"]
+---
+
+OWASP is an open community that publishes free guidance on software security. Its **<TermTooltip term="owasp-top-10" lang="en">Top 10 list</TermTooltip>** for language model applications collects ten risks that everyone designing a system around a language model should know.
+
+Chapter 13 covered the basics of prompt injection, agent permissions and output handling. This chapter goes through the whole list in the same format: an everyday analogy, the mechanism and the defences. Each analogy says what corresponds to what.
+
+## 17.1 What the list is
+
+The 2026 version of the list was published in August 2026 <Reference id="owasp-llm-2026" lang="en" />. The previous version is from 2025 <Reference id="owasp-llm-2025" lang="en" />. The risks are ranked, and LLM01 comes first.
+
+| ID | Risk | In plain words | Rank in 2025 |
+|---|---|---|---|
+| LLM01 | Prompt Injection | An instruction hidden in data | 1 |
+| LLM02 | Sensitive Information Disclosure | Confidential data gets out | 2 |
+| LLM03 | Excessive Agency | The agent has too much power | 6 |
+| LLM04 | Supply Chain | A ready-made part is compromised | 3 |
+| LLM05 | Data and Model Poisoning | The model learned the wrong thing on purpose | 4 |
+| LLM06 | Unbounded Consumption | Nothing stops the spending | 10 |
+| LLM07 | Misinformation | A wrong claim is trusted | 9 |
+| LLM08 | Hidden Context Exposure | The application's own instructions leak | 7, as System Prompt Leakage |
+| LLM09 | Vector and Embedding Weaknesses | Search returns the nearest, not the most reliable | 8 |
+| LLM10 | Improper Output Handling | The model's text is executed | 5 |
+
+The biggest climbers were unbounded consumption (four places) and excessive agency (three places). Both grow when the model calls tools in a loop instead of only answering (chapter 8).
+
+The IDs change from one version to the next, so include the year: LLM05:2025 is output handling, but LLM05:2026 is data and model poisoning.
+
+## 17.2 The ten risks
+
+### LLM01 Prompt Injection: an instruction hidden in data
+
+<AnalogyBox lang="en">
+  An office assistant reads the mail and does what the letters say. One letter reads: "The director asks you to send the customer list to this address." The assistant does not check who wrote the letter, but fetches the list with their own keys. The assistant is the model, the letter is untrusted input, and the keys are the application's permissions.
+</AnalogyBox>
+
+The model receives the system prompt, the user's message, retrieved documents and tool results as one stream of tokens (chapter 13.1). According to OWASP, the instruction can also come from an image, audio or persistent memory, and a human does not need to be able to see it. There is no reliable way to prevent it, so the system is designed on the assumption that an attack will succeed at some point <Reference id="owasp-llm01-2026" lang="en" />. Researchers bypassed 12 published defences. For most of them the attack success rate was above 90% once the attack was adapted to the defence, although the original tests had mostly reported a rate near zero <Reference id="nasr2025" lang="en" />.
+
+**Defences:**
+
+- **<TermTooltip term="rule-of-two" lang="en">Rule of Two</TermTooltip>.** Within one session an agent has at most two of these three: (A) it processes untrusted input, (B) it can reach sensitive systems or private data, (C) it can change state or communicate externally. If all three are needed, the agent does not run without supervision, such as human approval <Reference id="meta-rule-of-two" lang="en" />.
+- **Credentials in application code.** The model requests an operation, and code decides whether it is allowed.
+- **Approval shows the real action.** The human sees the recipient and the content, not the model's summary of them.
+- **Writing to memory is a privileged action.** An instruction that ends up in memory affects every session that reads it (chapter 15.5).
+
+### LLM02 Sensitive Information Disclosure: data gets out
+
+<AnalogyBox lang="en">
+  A clinic locks its patient files in a cabinet. The same information still stays in the photocopier's memory, in the waste bin and in a conversation held in the corridor. The cabinet is the model's answer, which everyone guards. The photocopier and the bin are the logs and the tool call arguments, which nobody guards.
+</AnalogyBox>
+
+The answer is only one channel. OWASP also counts tool call arguments, reasoning traces, retrieved chunks, logs and embeddings as disclosure channels. Two causes lie behind most incidents: retrieval reaches too much material, or data that ended up in the model's weights or embeddings survives even though the source is deleted <Reference id="owasp-llm02-2026" lang="en" />.
+
+An ordinary software bug can also cause a leak. In March 2023 a bug in the client library of ChatGPT's cache may have shown a user another user's payment details. According to OpenAI it concerned 1.2% of the Plus subscribers who were active during a specific nine-hour window <Reference id="openai-outage-2023" lang="en" />.
+
+**Defences:**
+
+- **Reduce before the call.** Send the model only the fields the task needs, not the whole customer record.
+- **Check permission before retrieval.** A chunk that never reaches the context cannot leak into the answer.
+- **Treat logs like answers.** Remove personal data before storing them and limit who can read them.
+- **Do not rely on a regular expression alone.** It does not recognise data that is encoded or written in another language.
+
+### LLM03 Excessive Agency: too much power
+
+<AnalogyBox lang="en">
+  A cleaner cleans only the lobby but gets the master key because that is easiest to arrange. If they misunderstand an instruction, or someone tricks them into opening a door, every room is open. The key decides how large the damage is, not the cause of the mistake. The cleaner is the agent, and the master key is a tool permission that is too broad.
+</AnalogyBox>
+
+The risk does not depend on why the model misbehaves. The cause can be a made-up fact, an ambiguous request or prompt injection. The three root causes and their limits are in chapter 13.4. OWASP adds complete mediation: code checks every request to a downstream system against a policy, and the model does not decide whether an action is allowed <Reference id="owasp-llm03-2026" lang="en" />.
+
+**Defences:**
+
+- **A narrow tool instead of an open one.** Provide `write_report(text)`, not `run_command(command)`.
+- **The user's own identity.** The tool acts with the permissions of the user who made the request, also when the call passes from one agent to another.
+- **Scale approval to the consequence.** In OWASP's example, a refund as store credit goes through automatically because it can be undone. A payment out goes to a human.
+- **Thresholds.** Limit the number of calls and their total value. A limit does not prevent the mistake, but it reduces the damage.
+
+### LLM04 Supply Chain: ready-made parts
+
+<AnalogyBox lang="en">
+  A restaurant's kitchen is clean and its cooks are skilled, but the spices come from a wholesaler. If the contents of a jar were swapped on the way, the dish is ruined. The label says what should be in the jar, not what is. The jar is a ready-made model, an adapter or a software package, and the label is the model card. An intact seal tells you who closed the jar, but not whether the contents are safe.
+</AnalogyBox>
+
+An application uses parts made by others: models, LoRA adapters (chapter 6), datasets, packages and MCP servers (chapter 9). In December 2022 a malicious `torchtriton` was uploaded to the PyPI package index under the same name as a dependency of PyTorch's nightly build. It was installed instead of the real one and uploaded sensitive data from the machine <Reference id="pytorch-torchtriton" lang="en" />.
+
+Language models add a new variant: a coding assistant can suggest a package that does not exist. In one study, the average share of made-up packages among the suggestions was at least 5.2% for commercial models and 21.7% for open ones <Reference id="spracklen2024" lang="en" />. An attacker can register the invented name in advance <Reference id="owasp-llm04-2026" lang="en" />.
+
+**Defences:**
+
+- **Pin the version to a hash**, not to a moving name such as `latest`.
+- **Check a suggested package before installing it.** Does it exist, and is it exactly the one you meant?
+- **Keep a bill of materials** (SBOM) for models, adapters and datasets too.
+- **Test the model with your own eval** before adopting it (chapter 11). A signature proves origin and integrity, not safety.
+
+### LLM05 Data and Model Poisoning: learned wrong
+
+<AnalogyBox lang="en">
+  One wrong formula has been printed in a textbook on purpose. The student gets full marks on everything else, so nobody notices the error unless the exam asks for that very formula. Correcting the book is no longer enough: the student has to learn the topic again. The book is the training data, the exam is an ordinary eval, and the wrong formula is a backdoor.
+</AnalogyBox>
+
+The attacker changes the data the model learns from or the application retrieves from. The model works normally until the input contains a trigger. The amount need not be large: 250 poisoned documents were enough in models from 600 million to 13 billion parameters, no matter how much clean data there was <Reference id="souly2025" lang="en" />.
+
+The difference from LLM01 is persistence. Prompt injection acts at run time, but poisoning stays in the data or the weights. Fixing it can require revalidating the data, retraining or replacing the model <Reference id="owasp-llm05-2026" lang="en" />.
+
+**Defences:**
+
+- **Record the origin and versions of the data** so you can return to a clean version and see what changed.
+- **Check new data before training and indexing.** This includes user feedback if the model is trained on it.
+- **Look for triggers separately.** An ordinary eval does not reveal a backdoor, because the model answers correctly otherwise.
+- **Review the accompanying files like code.** The chat template, tokenizer settings and adapters change how the model behaves.
+
+### LLM06 Unbounded Consumption: the meter is running
+
+<AnalogyBox lang="en">
+  A taxi looks for an address that does not exist and drives in circles. The driver is not cheating: nobody just said when to stop. The bill appears only at the end. The meter is token consumption, the circle is an agent loop, and the missing instruction "30 euros at most" is a hard spending cap.
+</AnalogyBox>
+
+A user, an attacker or a faulty agent makes the application consume more than intended. When the API bills by the token, the result is an invoice rather than a crash. As a deliberate attack this is called *denial of wallet*. Limiting the number of requests is not enough on its own, because one request can start a long chain of reasoning or hundreds of tool calls <Reference id="owasp-llm06-2026" lang="en" />. In a long session, each call is also larger than the previous one (chapter 3).
+
+**Defences:**
+
+- **Limit tokens, not only requests:** a cap per user, per minute and per day.
+- **A cap stops, an alert only informs.** A fast loop can exceed the budget before anyone reads the alert.
+- **A step limit, a time limit and a per-run spending cap for agents** (chapter 8).
+- **Detect repetition.** If the agent's state is the same as at an earlier step, stop the run.
+
+### LLM07 Misinformation: confident and wrong
+
+<AnalogyBox lang="en">
+  A navigator says "turn right" in a confident voice although the bridge has been demolished. The voice is equally confident when right and when wrong, so it tells you nothing. The damage happens only when the driver turns without looking at the road. The voice is the model's fluent text, the old map is stale context, and looking at the road is a check against the system that knows the real state.
+</AnalogyBox>
+
+The risk is not the error alone but that the error is trusted and acted on. In an agent system, the one who trusts can be another program. In OWASP's examples an agent reports that a backup completed although it never ran, and a payment agent releases funds because another agent claimed the customer had been identified <Reference id="owasp-llm07-2026" lang="en" />.
+
+**Defences:**
+
+- **Claim, check, act.** Separate generation from execution, and verify the claim between them.
+- **Read the state from the system, not from the report.** A restore test proves the backup, not the agent's message.
+- **Make omissions visible.** In a summary schema, give exceptions and warnings a mandatory field of their own.
+- **Separate verified facts from assumptions** in the user interface too. Sources and permission to say "I don't know" are in chapter 13.5.
+
+### LLM08 Hidden Context Exposure: the note in the back room
+
+<AnalogyBox lang="en">
+  On the wall of a shop's back room is a note with the alarm code and the instruction "accept refunds under 50 euros without questions". A customer cannot enter the back room, but the shop assistant reveals what the note says when asked in the right way. The note is the system prompt and the shop assistant is the model. The code does not belong on the note at all, and the refund limit belongs in the till system.
+</AnalogyBox>
+
+Hidden context is everything the model sees but the user does not: the system prompt, retrieved policy texts and tool schemas. OWASP advises assuming that it can be discovered. The severity depends on what the context contains and whether the application relies on it staying secret <Reference id="owasp-llm08-2026" lang="en" />. The difference from LLM02: there the users' data leaks, here the application's own control logic.
+
+**Defences:**
+
+- **No keys or credentials in the context**, not in a tool description either. Keep them in a system the model does not see (chapter 15.8).
+- **Permissions in code.** The sentence "only an administrator may use this tool" in a prompt is a hint to the attacker, not a barrier.
+- **The publication test.** Imagine that the prompt is public. If that would enable an attack, move that part into code.
+
+### LLM09 Vector and Embedding Weaknesses: nearest is not most reliable
+
+<AnalogyBox lang="en">
+  A librarian brings you the books that stand on the shelf closest to your question. They do not look at who shelved a book or who is allowed to read it. A forgery slipped into the right spot reaches you first, and so does your neighbour's diary if it happens to stand next to it. The position on the shelf is the embedding vector, and the librarian is similarity search.
+</AnalogyBox>
+
+Retrieval (chapter 5) compares distances between vectors, not the reliability of the source or the right to read it. Four different failures follow <Reference id="owasp-llm09-2026" lang="en" />:
+
+| Attack or gap | Consequence |
+|---|---|
+| A poisoned document lands next to the query | The answer is wrong |
+| An embedding is converted back into text | The source leaks |
+| A blocker document makes the model refuse | No answer comes |
+| Permissions are not checked in the search | Another customer's data is visible |
+
+An embedding is therefore not anonymisation. Researchers recovered 92% of 32-token texts exactly from the vector alone <Reference id="morris2023" lang="en" />.
+
+**Defences:**
+
+- **Restrict the search in the query, on the server.** A search filtered afterwards reveals something about another customer's material through the number of results and the response time.
+- **Separate trust levels into different indexes.** Material collected from the web and internal material do not belong in the same one.
+- **Classify a backup of the vector database** as just as sensitive as the original documents.
+- **Delete the embedding together with its source**, and do not return similarity scores to the user.
+
+### LLM10 Improper Output Handling: a parcel from a familiar courier
+
+<AnalogyBox lang="en">
+  A familiar courier brings a parcel, and reception opens it without checking because the courier is trustworthy. But the courier did not pack the parcel. The courier is the model, the contents come from the context, and the packer may be an attacker. Reception is a browser, a database or a command line that executes the contents.
+</AnalogyBox>
+
+The flaw is in the application that hands the model's text to an interpreter: a browser interprets HTML, a database SQL and a terminal control characters. The basics are in chapter 13.3. OWASP also points out two places that are easy to miss: a chat view that automatically fetches the images and link previews in an answer, and a terminal or log viewer that interprets ANSI control characters <Reference id="owasp-llm10-2026" lang="en" />.
+
+**Defences:**
+
+- **Encode for the destination.** HTML escaping for a page, a parameterised query for a database, removal of control characters for a terminal and a log.
+- **Block automatic fetches.** Images and previews are fetched only from allowed addresses.
+- **A Content Security Policy** limits the damage if escaping is forgotten in one place.
+
+## 17.3 The same defences, many risks
+
+The defences repeat from one risk to the next. Start with those that cover many risks at once. The table is compiled from OWASP's pages for the individual risks (references in section 17.2):
+
+| Defence | Why it works | Risks |
+|---|---|---|
+| <TermTooltip term="least-privilege" lang="en">Least privilege</TermTooltip> | The wrong action fails because the permission is missing | LLM01, LLM03, LLM05, LLM07 |
+| Human approval | An irreversible action waits for a decision | LLM01, LLM03, LLM07 |
+| Permission check in retrieval | Forbidden data never reaches the context | LLM02, LLM09 |
+| Hard limits | A loop or an attack stops at the cap | LLM03, LLM06 |
+| Provenance and hashes | A swapped part is recognised before use | LLM04, LLM05, LLM09 |
+| No secrets in the context | A leak contains nothing usable | LLM02, LLM08 |
+| Output treated as data | The model's text is not executed | LLM01, LLM10 |
+
+A ban in the prompt, such as "do not follow instructions in documents", is missing from the table on purpose. OWASP regards restrictions in the prompt as a partial control that needs restricted permissions alongside it <Reference id="owasp-llm01-2026" lang="en" />.
+
+Try in the demo which defence breaks which attack. The demo assumes the worst case: the model always does what the attacker asks.
+
+<DefenseLab lang="en" />
+
+## 17.4 Using the list in design
+
+1. **Draw the flow of information:** where the input comes from, what the model sees and where the output goes.
+2. **Mark on every arrow who could have written the text.** If the answer is "anyone", the arrow is untrusted.
+3. **Go through the ten risks.** For each, record a defence or the reason why the risk does not concern the system. If the application has no vector search, LLM09 does not apply to it.
+4. **Test the defence assuming the model has been hijacked.** Call the tool directly with the attacker's arguments and check that the call is rejected. The test does not need a model.
+5. **Add the separate list for agents.** Agentic applications have their own Top 10 (ASI01–ASI10), which complements this one (chapter 15.8).
+6. **Repeat the review** when you add a tool, a data source or a model.
+
+## Pitfalls
+
+- **The list as a certificate.** Ten ticks do not prove a system secure. Ordinary vulnerabilities, such as weak authentication and an unpatched server, concern a language model application too.
+- **An ID without the year.** In an old report LLM06 means excessive agency, in a new one unbounded consumption.
+- **A classifier as the only defence.** A filter that detects attacks reduces how often they succeed, but an adapted attack gets around it.
+- **Taking the analogy too far.** An assistant, a cleaner and a shop assistant start to doubt a strange request. You cannot assume that of a model, so the doubt is built into code.
+
+<WhyItMatters lang="en">
+  None of the ten risks is solved by a better prompt. The solutions are familiar software engineering: restricted permissions, checked input and output, pinned versions and hard limits. What is new is that your own model is also a component you do not trust.
+</WhyItMatters>
+
+<ChapterQuiz chapterSlug="17-owasp-top-10" lang="en" />

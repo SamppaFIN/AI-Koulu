@@ -49,6 +49,7 @@ import SusCalculator from "../wrappers/SusCalculator.astro";
 import TokenPipeline from "../wrappers/TokenPipeline.astro";
 import BotLoopSimulator from "../wrappers/BotLoopSimulator.astro";
 import BotGraphDiagram from "../wrappers/BotGraphDiagram.astro";
+import DefenseLab from "../wrappers/DefenseLab.astro";
 
 interface Props { chapter: Chapter; coll: Coll }
 const { chapter, coll } = Astro.props;
@@ -71,7 +72,7 @@ const parts = toc.filter((h) => h.depth === 2).length;
 const n = chapter.data.order, title = chapter.data.title, titleEn = (en ?? chapter).data.title;
 const partLabel = coll === "ai-architecture" ? `AI-arkkitehtuurit · ${chapter.data.section}` : "UI/UX-käytännöt";
 const partLabelEn = coll === "ai-architecture" ? `AI architectures · ${PART_EN[chapter.data.section ?? ""] ?? chapter.data.section}` : "UI/UX practices";
-const components = { Callout, AnalogyBox, WhyItMatters, Reference, Diagram, TermTooltip, TokenizerDemo, ContextDemo, RAGPlayground, AgentSimulation, MultimodalComparison, ChapterQuiz, RAGDiagram, TransformerDiagram, AgentWorkflowDiagram, McpDiagram, CodingAgentDiagram, AutonomousHarnessDiagram, HicksLawGame, ContrastTool, CLSDemo, AccessibilityLab, SkeletonStudio, CostCalculator, ToolCallStepper, LoraCalculator, IntegrationGraph, VerifyLoop, PassKChart, KvCacheCalculator, BackoffSimulator, ArchitecturePicker, ChainReliability, ProblemDiscovery, ContainerQueryDemo, StreamingDemo, SusCalculator, TokenPipeline, BotLoopSimulator, BotGraphDiagram };
+const components = { Callout, AnalogyBox, WhyItMatters, Reference, Diagram, TermTooltip, TokenizerDemo, ContextDemo, RAGPlayground, AgentSimulation, MultimodalComparison, ChapterQuiz, RAGDiagram, TransformerDiagram, AgentWorkflowDiagram, McpDiagram, CodingAgentDiagram, AutonomousHarnessDiagram, HicksLawGame, ContrastTool, CLSDemo, AccessibilityLab, SkeletonStudio, CostCalculator, ToolCallStepper, LoraCalculator, IntegrationGraph, VerifyLoop, PassKChart, KvCacheCalculator, BackoffSimulator, ArchitecturePicker, ChainReliability, ProblemDiscovery, ContainerQueryDemo, StreamingDemo, SusCalculator, TokenPipeline, BotLoopSimulator, BotGraphDiagram, DefenseLab };
 const EnContent = enR?.Content;
 ---
 <Layout title={title} titleEn={titleEn} description={chapter.data.description} descriptionEn={(en ?? chapter).data.description} nav={coll === "ai-architecture" ? "ai" : "ux"}>

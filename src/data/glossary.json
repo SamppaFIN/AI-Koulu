@@ -233,7 +233,7 @@
     "relatedTerms": ["mcp", "progressive-disclosure"], "refs": ["agentskills", "anthropic-skills"], "chapter": "ai-architecture/09-agentin-tyokalut", "difficulty": "intermediate" },
   { "id": "prompt-injection", "term": "Prompt injection", "shortDef": "Hyökkäys, jossa syötteeseen kirjoitettu teksti muuttaa mallin toimintaa vastoin sovelluksen ohjeita.",
     "fullDef": "Termin otti käyttöön Simon Willison vuonna 2022. Epäsuorassa muodossa ohjeet istutetaan dataan, jonka sovellus myöhemmin hakee, kuten verkkosivulle, dokumenttiin tai työkalun tulokseen. Koska malli lukee ohjeet ja datan samasta tokenivirrasta, suoja perustuu siihen, mitä malli voi tehdä: vähimmät oikeudet, ihmisen hyväksyntä ja ulosmenon rajaus.",
-    "examples": ["Tappava kolmikko: yksityinen data, epäluotettava sisältö ja kyky viestiä ulospäin samassa agentissa", "OWASP LLM01:2025"],
+    "examples": ["Tappava kolmikko: yksityinen data, epäluotettava sisältö ja kyky viestiä ulospäin samassa agentissa", "OWASP LLM01:2026"],
     "relatedTerms": ["system-prompt", "mcp", "hitl"], "refs": ["willison2022", "greshake2023"], "chapter": "ai-architecture/13-luotettavuus", "difficulty": "intermediate" },
   { "id": "kv-cache", "term": "Avain–arvo-välimuisti (KV cache)", "shortDef": "Aiempien tokenien avaimet ja arvot tallennetaan, jotta niitä ei lasketa joka dekoodausaskeleella uudelleen.",
     "fullDef": "Yhden sekvenssin välimuistin koko on M_KV = 2 · L · H_kv · d_head · b · T. Se kasvaa lineaarisesti tokenien määrän mukana ja rajoittaa samanaikaisia käyttäjiä. Grouped-query attention pienentää sitä vähentämällä avain–arvo-päitä, ja PagedAttention vähentää muistin hukkaa jakamalla sen sivuihin.",
@@ -286,5 +286,17 @@
   { "id": "state-graph", "term": "Tilagraafi", "shortDef": "Agentin tai botin ohjausrakenne, jossa solmut tekevät työn, kaaret valitsevat seuraavan solmun ja yhteinen tila kulkee solmulta toiselle.",
     "fullDef": "Tilagraafi tekee silmukan näkyväksi: ehdollinen kaari valitsee tilan perusteella seuraavan solmun, ja silmukan katkaisu on kaari loppuun. Tarkistuspisteet tallentavat tilan, joten ajo voi pysähtyä ihmisen hyväksyntään ja jatkua. Esimerkiksi LangGraph toteuttaa tämän mallin.",
     "examples": ["Suodata-solmun ehdollinen kaari vie loppuun, jos hyppylaskuri on täynnä"],
-    "relatedTerms": ["agent-loop", "prompt-chaining", "routing-pattern"], "refs": ["langgraph-graph-api"], "chapter": "ai-architecture/16-botit-ja-graafit", "difficulty": "intermediate" }
+    "relatedTerms": ["agent-loop", "prompt-chaining", "routing-pattern"], "refs": ["langgraph-graph-api"], "chapter": "ai-architecture/16-botit-ja-graafit", "difficulty": "intermediate" },
+  { "id": "owasp-top-10", "term": "OWASP Top 10 (LLM)", "shortDef": "OWASP-yhteisön lista kielimallisovellusten kymmenestä keskeisestä tietoturvariskistä, tunnukset LLM01–LLM10.",
+    "fullDef": "Lista on tarkistuslista suunnitteluun ja katselmointiin, ei sertifikaatti. Uusin versio on elokuulta 2026. Tunnukset vaihtuvat versiosta toiseen, joten vuosi kirjoitetaan mukaan: LLM05:2025 ja LLM05:2026 ovat eri riskejä. Agenttisovelluksilla on oma listansa, ASI01–ASI10.",
+    "examples": ["LLM01:2026 Prompt Injection", "LLM03:2026 Excessive Agency"],
+    "relatedTerms": ["prompt-injection", "least-privilege", "rule-of-two"], "refs": ["owasp-llm-2026"], "chapter": "ai-architecture/17-owasp-top-10", "difficulty": "beginner" },
+  { "id": "least-privilege", "term": "Vähimmät oikeudet", "shortDef": "Periaate, jonka mukaan työkalulla tai agentilla on vain ne oikeudet, jotka tehtävä vaatii.",
+    "fullDef": "Oikeus rajataan järjestelmässä, johon työkalu ottaa yhteyttä, eikä kehotteessa. Silloin väärä kutsu epäonnistuu riippumatta siitä, miksi malli teki sen: syy voi olla prompt injection, epäselvä pyyntö tai keksitty tieto. Englanniksi least privilege.",
+    "examples": ["Lukutehtävän tietokantatunnuksella on vain SELECT-oikeus", "Sähköpostin tiivistäjällä on lukuoikeus, ei lähetysoikeutta"],
+    "relatedTerms": ["prompt-injection", "hitl", "sandbox"], "refs": ["owasp-llm03-2026"], "chapter": "ai-architecture/17-owasp-top-10", "difficulty": "beginner" },
+  { "id": "rule-of-two", "term": "Kahden sääntö (Rule of Two)", "shortDef": "Agentilla on yhdessä istunnossa enintään kaksi kolmesta: epäluotettava syöte, arkaluonteinen data tai järjestelmä, kyky muuttaa tilaa tai viestiä ulos.",
+    "fullDef": "Meta julkaisi säännön lokakuussa 2025. Se laajentaa tappavaa kolmikkoa: kolmas ominaisuus kattaa ulospäin viestimisen lisäksi kaikki tilaa muuttavat toimet. Jos kaikki kolme tarvitaan, agentti toimii vain valvottuna. Sääntö täydentää vähimpiä oikeuksia, ei korvaa niitä.",
+    "examples": ["Verkkoa lukeva tutkimusagentti ilman pääsyä yksityiseen dataan", "Sähköpostiagentti, jonka luonnokset ihminen hyväksyy ennen lähetystä"],
+    "relatedTerms": ["prompt-injection", "least-privilege", "hitl"], "refs": ["meta-rule-of-two"], "chapter": "ai-architecture/17-owasp-top-10", "difficulty": "intermediate" }
 ]

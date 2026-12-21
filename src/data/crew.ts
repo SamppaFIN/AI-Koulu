@@ -241,4 +241,16 @@ export const LINES: Record<string, Line[]> = {
     h('Laske ennen ajastusta: herätykset vuorokaudessa kertaa syötetokenit herätystä kohden. Luku kertoo, kannattaako rutiini.', 'Ktesibios'),
     y('Kirjaa jokaiselle botille omistaja. Botti, jota kukaan ei omista, jää ajamaan, kun kaikki ovat unohtaneet sen.', 'Heron'),
   ],
+
+  // Luku 17: OWASP Top 10
+  'ch:ai-architecture/17-owasp-top-10': [
+    k('Tavallinen virhe: lista täytetään kerran ennen julkaisua ja unohdetaan. Seuraava lisätty työkalu muuttaa jo vastaukset.'),
+    h('Aloita kysymällä, mitä järjestelmäsi voi tehdä pahimmillaan. Jos vastaus on "kirjoittaa väärän lauseen", moni riski jää pieneksi.', 'Ktesibios'),
+    y('Järjestysluku kertoo riskin merkityksestä keskimäärin, ei sinun sovelluksessasi. Sisäiselle hakukoneelle LLM09 voi painaa enemmän kuin LLM01.', 'Heron'),
+  ],
+  'demo:DefenseLab': [
+    k('Aloitustilassa päällä on vain kielto kehotteessa, ja jokainen hyökkäys menee läpi. Jos oma järjestelmäsi nojaa samaan, tiedät nyt, mistä aloittaa.'),
+    h('Valitse sähköpostihyökkäys ja kokeile kahta suojaa vuorotellen. Vähimmät oikeudet katkaisevat ketjun aiemmin kuin hyväksyntä, joten rekisteriä ei edes lueta.', 'Ktesibios'),
+    y('Demossa suoja joko pitää tai puuttuu. Todellisuudessa hyväksyjä väsyy ja oikeuksiin jää aukkoja, joten samaan ketjuun kannattaa laittaa kaksi katkaisijaa.', 'Heron'),
+  ],
 };

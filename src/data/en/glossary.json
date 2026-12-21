@@ -233,7 +233,7 @@
     "relatedTerms": ["mcp", "progressive-disclosure"], "refs": ["agentskills", "anthropic-skills"], "chapter": "ai-architecture/09-agentin-tyokalut", "difficulty": "intermediate" },
   { "id": "prompt-injection", "term": "Prompt injection", "shortDef": "An attack in which text written into the input changes the model's behaviour against the application's instructions.",
     "fullDef": "The term was coined by Simon Willison in 2022. In the indirect form, instructions are planted in data that the application later retrieves, such as a web page, a document or a tool result. Because the model reads instructions and data from the same token stream, protection is based on what the model can do: least privilege, human approval and restricting outbound channels.",
-    "examples": ["The lethal trifecta: private data, untrusted content and the ability to communicate externally in the same agent", "OWASP LLM01:2025"],
+    "examples": ["The lethal trifecta: private data, untrusted content and the ability to communicate externally in the same agent", "OWASP LLM01:2026"],
     "relatedTerms": ["system-prompt", "mcp", "hitl"], "refs": ["willison2022", "greshake2023"], "chapter": "ai-architecture/13-luotettavuus", "difficulty": "intermediate" },
   { "id": "kv-cache", "term": "Key–value cache (KV cache)", "shortDef": "The keys and values of earlier tokens are stored so they are not recomputed at every decoding step.",
     "fullDef": "The cache size for one sequence is M_KV = 2 · L · H_kv · d_head · b · T. It grows linearly with the number of tokens and limits concurrent users. Grouped-query attention shrinks it by reducing the key–value heads, and PagedAttention reduces wasted memory by dividing it into pages.",
@@ -286,5 +286,17 @@
   { "id": "state-graph", "term": "State graph", "shortDef": "A control structure for an agent or bot in which nodes do the work, edges choose the next node and a shared state passes from node to node.",
     "fullDef": "A state graph makes the loop visible: a conditional edge chooses the next node based on the state, and breaking the loop is an edge to the end. Checkpoints save the state, so a run can pause for human approval and resume. LangGraph, for example, implements this pattern.",
     "examples": ["The Filter node's conditional edge leads to the end if the hop counter is full"],
-    "relatedTerms": ["agent-loop", "prompt-chaining", "routing-pattern"], "refs": ["langgraph-graph-api"], "chapter": "ai-architecture/16-botit-ja-graafit", "difficulty": "intermediate" }
+    "relatedTerms": ["agent-loop", "prompt-chaining", "routing-pattern"], "refs": ["langgraph-graph-api"], "chapter": "ai-architecture/16-botit-ja-graafit", "difficulty": "intermediate" },
+  { "id": "owasp-top-10", "term": "OWASP Top 10 (LLM)", "shortDef": "The OWASP community's list of ten key security risks of language model applications, with the IDs LLM01–LLM10.",
+    "fullDef": "The list is a checklist for design and review, not a certificate. The latest version is from August 2026. The IDs change between versions, so the year is included: LLM05:2025 and LLM05:2026 are different risks. Agentic applications have a list of their own, ASI01–ASI10.",
+    "examples": ["LLM01:2026 Prompt Injection", "LLM03:2026 Excessive Agency"],
+    "relatedTerms": ["prompt-injection", "least-privilege", "rule-of-two"], "refs": ["owasp-llm-2026"], "chapter": "ai-architecture/17-owasp-top-10", "difficulty": "beginner" },
+  { "id": "least-privilege", "term": "Least privilege", "shortDef": "The principle that a tool or an agent has only the permissions its task requires.",
+    "fullDef": "The permission is limited in the system the tool connects to, not in the prompt. A wrong call then fails no matter why the model made it: the cause can be prompt injection, an ambiguous request or a made-up fact.",
+    "examples": ["The database account for a read task has only the SELECT permission", "An email summariser has read access, not permission to send"],
+    "relatedTerms": ["prompt-injection", "hitl", "sandbox"], "refs": ["owasp-llm03-2026"], "chapter": "ai-architecture/17-owasp-top-10", "difficulty": "beginner" },
+  { "id": "rule-of-two", "term": "Rule of Two", "shortDef": "Within one session an agent has at most two of three: untrusted input, sensitive data or systems, the ability to change state or communicate externally.",
+    "fullDef": "Meta published the rule in October 2025. It extends the lethal trifecta: besides external communication, the third property covers every action that changes state. If all three are needed, the agent runs only under supervision. The rule complements least privilege and does not replace it.",
+    "examples": ["A research agent that reads the web without access to private data", "An email agent whose drafts a human approves before sending"],
+    "relatedTerms": ["prompt-injection", "least-privilege", "hitl"], "refs": ["meta-rule-of-two"], "chapter": "ai-architecture/17-owasp-top-10", "difficulty": "intermediate" }
 ]

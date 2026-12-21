@@ -1452,5 +1452,149 @@
     "year": 2025,
     "venue": "OpenAI",
     "url": "https://openai.com/index/introducing-codex/"
+  },
+  {
+    "id": "owasp-llm-2026",
+    "authors": "OWASP",
+    "title": "OWASP Top 10 for LLM Applications 2026",
+    "year": 2026,
+    "venue": "OWASP GenAI Security Project",
+    "url": "https://genai.owasp.org/top-10-for-llm-applications-2026/"
+  },
+  {
+    "id": "owasp-llm01-2026",
+    "authors": "OWASP",
+    "title": "LLM01:2026 Prompt Injection",
+    "year": 2026,
+    "venue": "OWASP GenAI Security Project",
+    "url": "https://genai.owasp.org/llm2026/llm012026-prompt-injection/"
+  },
+  {
+    "id": "owasp-llm02-2026",
+    "authors": "OWASP",
+    "title": "LLM02:2026 Sensitive Information Disclosure",
+    "year": 2026,
+    "venue": "OWASP GenAI Security Project",
+    "url": "https://genai.owasp.org/llm2026/llm022026-sensitive-information-disclosure/"
+  },
+  {
+    "id": "owasp-llm03-2026",
+    "authors": "OWASP",
+    "title": "LLM03:2026 Excessive Agency",
+    "year": 2026,
+    "venue": "OWASP GenAI Security Project",
+    "url": "https://genai.owasp.org/llm2026/llm032026-excessive-agency/"
+  },
+  {
+    "id": "owasp-llm04-2026",
+    "authors": "OWASP",
+    "title": "LLM04:2026 Supply Chain",
+    "year": 2026,
+    "venue": "OWASP GenAI Security Project",
+    "url": "https://genai.owasp.org/llm2026/llm042026-supply-chain/"
+  },
+  {
+    "id": "owasp-llm05-2026",
+    "authors": "OWASP",
+    "title": "LLM05:2026 Data and Model Poisoning",
+    "year": 2026,
+    "venue": "OWASP GenAI Security Project",
+    "url": "https://genai.owasp.org/llm2026/llm052026-data-and-model-poisoning/"
+  },
+  {
+    "id": "owasp-llm06-2026",
+    "authors": "OWASP",
+    "title": "LLM06:2026 Unbounded Consumption",
+    "year": 2026,
+    "venue": "OWASP GenAI Security Project",
+    "url": "https://genai.owasp.org/llm2026/llm062026-unbounded-consumption/"
+  },
+  {
+    "id": "owasp-llm07-2026",
+    "authors": "OWASP",
+    "title": "LLM07:2026 Misinformation",
+    "year": 2026,
+    "venue": "OWASP GenAI Security Project",
+    "url": "https://genai.owasp.org/llm2026/llm072026-misinformation/"
+  },
+  {
+    "id": "owasp-llm08-2026",
+    "authors": "OWASP",
+    "title": "LLM08:2026 Hidden Context Exposure",
+    "year": 2026,
+    "venue": "OWASP GenAI Security Project",
+    "url": "https://genai.owasp.org/llm2026/llm082026-hidden-context-exposure/"
+  },
+  {
+    "id": "owasp-llm09-2026",
+    "authors": "OWASP",
+    "title": "LLM09:2026 Vector and Embedding Weaknesses",
+    "year": 2026,
+    "venue": "OWASP GenAI Security Project",
+    "url": "https://genai.owasp.org/llm2026/llm092026-vector-and-embedding-weaknesses/"
+  },
+  {
+    "id": "owasp-llm10-2026",
+    "authors": "OWASP",
+    "title": "LLM10:2026 Improper Output Handling",
+    "year": 2026,
+    "venue": "OWASP GenAI Security Project",
+    "url": "https://genai.owasp.org/llm2026/llm102026-improper-output-handling/"
+  },
+  {
+    "id": "nasr2025",
+    "authors": "Nasr, M. et al.",
+    "title": "The Attacker Moves Second: Stronger Adaptive Attacks Bypass Defenses Against LLM Jailbreaks and Prompt Injections",
+    "year": 2025,
+    "venue": "arXiv",
+    "url": "https://arxiv.org/abs/2510.09023"
+  },
+  {
+    "id": "meta-rule-of-two",
+    "authors": "Meta AI",
+    "title": "Agents Rule of Two: A Practical Approach to AI Agent Security",
+    "year": 2025,
+    "venue": "Meta AI Blog",
+    "url": "https://ai.meta.com/blog/practical-ai-agent-security/"
+  },
+  {
+    "id": "openai-outage-2023",
+    "authors": "OpenAI",
+    "title": "March 20 ChatGPT outage: Here's what happened",
+    "year": 2023,
+    "venue": "OpenAI",
+    "url": "https://openai.com/index/march-20-chatgpt-outage/"
+  },
+  {
+    "id": "pytorch-torchtriton",
+    "authors": "PyTorch Foundation",
+    "title": "Compromised PyTorch-nightly dependency chain between December 25th and December 30th, 2022",
+    "year": 2022,
+    "venue": "PyTorch Blog",
+    "url": "https://pytorch.org/blog/compromised-nightly-dependency/"
+  },
+  {
+    "id": "spracklen2024",
+    "authors": "Spracklen, J. et al.",
+    "title": "We Have a Package for You! A Comprehensive Analysis of Package Hallucinations by Code Generating LLMs",
+    "year": 2024,
+    "venue": "arXiv",
+    "url": "https://arxiv.org/abs/2406.10279"
+  },
+  {
+    "id": "souly2025",
+    "authors": "Souly, A. et al.",
+    "title": "Poisoning Attacks on LLMs Require a Near-constant Number of Poison Samples",
+    "year": 2025,
+    "venue": "arXiv",
+    "url": "https://arxiv.org/abs/2510.07192"
+  },
+  {
+    "id": "morris2023",
+    "authors": "Morris, J. X. et al.",
+    "title": "Text Embeddings Reveal (Almost) As Much As Text",
+    "year": 2023,
+    "venue": "arXiv",
+    "url": "https://arxiv.org/abs/2310.06816"
   }
 ]

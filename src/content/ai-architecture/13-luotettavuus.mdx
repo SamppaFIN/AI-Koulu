@@ -32,26 +32,26 @@ Jos kaikki kolme ovat samassa agentissa, epäluotettavaan sisältöön kirjoitet
 Koska mallia ei voi luotettavasti opettaa erottamaan ohjetta datasta, suojan pitää perustua siihen, mitä malli *voi tehdä*, eikä siihen, että se huomaa hyökkäyksen. Luokittimet, jotka etsivät syötteestä hyökkäyksiä, auttavat, mutta Anthropicin mukaan ne eivät korvaa muita varotoimia <Reference id="anthropic-computer-use" />.
 
 - **Vähimmät oikeudet:** jokaisella työkalulla on vain tehtävään tarvittavat oikeudet (luku 9).
-- **Ihmisen hyväksyntä** peruuttamattomille ja ulospäin näkyville toimille (13.2).
+- **Ihmisen hyväksyntä** peruuttamattomille ja ulospäin näkyville toimille (13.4).
 - **Ulosmenon rajaus:** verkkoliikenne vain sallittuihin osoitteisiin.
 - **Ohjauksen ja datan erottaminen:** CaMeL-järjestelmä muodostaa ohjelman suoritusjärjestyksen luotetusta käyttäjän pyynnöstä, joten haettu data ei voi muuttaa sitä, ja estää yksityisen datan kulun luvattomiin kohteisiin. AgentDojo-testissä se ratkaisi 77 % tehtävistä todistettavasti turvallisesti, kun suojaamaton järjestelmä ratkaisi 84 % <Reference id="debenedetti2025" />. Turvallisuus maksaa siis jonkin verran kyvykkyyttä.
 
 ## 13.2 OWASP:n riskilista
 
-OWASP:n Top 10 for LLM Applications 2025 -lista on hyvä tarkistuslista suunnittelukatselmukseen <Reference id="owasp-llm-2025" />:
+OWASP:n Top 10 for LLM Applications 2026 -lista on hyvä tarkistuslista suunnittelukatselmukseen <Reference id="owasp-llm-2026" />. Luku 17 selittää jokaisen riskin vertauksen avulla ja kertoo suojauskeinot. Tämä taulukko näyttää, missä riskin tausta käsitellään:
 
 | Tunnus | Riski | Missä käsitellään |
 |---|---|---|
 | LLM01 | Prompt Injection | 13.1 |
 | LLM02 | Sensitive Information Disclosure | luku 5 (oikeudet haussa) |
-| LLM03 | Supply Chain | luku 9 (palvelimet ja taidot) |
-| LLM04 | Data and Model Poisoning | luku 6 (hienosäätödata) |
-| LLM05 | Improper Output Handling | 13.3 |
-| LLM06 | Excessive Agency | 13.4 |
-| LLM07 | System Prompt Leakage | 13.3 |
-| LLM08 | Vector and Embedding Weaknesses | luku 5 |
-| LLM09 | Misinformation | 13.5 |
-| LLM10 | Unbounded Consumption | luvut 8 ja 12 (rajat) |
+| LLM03 | Excessive Agency | 13.4 |
+| LLM04 | Supply Chain | luku 9 (palvelimet ja taidot) |
+| LLM05 | Data and Model Poisoning | luku 6 (hienosäätödata) |
+| LLM06 | Unbounded Consumption | luvut 8 ja 12 (rajat) |
+| LLM07 | Misinformation | 13.5 |
+| LLM08 | Hidden Context Exposure | 13.3 |
+| LLM09 | Vector and Embedding Weaknesses | luku 5 |
+| LLM10 | Improper Output Handling | 13.3 |
 
 ## 13.3 Mallin tuloste on epäluotettavaa dataa
 

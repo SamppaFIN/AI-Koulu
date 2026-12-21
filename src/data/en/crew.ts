@@ -235,4 +235,15 @@ export const LINES_EN: Record<string, Line[]> = {
     h('Calculate before scheduling: wake-ups per day times input tokens per wake-up. The number tells you whether the routine is worth it.', 'Ktesibios'),
     y('Record an owner for every bot. A bot nobody owns keeps running after everyone has forgotten it.', 'Heron'),
   ],
+  // Chapter 17: OWASP Top 10
+  'ch:ai-architecture/17-owasp-top-10': [
+    k('A common mistake: the list is filled in once before launch and forgotten. The next tool you add already changes the answers.'),
+    h('Start by asking what your system can do at its worst. If the answer is "write a wrong sentence", many of the risks stay small.', 'Ktesibios'),
+    y('The rank describes how important a risk is on average, not in your application. For an internal search engine, LLM09 can weigh more than LLM01.', 'Heron'),
+  ],
+  'demo:DefenseLab': [
+    k('At the start only the ban in the prompt is on, and every attack gets through. If your own system relies on the same thing, you now know where to start.'),
+    h('Select the email attack and try two defences in turn. Least privilege breaks the chain earlier than approval, so the register is not even read.', 'Ktesibios'),
+    y('In the demo a defence either holds or is missing. In reality approvers get tired and permissions have gaps, so it is worth putting two breakers in the same chain.', 'Heron'),
+  ],
 };
