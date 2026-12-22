@@ -107,6 +107,22 @@ test.describe("Hero ja taustat", () => {
     await page.waitForFunction(() => (window as any).aiKoulu.scapes.flow.running === false);
   });
 
+  test("latauksessa piilotettavat osiot eivät häivy pois, vain esiin tulevat osiot animoidaan", async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { fades: string[] };
+      w.fades = [];
+      document.addEventListener("transitionstart", (e) => {
+        const sec = (e.target as Element).parentElement;
+        if (e.propertyName === "opacity" && sec?.classList.contains("sec")) w.fades.push(`${sec.id}:${sec.classList.contains("in") ? "esiin" : "pois"}`);
+      });
+    });
+    await page.goto("");
+    // Vieritys tuo UI/UX-osion esiin: sen häivytys todistaa, että siirtymät myös havaitaan
+    await page.locator("#uiux").scrollIntoViewIfNeeded();
+    await expect.poll(() => page.evaluate(() => (window as unknown as { fades: string[] }).fades)).toContain("uiux:esiin");
+    expect(await page.evaluate(() => (window as unknown as { fades: string[] }).fades.filter((f) => f.endsWith(":pois")))).toEqual([]);
+  });
+
   test("prefers-reduced-motion: hero ja taustat paikallaan, osiot näkyvät heti", async ({ browser }) => {
     const ctx = await browser.newContext({ reducedMotion: "reduce" }), page = await ctx.newPage();
     await page.goto("http://127.0.0.1:4329/AI-Koulu/"); await ready(page);
