@@ -1,6 +1,7 @@
 // Sivuston yhteinen skripti: dialogit, tekniikkamuistiinpanot, osioiden paljastus, edistyminen ja sisällysluettelo.
 import type { Note } from "../data/tech";
 import type { Line, Who } from "../data/crew";
+import type { Comments } from "../data/comments";
 import { reduced, lang } from "./util";
 import { LANG_KEY, type Lang } from "../lib/i18n";
 
@@ -11,6 +12,7 @@ export type SiteData = {
   tech: Record<string, Note>; techEn: Record<string, Note>;
   lines: Record<string, Line[]>; linesEn: Record<string, Line[]>;
   personas: Record<Who, Persona>; personasEn: Record<Who, Persona>;
+  comments: Comments; commentsEn: Comments;
   chapters: { path: string; n: number; title: string; titleEn: string; part: string; keys: string; keysEn: string }[];
   glossary: Term[]; glossaryEn: Term[];
 };

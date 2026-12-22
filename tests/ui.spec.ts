@@ -208,6 +208,55 @@ test.describe("Insinöörit ja Kysy", () => {
     await page.waitForFunction(() => (window as any).aiKoulu.crew.line?.key === "vinkki:tila", null, { timeout: 20_000 });
   });
 
+  // Hahmon klikkaus: hiirellä osoitin viedään hahmon päälle, mobiilissa napautetaan. Hahmo voi olla liikkeessä, joten osuma yritetään uudelleen.
+  type Who = "ktesibios" | "heron" | "hypatia";
+  const figPoint = (page: Page, who: Who) => page.evaluate((w) => { const f = (window as any).aiKoulu.crew.figs.find((x: any) => x.who === w); return { x: f.x, y: f.y - (innerWidth <= 760 ? 24 : 31) }; }, who);
+  const clickFig = async (page: Page, who: Who, i: number) => {
+    await page.waitForFunction(() => (window as any).aiKoulu.crew.figs.length === 3);
+    await expect(async () => {
+      const p = await figPoint(page, who);
+      if (isMobile(page)) await page.touchscreen.tap(p.x, p.y);
+      else { await page.mouse.move(p.x, p.y, { steps: 4 }); await expect(page.locator("html")).toHaveClass(/crew-over/, { timeout: 500 }); await page.mouse.click(p.x, p.y); }
+      const l = (await state(page)).crew.line;
+      expect([l?.key, l?.who, l?.i]).toEqual(["kommentti", who, i]);
+    }).toPass({ timeout: 20_000, intervals: [100] });
+  };
+  const comments = (page: Page): Promise<Record<Who, string[]>> => page.evaluate(() => JSON.parse(document.getElementById("site-data")!.textContent!).comments);
+
+  test("hahmon klikkaus kierrättää sen omat kommentit, ja viimeisen jälkeen tulee ensimmäinen", async ({ page }) => {
+    await page.goto("ui-ux/05-performance/"); await ready(page);
+    const own = await comments(page);
+    for (let k = 0; k <= own.heron.length; k++) {
+      const i = k % own.heron.length;
+      await clickFig(page, "heron", i);
+      await expect(page.locator("#crew-bubble")).toHaveText(`Heron · ${i + 1}/${own.heron.length}${own.heron[i]}`);
+    }
+    // Toisella hahmolla on oma laskuri
+    await clickFig(page, "hypatia", 0);
+    await expect(page.locator("#crew-bubble")).toContainText(own.hypatia[0]);
+  });
+
+  test("hahmon alla oleva linkki toimii eikä klikkaus anna kommenttia", async ({ page }) => {
+    await page.goto("haku/"); await ready(page);
+    await page.waitForFunction(() => (window as any).aiKoulu.crew.figs.length === 3);
+    await page.evaluate(() => { const a = document.createElement("a"); a.href = "#alla"; a.id = "alla-linkki"; a.style.cssText = "position:fixed;inset:0;z-index:29"; document.body.append(a); });
+    const p = await figPoint(page, "heron");
+    if (isMobile(page)) await page.touchscreen.tap(p.x, p.y); else await page.mouse.click(p.x, p.y);
+    await page.waitForFunction(() => location.hash === "#alla");
+    expect((await state(page)).crew.line).toBeNull();
+  });
+
+  test("kommentit saa näppäimistöllä Kysy-ikkunasta, myös piilotetuilta hahmoilta", async ({ page }) => {
+    await page.goto("ai-architecture/05-rag/"); await ready(page);
+    const own = await comments(page);
+    await page.locator("#ask-btn").click();
+    await page.locator("#crew-toggle").click();
+    const b = page.locator("#ask-who button", { hasText: "Ktesibios" });
+    await b.focus();
+    for (const text of own.ktesibios.slice(0, 2)) { await page.keyboard.press("Enter"); await expect(page.locator("#ask-log li").last()).toContainText(text); }
+    await expect(b).toBeFocused();
+  });
+
   test("Kysy antaa vinkit vuorotellen ja linkittää lukuun 15", async ({ page }) => {
     await page.goto(""); await ready(page);
     await page.locator("#ask-btn").click();

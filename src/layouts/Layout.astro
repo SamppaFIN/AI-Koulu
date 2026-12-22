@@ -8,6 +8,8 @@ import { TECH } from "../data/tech";
 import { TECH_EN } from "../data/en/tech";
 import { LINES, PERSONAS } from "../data/crew";
 import { LINES_EN, PERSONAS_EN } from "../data/en/crew";
+import { COMMENTS } from "../data/comments";
+import { COMMENTS_EN } from "../data/en/comments";
 import glossary from "../data/glossary.json";
 import glossaryEn from "../data/en/glossary.json";
 import T from "../components/site/T.astro";
@@ -23,12 +25,14 @@ interface Props {
   descriptionEn?: string;
   /** Yläpalkin aktiivinen kohta */
   nav?: "ai" | "ux" | "kehae" | "sanasto" | "haku";
+  /** Luvun polku, esim. "ui-ux/01-hcd": neuvonantajien kommentit valitaan sen mukaan */
+  chapter?: string;
 }
 const {
   title, titleEn = title,
   description = "Suomenkielinen opetussivusto tekoälyjärjestelmien arkkitehtuurista ja UI/UX-käytännöistä insinööriopiskelijalle.",
   descriptionEn = "A teaching site on AI system architecture and UI/UX practice for engineering students, in Finnish and English.",
-  nav,
+  nav, chapter = "yleinen",
 } = Astro.props;
 
 const ai = (await getCollection("ai-architecture", (e) => e.data.published)).sort((a, b) => a.data.order - b.data.order);
@@ -52,6 +56,8 @@ const siteData = {
   tech: TECH, techEn: TECH_EN,
   lines: LINES, linesEn: LINES_EN,
   personas: PERSONAS, personasEn: PERSONAS_EN,
+  // Vain tämän sivun kommentit, jotta sivun paino ei kasva lukujen määrän mukana
+  comments: COMMENTS[chapter], commentsEn: COMMENTS_EN[chapter],
   chapters: chapters.map(({ path, n, title, titleEn, part, keys, keysEn }) => ({ path, n, title, titleEn, part, keys, keysEn })),
   glossary: (glossary as G[]).map(({ id, term, shortDef }) => ({ id, term, shortDef })),
   glossaryEn: (glossaryEn as G[]).map(({ id, term, shortDef }) => ({ id, term, shortDef })),
@@ -139,6 +145,10 @@ const close = i18n("aria-label", "Sulje", "Close");
         </div>
         <p class="muted" style="font-size: 0.875rem"><T fi="Vastaukset tulevat sivuston omasta datasta: luvuista, sanastosta ja insinöörien repliikeistä. Kielimallia ei käytetä." en="Answers come from the site's own data: chapters, glossary and the engineers' lines. No language model is used." /></p>
         <ol class="ask-log" id="ask-log" {...i18n("aria-label", "Keskusteluloki", "Conversation log")} aria-live="polite"></ol>
+        <div class="chip-row" id="ask-who" role="group" aria-labelledby="ask-who-label" style="align-items: center">
+          <span class="muted" id="ask-who-label" style="font-size: 0.875rem"><T fi="Pyydä kommentti:" en="Ask for a comment:" /></span>
+          {Object.entries(PERSONAS).map(([who, p]) => <button type="button" class="btn btn-sm" data-who={who}>{p.name}</button>)}
+        </div>
         <div class="chip-row" id="ask-chips">
           <button type="button" class="btn btn-sm" data-l="fi" lang="fi">Mitä tiivistys on?</button>
           <button type="button" class="btn btn-sm" data-l="fi" lang="fi">Missä luvussa on RAG?</button>

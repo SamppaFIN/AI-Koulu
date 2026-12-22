@@ -75,7 +75,7 @@ const partLabelEn = coll === "ai-architecture" ? `AI architectures · ${PART_EN[
 const components = { Callout, AnalogyBox, WhyItMatters, Reference, Diagram, TermTooltip, TokenizerDemo, ContextDemo, RAGPlayground, AgentSimulation, MultimodalComparison, ChapterQuiz, RAGDiagram, TransformerDiagram, AgentWorkflowDiagram, McpDiagram, CodingAgentDiagram, AutonomousHarnessDiagram, HicksLawGame, ContrastTool, CLSDemo, AccessibilityLab, SkeletonStudio, CostCalculator, ToolCallStepper, LoraCalculator, IntegrationGraph, VerifyLoop, PassKChart, KvCacheCalculator, BackoffSimulator, ArchitecturePicker, ChainReliability, ProblemDiscovery, ContainerQueryDemo, StreamingDemo, SusCalculator, TokenPipeline, BotLoopSimulator, BotGraphDiagram, DefenseLab };
 const EnContent = enR?.Content;
 ---
-<Layout title={title} titleEn={titleEn} description={chapter.data.description} descriptionEn={(en ?? chapter).data.description} nav={coll === "ai-architecture" ? "ai" : "ux"}>
+<Layout title={title} titleEn={titleEn} description={chapter.data.description} descriptionEn={(en ?? chapter).data.description} nav={coll === "ai-architecture" ? "ai" : "ux"} chapter={`${coll}/${chapter.id}`}>
   <div class="chapter-head" data-chapter={path} data-title={`Luku ${n} · ${title}`} data-title-en={`Chapter ${n} · ${titleEn}`} data-attn={`ch:${coll}/${chapter.id}`}>
     <div class="wrap">
       <nav class="crumbs" {...i18n("aria-label", "Murupolku", "Breadcrumb")}>

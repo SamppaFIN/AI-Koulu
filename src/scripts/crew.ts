@@ -1,6 +1,7 @@
 // Kolme insinööriä: Path2D-hahmot koko näkymän päällä. Huomiokenttä portfolion mallin mukaan: jokainen [data-attn]-kohde
 // saa huomioarvon näkymän keskikohdan, osoittimen ja näppäimistöfokuksen perusteella, ja hahmot kiertävät parasta kohdetta.
 // Hiirellä ne seuraavat osoitinta, kosketuksella ja Tabilla fokusta tai näkymän keskellä olevaa kohtaa.
+// Hahmon klikkaus antaa sen seuraavan kommentin tähän lukuun (src/data/comments.ts).
 import type { SiteData } from "./site";
 import type { Line, Who } from "../data/crew";
 import { reduced, lang } from "./util";
@@ -15,6 +16,10 @@ const BG = "oklch(0.16 0.045 262)", TEXT = "oklch(0.94 0.03 85)", HOLO = "oklch(
 const TH = { engage: 0.35, speak: 0.55, hold: 600, release: 0.25, hyst: 0.12, tauUp: 0.35, tauDown: 1.2, arrive: 28, notice: 600, dwell: 450 };
 const RING = { pad: 16, round: 24, gap: 58, v: 16, vTalk: 6, dodge: 110 };
 const SPEED = [150, 170, 140];
+// Klikkaus: near ja settle pysäyttävät hahmot, kun osoitin lähestyy (px, ms), jotta niihin ehtii osua; tap on suurin liike painalluksen aikana (px)
+const CLICK = { near: 160, settle: 500, tap: 10 };
+const COMMENT = "kommentti"; // klikatun kommentin avain: st.line.key
+const CONTROL = "a, button, input, select, textarea, summary, label, dialog, [role=button], [role=slider], [tabindex]:not([tabindex='-1'])";
 const SLOT: [number, number][] = [[-110, 0], [-56, 0], [0, 0]]; // levossa rivissä oikeassa alakulmassa Kysy-painikkeen yläpuolella
 
 const P = {
@@ -89,12 +94,33 @@ export function start(D: SiteData, state: Record<string, unknown>) {
   let cand: Element | null = null, candSince = 0, pointerMode = false;
   const trail: [number, number][] = []; // johtajan jälki uusimmasta vanhimpaan; seuraajat kulkevat sitä pitkin
 
+  let over: Fig | null = null, movedAt = -1e9, press: { f: Fig; x: number; y: number } | null = null, held = false;
+  const poke: Record<Who, number> = { ktesibios: -1e9, heron: -1e9, hypatia: -1e9 }, turn: Record<Who, number> = { ktesibios: 0, heron: 0, hypatia: 0 };
+
   const resize = () => { const d = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); S = mobile.matches ? 0.6 : 0.78; };
   resize(); addEventListener("resize", resize);
-  addEventListener("pointermove", (e) => { if (e.pointerType !== "touch") { pointer = [e.clientX, e.clientY]; pointerMode = true; } }, { passive: true });
+  addEventListener("pointermove", (e) => {
+    if (e.pointerType === "touch") return;
+    pointer = [e.clientX, e.clientY]; pointerMode = true; movedAt = performance.now();
+    over = figAt(e); document.documentElement.classList.toggle("crew-over", !!over);
+  }, { passive: true });
   addEventListener("pointerdown", (e) => { if (e.pointerType === "touch") { pointer = null; pointerMode = false; } }, { passive: true });
-  document.addEventListener("mouseout", (e) => { if (!e.relatedTarget) pointer = null; });
+  document.addEventListener("mouseout", (e) => { if (!e.relatedTarget) { pointer = null; over = null; } });
   document.addEventListener("keydown", (e) => { if (e.key === "Tab") { pointer = null; pointerMode = false; } });
+
+  // Osuma hahmoon. Canvas ei ota vastaan osoitinta, joten hahmon alla oleva linkki tai painike toimii ja voittaa hahmon.
+  const figAt = (e: MouseEvent): Fig | null => {
+    if (hidden || (e.target instanceof Element && e.target.closest(CONTROL))) return null;
+    let best: Fig | null = null, bd = Infinity;
+    for (const f of figs) { const dx = Math.abs(e.clientX - f.x), dy = Math.abs(e.clientY - (f.y - 40 * S)); if (dx <= Math.max(22, 28 * S) && dy <= Math.max(24, 42 * S) && dx < bd) { best = f; bd = dx; } }
+    return best;
+  };
+  addEventListener("pointerdown", (e) => { const f = e.isPrimary && e.button === 0 ? figAt(e) : null; press = f && { f, x: e.clientX, y: e.clientY }; });
+  addEventListener("pointerup", (e) => { if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) <= CLICK.tap) comment(press.f.who); press = null; });
+  addEventListener("pointercancel", () => { press = null; });
+  document.addEventListener("mousedown", (e) => { if (e.button === 0 && figAt(e)) e.preventDefault(); }); // toistuva klikkaus ei valitse alla olevaa tekstiä
+  addEventListener("scroll", () => { over = null; }, { passive: true });
+  for (const b of document.querySelectorAll<HTMLElement>("#ask-who button")) b.addEventListener("click", () => comment(b.dataset.who as Who)); // sama näppäimistöllä ja ruudunlukijalla
 
   const label = () => { toggle.textContent = lang() === "en" ? (hidden ? "Show the engineers" : "Hide the engineers") : (hidden ? "Näytä insinöörit" : "Piilota insinöörit"); };
   const setHidden = (h: boolean) => {
@@ -160,15 +186,26 @@ export function start(D: SiteData, state: Record<string, unknown>) {
   const nextLine = (now: number) => {
     qi++;
     if (qi >= queue.length) { clearLine(); if (st.mode === "intro") { st.mode = "rest"; focusEl = null; st.focus = null; endIntro(); } return; }
-    const l = queue[qi];
-    st.line = { key: qKey, i: qi, who: l.who, text: l.text };
+    const l = queue[qi], re = lang() === "en" ? "replying to" : "vastaa:";
+    show(l, qKey, qi, now, l.re && `${re} ${l.re}`);
+  };
+  const show = (l: Line, key: string, i: number, now: number, note?: string) => {
+    st.line = { key, i, who: l.who, text: l.text };
     lineUntil = now + Math.max(3500, 55 * l.text.length);
     bubble.innerHTML = "";
     const b = document.createElement("b"); b.style.color = COL[l.who]; b.textContent = (lang() === "en" ? D.personasEn : D.personas)[l.who].name;
-    if (l.re) { const re = document.createElement("span"); re.className = "re"; re.textContent = lang() === "en" ? ` · replying to ${l.re}` : ` · vastaa: ${l.re}`; b.append(re); }
+    if (note) { const s = document.createElement("span"); s.className = "re"; s.textContent = ` · ${note}`; b.append(s); }
     bubble.append(b, document.createTextNode(l.text));
     bubble.classList.add("on");
     document.dispatchEvent(new CustomEvent("crew:line", { detail: { who: l.who, text: l.text } }));
+  };
+  // Klikkaus keskeyttää puheen. Jokaisella hahmolla on oma laskuri, ja viimeisen kommentin jälkeen palataan ensimmäiseen.
+  const commenting = () => st.line?.key === COMMENT;
+  const comment = (who: Who) => {
+    const list = (lang() === "en" ? D.commentsEn : D.comments)[who], i = turn[who]++ % list.length, now = performance.now();
+    if (st.mode === "intro") { endIntro(); release(); }
+    queue = []; qi = -1; poke[who] = now;
+    show({ who, text: list[i] }, COMMENT, i, now, `${i + 1}/${list.length}`);
   };
   const engage = (e: Element, now: number) => {
     clearLine(); focusEl = e; st.focus = (e as HTMLElement).dataset.attn ?? null; st.mode = "engage";
@@ -183,6 +220,7 @@ export function start(D: SiteData, state: Record<string, unknown>) {
   };
 
   const goals = (now: number): [number, number][] => {
+    if (held) { ring = null; st.orbit = false; return figs.map((f) => [f.x, f.y]); }
     if (st.mode === "intro" && hero) {
       const r = hero.getBoundingClientRect();
       return figs.map((f) => [r.left + 48 + f.i * 70, r.top - 12]);
@@ -210,6 +248,13 @@ export function start(D: SiteData, state: Record<string, unknown>) {
     const dt = Math.min(0.1, (now - (last || now)) / 1000); last = now;
     const still = reduced();
 
+    // Hahmot pysyvät paikallaan, kun osoitin on hahmon päällä tai lähestyy sitä ja kun klikattu kommentti näkyy
+    if (commenting() && now > lineUntil) clearLine();
+    const p = pointer, near = !!p && now - movedAt < CLICK.settle && figs.some((f) => Math.hypot(f.x - p[0], f.y - 40 * S - p[1]) < CLICK.near);
+    const busy = !!over || commenting(), was = held;
+    held = (busy || near) && !Number.isNaN(figs[0].x);
+    if (was && !held && focusEl) u = nearestU(ringOf(focusEl), figs[0].x, figs[0].y);
+
     // Huomiokenttä: paras näkyvä kohde
     let best: Element | null = null, bestA = 0;
     for (const e of document.querySelectorAll("[data-attn]")) {
@@ -217,7 +262,8 @@ export function start(D: SiteData, state: Record<string, unknown>) {
       AV.set(e, A); IV.set(e, I);
       if (I > 0 && (!best || A > bestA)) { best = e; bestA = A; }
     }
-    if (st.mode === "intro" && hero) {
+    if (busy) { /* kohde ei vaihdu kesken klikkailun */ }
+    else if (st.mode === "intro" && hero) {
       const r = hero.getBoundingClientRect();
       if (r.bottom < topbar.offsetHeight + 60 || r.top > H - 60) { endIntro(); release(); }
     } else {
@@ -236,7 +282,9 @@ export function start(D: SiteData, state: Record<string, unknown>) {
       const [gx, gy] = G[f.i], talk = st.line?.who === f.who ? 1 : 0;
       f.lift = still ? talk : f.lift + (talk - f.lift) * (1 - Math.exp(-dt / 0.18));
       const tn = now - notice - f.i * 110; f.hop = !still && tn > 0 && tn < 300 ? Math.sin((tn / 300) * Math.PI) * 6 : 0;
+      const pn = now - poke[f.who]; if (!still && pn > 0 && pn < 300) f.hop = Math.sin((pn / 300) * Math.PI) * 6;
       if (Number.isNaN(f.x) || still) { f.x = gx; f.y = gy; continue; }
+      if (held) { const s = Math.exp(-dt / 0.08); f.vx *= s; f.vy *= s; f.x += f.vx * dt; f.y += f.vy * dt; continue; }
       const dx = gx - f.x, dy = gy - f.y, d = Math.hypot(dx, dy), spd = f.i ? Math.min(SPEED[f.i] * 1.6, d * 3) : Math.min(SPEED[f.i], d * 2.2), k = 1 - Math.exp(-dt / 0.3);
       let tx = d > 0.5 ? (dx / d) * spd : 0, ty = d > 0.5 ? (dy / d) * spd : 0;
       for (const o of figs) if (o !== f) { const ex = f.x - o.x, ey = f.y - o.y, e2 = ex * ex + ey * ey; if (e2 < 1600 && e2 > 0.01) { const e = Math.sqrt(e2); tx += (ex / e) * (40 - e) * 6; ty += (ey / e) * (40 - e) * 6; } }
@@ -253,7 +301,8 @@ export function start(D: SiteData, state: Record<string, unknown>) {
     if (st.arrived && st.orbit && ring && !still) u += (dt * (st.line ? RING.vTalk : RING.v)) / ring.L;
 
     // Puhe alkaa vasta perillä ja kun huomio on pysynyt kohteessa
-    if (st.mode === "intro") { if (!queue.length && qi < 0) say("welcome"); if (now > lineUntil) nextLine(now); }
+    if (commenting()) { /* klikattu kommentti näkyy aikansa */ }
+    else if (st.mode === "intro") { if (!queue.length && qi < 0) say("welcome"); if (now > lineUntil) nextLine(now); }
     else if (focusEl) {
       if ((AV.get(focusEl) ?? 0) >= TH.speak) { if (!aboveSince) aboveSince = now; } else aboveSince = 0;
       const key = st.focus ?? "";
@@ -273,7 +322,11 @@ export function start(D: SiteData, state: Record<string, unknown>) {
     if (sp) {
       const bw = bubble.offsetWidth, bh = bubble.offsetHeight;
       let left: number, top: number;
-      if (mobile.matches) { left = 8; top = H - bh - 72; } // mobiilissa kapea palkki alareunassa Kysy-painikkeen yläpuolella
+      if (mobile.matches) { // mobiilissa kapea palkki alareunassa Kysy-painikkeen yläpuolella
+        left = 8; top = H - bh - 72;
+        // Klikatun kommentin palkki ei peitä hahmoja, jotta samaa hahmoa voi klikata uudelleen
+        if (commenting()) for (const f of figs) if (f.y > top && f.y - 80 * S < H - 72) top = Math.min(top, f.y - 92 * S - bh);
+      }
       else {
         top = sp.y - 92 * S - sp.lift * 12 - bh; left = Math.max(8, Math.min(W - bw - 8, sp.x - 40));
         if (top < topbar.offsetHeight + 8) {

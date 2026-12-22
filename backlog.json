@@ -1,9 +1,9 @@
 {
   "_meta": {
     "schema_version": "1.2",
-    "generated_at": "2026-12-21T23:33:11Z",
-    "generated_by": "Väinämöinen, luku 17",
-    "git_commit": "7b22cb7",
+    "generated_at": "2026-12-22T13:05:29Z",
+    "generated_by": "Väinämöinen, neuvonantajien kommentit",
+    "git_commit": "7e55763",
     "git_branch": "claude/youthful-wright-pf4toy",
     "language": "fi",
     "priority_scale": {
@@ -12,7 +12,7 @@
       "P3": "Voi odottaa; ei vaikuta lukijaan"
     },
     "progress_rule": "Epicin progress on sen tarinoiden progress-arvojen keskiarvo. Tarina on done vasta, kun Infinite on hyväksynyt sen testitiketin.",
-    "generated": "2026-12-21"
+    "generated": "2026-12-22"
   },
   "project": {
     "name": "AI-Koulu",
@@ -123,9 +123,10 @@
         "STORY-016",
         "STORY-017",
         "STORY-018",
-        "STORY-019"
+        "STORY-019",
+        "STORY-030"
       ],
-      "progress": 90
+      "progress": 92
     },
     {
       "id": "EPIC-006",
@@ -860,6 +861,32 @@
         "Vuoden 2026 ja 2025 listojen ero on kerrottu, ja luvun 13.2 taulukko on samassa versiossa",
         "Luvussa on demo, joka näyttää, mikä suoja katkaisee minkäkin hyökkäyksen, ja sen logiikalla on testi",
         "Luku, visat ja sanastotermit ovat suomeksi ja englanniksi"
+      ],
+      "progress": 100,
+      "linked": {
+        "plan": null,
+        "implementation": null,
+        "testing": null
+      }
+    },
+    {
+      "id": "STORY-030",
+      "epic": "EPIC-005",
+      "title": "Neuvonantajien lukukohtaiset kommentit",
+      "type": "story",
+      "priority": "P2",
+      "narrative": "Lukijana haluan klikata neuvonantajaa ja saada siltä lukuun liittyvän kommentin, jotta näen aiheen kolmesta näkökulmasta: hauskasta, insinöörin ja viisaan.",
+      "effort": "M",
+      "depends_on": [
+        "STORY-018",
+        "STORY-019"
+      ],
+      "status": "review",
+      "acceptance_criteria": [
+        "Jokaisessa luvussa jokaisella neuvonantajalla on 3–5 omaa kommenttia suomeksi ja englanniksi",
+        "Hahmon klikkaus tai napautus näyttää sen seuraavan kommentin, ja viimeisen jälkeen tulee ensimmäinen",
+        "Kommentit vastaavat rooleja: Ktesibios on hauska, Heron insinööri ja Hypatia viisas",
+        "Hahmon alla oleva linkki tai painike toimii, ja kommentit saa myös näppäimistöllä Kysy-ikkunasta"
       ],
       "progress": 100,
       "linked": {

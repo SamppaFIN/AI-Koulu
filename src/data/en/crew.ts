@@ -16,7 +16,7 @@ export const LINES_EN: Record<string, Line[]> = {
     k("Hi, I'm Ktesibios. I'll tell you where people usually trip up in this topic."),
     h("I'm Heron. I explain how the mechanism works and under which conditions."),
     y("And I'm Hypatia. I ask when a method stops working and how you could measure it."),
-    k('Point at a chapter, demo or diagram and we will tell you about it. The Ask button lets you ask directly.'),
+    k('Point at a chapter or demo and we will tell you about it. Click us for comments, and use the Ask button to ask directly.'),
   ],
   hero: [
     h('The astrolabe in the background is an SVG drawing, and a WebGL shader paints the light on top. Without WebGL you see just the drawing.'),

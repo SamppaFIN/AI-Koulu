@@ -19,7 +19,7 @@ export const LINES: Record<string, Line[]> = {
     k('Hei, olen Ktesibios. Kerron, mihin tässä aiheessa yleensä kompastutaan.'),
     h('Minä olen Heron. Selitän, miten mekanismi toimii ja millä ehdoilla.'),
     y('Ja minä olen Hypatia. Kysyn, milloin menetelmä ei päde ja miten sen voi mitata.'),
-    k('Osoita lukua, demoa tai kaaviota, niin kerromme siitä. Kysy-painikkeesta voit kysyä suoraan.'),
+    k('Osoita lukua tai demoa, niin kerromme siitä. Klikkaa meitä, niin saat kommentteja, ja Kysy-painikkeesta voit kysyä suoraan.'),
   ],
   hero: [
     h('Taustan astrolabi on SVG-piirros, ja sen päällä WebGL-shaderi piirtää valon. Ilman WebGL:ää näet pelkän piirroksen.'),

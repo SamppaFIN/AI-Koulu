@@ -10,6 +10,8 @@ import { TECH } from "../src/data/tech";
 import glossaryEn from "../src/data/en/glossary.json";
 import quizzesEn from "../src/data/en/quizzes.json";
 import { LINES_EN, PERSONAS_EN } from "../src/data/en/crew";
+import { COMMENTS } from "../src/data/comments";
+import { COMMENTS_EN } from "../src/data/en/comments";
 import { TECH_EN } from "../src/data/en/tech";
 import { CONCEPTS_EN } from "../src/data/en/aikakehae";
 import backlog from "../backlog.json";
@@ -126,6 +128,35 @@ describe("insinöörit", () => {
     expect(inMdx.length).toBeGreaterThan(0);
     expect(inMdx.filter(({ k }) => !LINES[k]).map(({ slug, k }) => `${slug}: ${k}`)).toEqual([]);
   });
+});
+
+// Hahmon klikkaus kierrättää näitä: jokaisella neuvonantajalla on jokaiseen lukuun omat kommenttinsa
+describe("neuvonantajien kommentit", () => {
+  const all = (c: typeof COMMENTS) => Object.entries(c).flatMap(([key, by]) => Object.entries(by).flatMap(([who, ls]) => ls.map((text) => ({ key, who, text }))));
+  const words = (s: string) => s.toLowerCase().replace(/[^a-zåäö0-9 ]+/g, " ").split(/\s+/).filter(Boolean);
+  const grams = (s: string) => { const w = words(s); return w.slice(0, Math.max(0, w.length - 7)).map((_, i) => w.slice(i, i + 8).join(" ")); };
+  const enChapters = mdx.map((m) => fs.readFileSync(path.join(CONTENT, "en", m.dir, `${m.slug}.mdx`), "utf8"));
+  const VERSIONS = [["suomi", COMMENTS, LINES, mdx.map((m) => m.text)], ["englanti", COMMENTS_EN, LINES_EN, enChapters]] as const;
+
+  it("jokaisella luvulla ja muilla sivuilla on kommentit kolmelta neuvonantajalta, kullakin 3–5", () => {
+    expect(Object.keys(COMMENTS).sort()).toEqual(["yleinen", ...mdx.map((m) => `${m.dir}/${m.slug}`)].sort());
+    for (const [key, by] of Object.entries(COMMENTS)) {
+      expect(Object.keys(by).sort(), key).toEqual(Object.keys(PERSONAS).sort());
+      for (const [who, ls] of Object.entries(by)) { expect(ls.length, `${key} ${who}`).toBeGreaterThanOrEqual(3); expect(ls.length, `${key} ${who}`).toBeLessThanOrEqual(5); }
+    }
+  });
+  it("englanniksi on samat luvut ja yhtä monta kommenttia", () => {
+    const counts = (c: typeof COMMENTS) => Object.fromEntries(Object.entries(c).map(([k, by]) => [k, Object.fromEntries(Object.entries(by).map(([w, ls]) => [w, ls.length]))]));
+    expect(counts(COMMENTS_EN)).toEqual(counts(COMMENTS));
+  });
+  for (const [name, comments, lines, texts] of VERSIONS) {
+    it(`${name}: jokainen kommentti on eri, mahtuu kuplaan eikä toista keskusteluja tai lukutekstiä (8 sanan pätkä)`, () => {
+      const list = all(comments), seen = new Set([...texts, ...Object.values(lines).flat().map((l) => l.text)].flatMap(grams));
+      expect(new Set(list.map((c) => c.text)).size).toBe(list.length);
+      expect(list.filter((c) => c.text.length > 180).map((c) => `${c.key} ${c.who}: ${c.text.length}`)).toEqual([]);
+      expect(list.filter((c) => grams(c.text).some((g) => seen.has(g))).map((c) => `${c.key} ${c.who}: ${c.text}`)).toEqual([]);
+    });
+  }
 });
 
 describe("tekniikkamuistiinpanot", () => {
