@@ -39,7 +39,7 @@ In the third call the model reads the whole history again, even though the user 
 
 so the total grows with the square of the number of turns. A long conversation is expensive even if the individual messages are short.
 
-The window size varies by model. As of 11/2026 the window of current Claude models is one million tokens (Claude Haiku 4.5: 200,000) <Reference id="anthropic-context-windows" lang="en" />. Other vendors' figures are in chapter 2.
+The window size varies by model. As of 12/2026 the window of current Claude models is one million tokens, and that of the older Claude Haiku 4.5 is 200,000 <Reference id="anthropic-context-windows" lang="en" />. Other vendors' figures are in chapter 2.
 
 <Callout type="warning" lang="en">
   **A large window does not mean that all information is used equally well.** In measurements, language models used information at the start and end of a long context better than information in the middle <Reference id="liu2023" lang="en" />. Put an important instruction at the start or repeat it at the end, and do not bury it in the middle of a long attachment.
@@ -51,19 +51,19 @@ The window size varies by model. As of 11/2026 the window of current Claude mode
 
 **Prompt caching** stores the beginning of a call, the prefix, in processed form. When the next call starts with exactly the same prefix, the service reads it from the cache instead of processing it again. This speeds up the response and makes repeated input cheaper.
 
-The Claude API cache works like this (as of 11/2026) <Reference id="anthropic-caching" lang="en" />:
+The Claude API cache works like this (as of 12/2026) <Reference id="anthropic-caching" lang="en" />:
 
 - **Prefix matching:** the call is assembled in the order tools → system prompt → messages. Any change in the prefix invalidates everything after it.
 - **Breakpoints:** a `cache_control` marker tells how far the prefix is stored. There can be at most four breakpoints in one call.
 - **Minimum length:** a prefix that is too short is not stored. The limit is 512–4096 tokens depending on the model, and there is no error message.
 - **Lifetime:** 5 minutes from the last use by default, optionally 1 hour.
-- **Price relative to normal input:** writing about 1.25 times and reading from the cache about 0.1 times. The per-model prices are in chapter 2.
+- **Price relative to normal input:** writing 1.25 times (2 times with the 1-hour lifetime) and reading from the cache 0.025–0.1 times depending on the model <Reference id="anthropic-pricing" lang="en" />. The per-model prices are in chapter 2.
 
 The input cost is therefore
 
-<div class="formula">C = p · (N_new + 1.25 · N_write + 0.1 · N_read)</div>
+<div class="formula">C = p · (N_new + 1.25 · N_write + r · N_read)</div>
 
-where *p* is the model's input price per token. If 90% of the input is read from the cache and the remaining 10% is new, the input costs 0.9 · 0.1 + 0.1 · 1 = 0.19, about a fifth of the price without a cache.
+where *p* is the model's input price per token and *r* the cache read multiplier. On Claude Opus 5.6, *r* = 0.20 / 4 = 0.05. If 90% of the input is read from the cache and the remaining 10% is new, the input costs 0.9 · 0.05 + 0.1 · 1 = 0.145, about a seventh of the price without a cache.
 
 A cache hit can be checked in the usage data of the response. In the Claude API, `usage.cache_read_input_tokens` tells how many tokens were read from the cache. If the value is zero on repeated similar calls, something is changing the prefix.
 
@@ -82,7 +82,7 @@ On other services caching may work automatically and the multipliers may differ.
 
 When a conversation grows close to the window limit, something has to go. There are two basic ways to do it.
 
-<TermTooltip term="compaction" lang="en">**Compaction**</TermTooltip> replaces the old history with a summary. Compaction in the Claude API is a beta feature: when the conversation exceeds a set threshold (150,000 tokens by default), the service summarises the earlier history and returns the summary as a separate block <Reference id="anthropic-compaction" lang="en" />. The application must send this block back in the next call, which means the whole content of the response has to be added to the history, not just the text.
+<TermTooltip term="compaction" lang="en">**Compaction**</TermTooltip> replaces the old history with a summary. Compaction in the Claude API is a beta feature: when the conversation exceeds a set threshold (150,000 tokens by default), the service summarises the earlier history and returns the summary as a separate block <Reference id="anthropic-compaction" lang="en" />. The application must send this block back in the next call, which means the whole content of the response has to be added to the history, not just the text. The application can also request the compaction itself at the point it chooses. The documentation recommends this way wherever it is available. The compaction can then run in the background and the most recent turns can be kept word for word <Reference id="anthropic-compaction" lang="en" />.
 
 **Context editing** does not summarise but removes: it prunes old tool results or reasoning blocks from the conversation before the model sees the call <Reference id="anthropic-context-editing" lang="en" />. It suits agents whose history consists mostly of long tool results.
 

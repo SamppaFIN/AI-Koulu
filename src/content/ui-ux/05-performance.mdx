@@ -64,7 +64,7 @@ async function kasitteleKaikki(rivit) {
 }
 ```
 
-`scheduler.yield()` jatkaa funktiota ennen muita jonossa olevia tehtäviä. `setTimeout` toimii kaikissa selaimissa, mutta jatko menee jonon loppuun. Tilanteessa 11/2026 `scheduler.yield()` toimii Chromessa, Edgessä ja Firefoxissa, mutta ei Safarissa <Reference id="webdev-long-tasks" />.
+`scheduler.yield()` jatkaa funktiota ennen muita jonossa olevia tehtäviä. `setTimeout` toimii kaikissa selaimissa, mutta jatko menee jonon loppuun. Tilanteessa 12/2026 `scheduler.yield()` toimii Chromessa, Edgessä ja Firefoxissa, mutta ei Safarissa <Reference id="webdev-long-tasks" />.
 
 Muita keinoja: lataa vähemmän JavaScriptiä, siirrä raskas laskenta Web Workeriin, näytä palaute (esimerkiksi painikkeen tila) ennen raskasta työtä ja vältä suuria DOM-päivityksiä yhdellä kertaa.
 

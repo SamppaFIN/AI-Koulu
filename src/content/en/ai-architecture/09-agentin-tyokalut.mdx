@@ -109,7 +109,7 @@ Skills are loaded **progressively** (progressive disclosure) <Reference id="anth
 2. **Activation:** when the task matches the description, the model reads the whole `SKILL.md` file.
 3. **Execution:** the model follows the instructions and opens the skill's other files or runs its scripts only when needed.
 
-Thanks to progressive loading an agent can have many skills available while they take only a little of the context. Anthropic published Agent Skills in October 2025 and as an open standard in December 2025 <Reference id="anthropic-skills" lang="en" />. As of 11/2026 other agent products have also adopted the format <Reference id="agentskills" lang="en" />.
+Thanks to progressive loading an agent can have many skills available while they take only a little of the context. Anthropic published Agent Skills in October 2025 and as an open standard in December 2025 <Reference id="anthropic-skills" lang="en" />. As of 12/2026 other agent products have also adopted the format <Reference id="agentskills" lang="en" />.
 
 | | Project instructions (CLAUDE.md, AGENTS.md) | Skill (SKILL.md) | MCP server |
 |---|---|---|---|
@@ -130,7 +130,7 @@ The model is not connected to the computer directly. The loop goes through the a
 3. The application performs the actions in its own environment and returns the result, for example a new screenshot.
 4. The loop continues until the model declares the task done.
 
-As of 11/2026, Claude 5.5 and newer models use the tool `computer_toolset_20260801` without a beta header. Older models use an earlier version that requires a beta header <Reference id="anthropic-computer-use" lang="en" />.
+As of 12/2026, Claude 5.5 and newer models use the tool `computer_toolset_20260801` without a beta header. Older models use an earlier version that requires a beta header <Reference id="anthropic-computer-use" lang="en" />.
 
 Every step needs a screenshot and a new model call, so the same operation is slower and more expensive through the screen than a single structured API call. Use computer use only when there is no API or MCP server.
 

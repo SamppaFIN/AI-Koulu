@@ -9,13 +9,13 @@ tags: ["bot", "Grok Bot", "bot loop", "routine", "state graph", "LangGraph", "Gr
 
 A **bot** is an agent (chapter 8) that lives permanently in some channel, such as a chat, Slack or email, and wakes up when something happens. A conversational agent answers when it is written to. A bot can also wake from a schedule, an external event or another bot's message. This makes bots useful and at the same time risky: when bots wake each other, a loop arises with no human in between.
 
-This chapter uses xAI's Grok Bot as the example (as of 11/2026). The same mechanisms are found on other bot platforms and in home-made bots.
+This chapter uses Grok Bot by SpaceXSI (formerly xAI) as the example (as of 12/2026) <Reference id="wiki-spacexsi" lang="en" />. The same mechanisms are found on other bot platforms and in home-made bots.
 
 ## 16.1 Grok Bot as an example
 
-xAI released Grok Bot as a beta in August 2026 and described it as a team of always-on agents: the bots work in tools and applications as a user would and keep working around the clock <Reference id="xai-grok-bot" lang="en" />. Shared team bots (Team Bots) entered public beta in September 2026 <Reference id="xai-team-bots" lang="en" />. Version 1.0, released in November 2026, brought the bots into Slack, Microsoft Teams and video calls, and added bots that offer to take on work on their own initiative <Reference id="xai-grok-bot-1" lang="en" />. A bot acting on its own initiative offers first and asks before risky actions <Reference id="xai-bot-initiative" lang="en" />.
+Grok Bot was released as a beta in August 2026, and the announcement described it as a team of always-on agents: the bots work in tools and applications as a user would and keep working around the clock <Reference id="xai-grok-bot" lang="en" />. Shared team bots (Team Bots) entered public beta in September 2026 <Reference id="xai-team-bots" lang="en" />. Version 1.0, released in November 2026, brought the bots into Slack, Microsoft Teams and video calls, and added bots that offer to take on work on their own initiative <Reference id="xai-grok-bot-1" lang="en" />. A bot acting on its own initiative offers first and asks before risky actions <Reference id="xai-bot-initiative" lang="en" />.
 
-According to the documentation the structure is as follows (as of 11/2026):
+According to the documentation the structure is as follows (as of 12/2026):
 
 | Part | What it is | Limit or default |
 |---|---|---|
@@ -25,7 +25,7 @@ According to the documentation the structure is as follows (as of 11/2026):
 | Group | 2–6 bots with a shared goal | When you write to the group without mentioning anyone, the bots decide themselves who answers |
 | Approval | Automatic review (Auto Review) decides whether an action runs or waits for a human | Emails from routines and background work stay as drafts |
 
-The table is compiled from the documentation pages <Reference id="xai-bot-routines" lang="en" /> <Reference id="xai-bot-chat" lang="en" /> <Reference id="xai-bot-approvals" lang="en" />. A routine can be triggered by a schedule or by events such as a Slack message, a GitHub, Linear, Sentry or PagerDuty event, an email to the bot's own address and a webhook call. All routines together may run at most 300 times an hour and a single routine 200 times <Reference id="xai-bot-routines" lang="en" />.
+The table is compiled from the documentation pages <Reference id="xai-bot-routines" lang="en" /> <Reference id="xai-bot-triggers" lang="en" /> <Reference id="xai-bot-chat" lang="en" /> <Reference id="xai-bot-approvals" lang="en" />. A routine can be triggered by a schedule or by events such as a Slack message, a GitHub, Linear, Sentry or PagerDuty event, an email to the bot's own address and a webhook call. All routines together may run at most 300 times an hour and a single routine 200 times <Reference id="xai-bot-triggers" lang="en" />.
 
 <div data-attn="vinkki:grok-bot">
 
@@ -42,7 +42,7 @@ The latter is the principle of chapter 13: protection is based on what the bot c
 
 A bot has two nested loops.
 
-The **inner loop** is the agent loop of a single wake-up (chapter 8): the model decides, calls tools and answers. In xAI's API, for example, built-in tools such as web search and X search run on xAI's servers without the client taking part until the model gives the final answer. For your own functions the API returns a tool call request to the client, and the client runs the function (chapter 4) <Reference id="xai-tools" lang="en" />.
+The **inner loop** is the agent loop of a single wake-up (chapter 8): the model decides, calls tools and answers. In SpaceXSI's API, for example, built-in tools such as web search and X search run on SpaceXSI's servers without the client taking part until the model gives the final answer. For your own functions the API returns a tool call request to the client, and the client runs the function (chapter 4) <Reference id="xai-tools" lang="en" />.
 
 The **outer loop** decides when the bot wakes up: a user message, a routine's schedule, an event, another bot's message or the bot's own initiative. In Grok Bot every reply from a bot consumes usage, including replies in a group and the messages bots send each other <Reference id="xai-bot-chat" lang="en" />. Every run of a routine consumes usage, and so does a test run, because it does the real work <Reference id="xai-bot-routines" lang="en" />.
 
@@ -50,7 +50,7 @@ The cost of the outer loop is counted in wake-ups. When a routine runs every Δt
 
 <div class="formula">wake-ups per day = 1,440 / Δt</div>
 
-A routine that runs every five minutes wakes 288 times a day. If every wake-up sends the model the whole growing conversation history (chapter 3), every run costs more than the previous one. According to Cursor's help page, a routine that runs every hour, a short interval or a listener on a busy Slack channel can use a week's worth of usage in a day <Reference id="cursor-bot-routines" lang="en" />. The documentation advises against broad triggers, such as a listener that reacts to every new message, because they add noise and usage and increase the risk of acting on irrelevant input <Reference id="xai-bot-routines" lang="en" />.
+A routine that runs every five minutes wakes 288 times a day. If every wake-up sends the model the whole growing conversation history (chapter 3), every run costs more than the previous one. According to the Grok Bot documentation, a routine that runs every hour, a short interval or a listener on a busy Slack channel can use a week's worth of usage in a day <Reference id="xai-bot-routines" lang="en" />. The documentation advises keeping triggers narrow, because a listener that reacts to every message in a busy channel runs often and spends usage on messages that do not need the bot <Reference id="xai-bot-triggers" lang="en" />.
 
 ## 16.3 The bot loop
 

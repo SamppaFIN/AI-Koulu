@@ -156,7 +156,7 @@
     "title": "The Design of Everyday Things",
     "year": 2013,
     "venue": "Basic Books",
-    "url": "https://www.nngroup.com/books/design-everyday-things/"
+    "url": "https://jnd.org/books/the-design-of-everyday-things-revised-and-expanded-edition/"
   },
   {
     "id": "google2024",
@@ -179,7 +179,7 @@
     "authors": "Anthropic",
     "title": "Prompt caching",
     "year": 2026,
-    "venue": "Claude API -dokumentaatio, tilanne 11/2026",
+    "venue": "Claude API -dokumentaatio, tilanne 12/2026",
     "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
   },
   {
@@ -187,7 +187,7 @@
     "authors": "Anthropic",
     "title": "Compaction",
     "year": 2026,
-    "venue": "Claude API -dokumentaatio, tilanne 11/2026",
+    "venue": "Claude API -dokumentaatio, tilanne 12/2026",
     "url": "https://platform.claude.com/docs/en/build-with-claude/compaction"
   },
   {
@@ -195,7 +195,7 @@
     "authors": "Anthropic",
     "title": "Context editing",
     "year": 2026,
-    "venue": "Claude API -dokumentaatio, tilanne 11/2026",
+    "venue": "Claude API -dokumentaatio, tilanne 12/2026",
     "url": "https://platform.claude.com/docs/en/build-with-claude/context-editing"
   },
   {
@@ -203,7 +203,7 @@
     "authors": "Anthropic",
     "title": "Context windows",
     "year": 2026,
-    "venue": "Claude API -dokumentaatio, tilanne 11/2026",
+    "venue": "Claude API -dokumentaatio, tilanne 12/2026",
     "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows"
   },
   {
@@ -259,7 +259,7 @@
     "authors": "Anthropic",
     "title": "Extended thinking",
     "year": 2026,
-    "venue": "Claude API -dokumentaatio, tilanne 11/2026",
+    "venue": "Claude API -dokumentaatio, tilanne 12/2026",
     "url": "https://platform.claude.com/docs/en/build-with-claude/extended-thinking"
   },
   {
@@ -267,7 +267,7 @@
     "authors": "Anthropic",
     "title": "Effort",
     "year": 2026,
-    "venue": "Claude API -dokumentaatio, tilanne 11/2026",
+    "venue": "Claude API -dokumentaatio, tilanne 12/2026",
     "url": "https://platform.claude.com/docs/en/build-with-claude/effort"
   },
   {
@@ -299,15 +299,23 @@
     "authors": "Anthropic",
     "title": "Models overview",
     "year": 2026,
-    "venue": "Claude API -dokumentaatio, tilanne 11/2026",
-    "url": "https://platform.claude.com/docs/en/about-claude/models/overview"
+    "venue": "Claude API -dokumentaatio, tilanne 12/2026",
+    "url": "https://platform.claude.com/docs/en/models/overview"
+  },
+  {
+    "id": "anthropic-pricing",
+    "authors": "Anthropic",
+    "title": "Pricing",
+    "year": 2026,
+    "venue": "Claude API -dokumentaatio, tilanne 12/2026",
+    "url": "https://platform.claude.com/docs/en/about-claude/pricing"
   },
   {
     "id": "openai-models",
     "authors": "OpenAI",
     "title": "Models",
     "year": 2026,
-    "venue": "OpenAI API -dokumentaatio, tilanne 11/2026",
+    "venue": "OpenAI API -dokumentaatio, tilanne 12/2026",
     "url": "https://developers.openai.com/api/docs/models"
   },
   {
@@ -315,7 +323,7 @@
     "authors": "OpenAI",
     "title": "Pricing",
     "year": 2026,
-    "venue": "OpenAI API -dokumentaatio, tilanne 11/2026",
+    "venue": "OpenAI API -dokumentaatio, tilanne 12/2026",
     "url": "https://developers.openai.com/api/docs/pricing"
   },
   {
@@ -323,7 +331,7 @@
     "authors": "Google",
     "title": "Gemini models",
     "year": 2026,
-    "venue": "Gemini API -dokumentaatio, tilanne 11/2026",
+    "venue": "Gemini API -dokumentaatio, tilanne 12/2026",
     "url": "https://aistudio.google.com/docs/models"
   },
   {
@@ -331,8 +339,24 @@
     "authors": "Google",
     "title": "Gemini API pricing",
     "year": 2026,
-    "venue": "Gemini API -dokumentaatio, tilanne 11/2026",
+    "venue": "Gemini API -dokumentaatio, tilanne 12/2026",
     "url": "https://aistudio.google.com/docs/pricing"
+  },
+  {
+    "id": "google-gemini-deprecations",
+    "authors": "Google",
+    "title": "Gemini deprecations",
+    "year": 2026,
+    "venue": "Gemini API -dokumentaatio, tilanne 12/2026",
+    "url": "https://aistudio.google.com/docs/deprecations"
+  },
+  {
+    "id": "google-gemini-carbon",
+    "authors": "Google",
+    "title": "Gemini Carbon",
+    "year": 2026,
+    "venue": "Gemini API -dokumentaatio, tilanne 12/2026",
+    "url": "https://aistudio.google.com/docs/models/gemini-4-carbon"
   },
   {
     "id": "hf-kimi",
@@ -351,11 +375,19 @@
     "url": "https://huggingface.co/Qwen"
   },
   {
+    "id": "hf-qwen4",
+    "authors": "Qwen",
+    "title": "Qwen4-35B-A3B",
+    "year": 2026,
+    "venue": "Hugging Face",
+    "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B"
+  },
+  {
     "id": "anthropic-messages",
     "authors": "Anthropic",
     "title": "Working with the Messages API",
     "year": 2026,
-    "venue": "Claude API -dokumentaatio, tilanne 11/2026",
+    "venue": "Claude API -dokumentaatio, tilanne 12/2026",
     "url": "https://platform.claude.com/docs/en/build-with-claude/working-with-messages"
   },
   {
@@ -363,7 +395,7 @@
     "authors": "Anthropic",
     "title": "Streaming messages",
     "year": 2026,
-    "venue": "Claude API -dokumentaatio, tilanne 11/2026",
+    "venue": "Claude API -dokumentaatio, tilanne 12/2026",
     "url": "https://platform.claude.com/docs/en/build-with-claude/streaming"
   },
   {
@@ -371,15 +403,23 @@
     "authors": "Anthropic",
     "title": "Structured outputs",
     "year": 2026,
-    "venue": "Claude API -dokumentaatio, tilanne 11/2026",
+    "venue": "Claude API -dokumentaatio, tilanne 12/2026",
     "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+  },
+  {
+    "id": "anthropic-strict-tools",
+    "authors": "Anthropic",
+    "title": "Strict tool use",
+    "year": 2026,
+    "venue": "Claude API -dokumentaatio, tilanne 12/2026",
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use"
   },
   {
     "id": "anthropic-tool-use",
     "authors": "Anthropic",
     "title": "Tool use",
     "year": 2026,
-    "venue": "Claude API -dokumentaatio, tilanne 11/2026",
+    "venue": "Claude API -dokumentaatio, tilanne 12/2026",
     "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"
   },
   {
@@ -387,7 +427,7 @@
     "authors": "Anthropic",
     "title": "Errors",
     "year": 2026,
-    "venue": "Claude API -dokumentaatio, tilanne 11/2026",
+    "venue": "Claude API -dokumentaatio, tilanne 12/2026",
     "url": "https://platform.claude.com/docs/en/api/errors"
   },
   {
@@ -395,7 +435,7 @@
     "authors": "Anthropic",
     "title": "Vision",
     "year": 2026,
-    "venue": "Claude API -dokumentaatio, tilanne 11/2026",
+    "venue": "Claude API -dokumentaatio, tilanne 12/2026",
     "url": "https://platform.claude.com/docs/en/build-with-claude/vision"
   },
   {
@@ -404,7 +444,7 @@
     "title": "Introducing Contextual Retrieval",
     "year": 2024,
     "venue": "Anthropic",
-    "url": "https://www.anthropic.com/news/contextual-retrieval"
+    "url": "https://www.anthropic.com/research/contextual-retrieval"
   },
   {
     "id": "anthropic-effective-agents",
@@ -412,7 +452,7 @@
     "title": "Building effective agents",
     "year": 2024,
     "venue": "Anthropic Engineering",
-    "url": "https://www.anthropic.com/engineering/building-effective-agents"
+    "url": "https://www.anthropic.com/research/building-effective-agents"
   },
   {
     "id": "anthropic-multi-agent",
@@ -420,7 +460,7 @@
     "title": "How we built our multi-agent research system",
     "year": 2025,
     "venue": "Anthropic Engineering",
-    "url": "https://www.anthropic.com/engineering/multi-agent-research-system"
+    "url": "https://www.anthropic.com/research/multi-agent-research-system"
   },
   {
     "id": "malkov2018",
@@ -500,7 +540,7 @@
     "title": "LoRA Adapters",
     "year": 2026,
     "venue": "vLLM-dokumentaatio",
-    "url": "https://docs.vllm.ai/en/latest/features/lora.html"
+    "url": "https://docs.vllm.ai/en/latest/features/lora/"
   },
   {
     "id": "radford2022",
@@ -531,7 +571,7 @@
     "authors": "Model Context Protocol",
     "title": "Specification, revision 2026-07-28",
     "year": 2026,
-    "venue": "modelcontextprotocol.io, tilanne 11/2026",
+    "venue": "modelcontextprotocol.io, tilanne 12/2026",
     "url": "https://modelcontextprotocol.io/specification/2026-07-28"
   },
   {
@@ -539,7 +579,7 @@
     "authors": "Model Context Protocol",
     "title": "Tools (specification 2026-07-28)",
     "year": 2026,
-    "venue": "modelcontextprotocol.io, tilanne 11/2026",
+    "venue": "modelcontextprotocol.io, tilanne 12/2026",
     "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools"
   },
   {
@@ -547,7 +587,7 @@
     "authors": "Model Context Protocol",
     "title": "Transports (specification 2026-07-28)",
     "year": 2026,
-    "venue": "modelcontextprotocol.io, tilanne 11/2026",
+    "venue": "modelcontextprotocol.io, tilanne 12/2026",
     "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/transports"
   },
   {
@@ -572,15 +612,15 @@
     "title": "Equipping agents for the real world with Agent Skills",
     "year": 2025,
     "venue": "Anthropic Engineering",
-    "url": "https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills"
+    "url": "https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills"
   },
   {
     "id": "agentskills",
     "authors": "Agent Skills",
     "title": "Agent Skills Overview",
     "year": 2026,
-    "venue": "agentskills.io, tilanne 11/2026",
-    "url": "https://agentskills.io/"
+    "venue": "agentskills.io, tilanne 12/2026",
+    "url": "https://agentskills.io/home"
   },
   {
     "id": "anthropic-computer-use-2024",
@@ -595,7 +635,7 @@
     "authors": "Anthropic",
     "title": "Computer use tool",
     "year": 2026,
-    "venue": "Claude API -dokumentaatio, tilanne 11/2026",
+    "venue": "Claude API -dokumentaatio, tilanne 12/2026",
     "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool"
   },
   {
@@ -611,15 +651,23 @@
     "authors": "Anthropic",
     "title": "How Claude Code works",
     "year": 2026,
-    "venue": "Claude Code -dokumentaatio, tilanne 11/2026",
+    "venue": "Claude Code -dokumentaatio, tilanne 12/2026",
     "url": "https://code.claude.com/docs/en/how-claude-code-works"
+  },
+  {
+    "id": "claude-code-permission-modes",
+    "authors": "Anthropic",
+    "title": "Choose a permission mode",
+    "year": 2026,
+    "venue": "Claude Code -dokumentaatio, tilanne 12/2026",
+    "url": "https://code.claude.com/docs/en/permission-modes"
   },
   {
     "id": "claude-code-best-practices",
     "authors": "Anthropic",
     "title": "Best practices for Claude Code",
     "year": 2026,
-    "venue": "Claude Code -dokumentaatio, tilanne 11/2026",
+    "venue": "Claude Code -dokumentaatio, tilanne 12/2026",
     "url": "https://code.claude.com/docs/en/best-practices"
   },
   {
@@ -627,7 +675,7 @@
     "authors": "Anthropic",
     "title": "Hooks",
     "year": 2026,
-    "venue": "Claude Code -dokumentaatio, tilanne 11/2026",
+    "venue": "Claude Code -dokumentaatio, tilanne 12/2026",
     "url": "https://code.claude.com/docs/en/hooks"
   },
   {
@@ -635,7 +683,7 @@
     "authors": "Agentic AI Foundation",
     "title": "AGENTS.md",
     "year": 2026,
-    "venue": "agents.md, tilanne 11/2026",
+    "venue": "agents.md, tilanne 12/2026",
     "url": "https://agents.md/"
   },
   {
@@ -643,7 +691,7 @@
     "authors": "OpenAI",
     "title": "Codex cloud",
     "year": 2026,
-    "venue": "Codex-dokumentaatio, tilanne 11/2026",
+    "venue": "Codex-dokumentaatio, tilanne 12/2026",
     "url": "https://learn.chatgpt.com/docs/cloud"
   },
   {
@@ -668,7 +716,7 @@
     "title": "Demystifying evals for AI agents",
     "year": 2026,
     "venue": "Anthropic Engineering",
-    "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+    "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
   },
   {
     "id": "zheng2023",
@@ -683,7 +731,7 @@
     "authors": "Model Context Protocol",
     "title": "Resources (specification 2026-07-28)",
     "year": 2026,
-    "venue": "modelcontextprotocol.io, tilanne 11/2026",
+    "venue": "modelcontextprotocol.io, tilanne 12/2026",
     "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/resources"
   },
   {
@@ -691,7 +739,7 @@
     "authors": "Model Context Protocol",
     "title": "Prompts (specification 2026-07-28)",
     "year": 2026,
-    "venue": "modelcontextprotocol.io, tilanne 11/2026",
+    "venue": "modelcontextprotocol.io, tilanne 12/2026",
     "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/prompts"
   },
   {
@@ -701,6 +749,14 @@
     "year": 2026,
     "venue": "OpenAI (sivu estää automaattisen haun; sisältö tarkistettu hakukoneen otteista)",
     "url": "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/"
+  },
+  {
+    "id": "openai-swebench-pro",
+    "authors": "OpenAI",
+    "title": "Separating signal from noise in coding evaluations",
+    "year": 2026,
+    "venue": "OpenAI (8.7.2026)",
+    "url": "https://openai.com/index/separating-signal-from-noise-coding-evaluations/"
   },
   {
     "id": "patel2023",
@@ -771,7 +827,7 @@
     "authors": "Anthropic",
     "title": "Rate limits",
     "year": 2026,
-    "venue": "Claude API -dokumentaatio, tilanne 11/2026",
+    "venue": "Claude API -dokumentaatio, tilanne 12/2026",
     "url": "https://platform.claude.com/docs/en/api/rate-limits"
   },
   {
@@ -843,7 +899,7 @@
     "authors": "Future of Life Institute",
     "title": "Implementation Timeline – EU Artificial Intelligence Act",
     "year": 2026,
-    "venue": "artificialintelligenceact.eu, toisen käden lähde, tilanne 11/2026",
+    "venue": "artificialintelligenceact.eu, toisen käden lähde, tilanne 12/2026",
     "url": "https://artificialintelligenceact.eu/implementation-timeline/"
   },
   {
@@ -853,14 +909,6 @@
     "year": 2024,
     "venue": "artificialintelligenceact.eu, asetustekstin toisinto",
     "url": "https://artificialintelligenceact.eu/article/50/"
-  },
-  {
-    "id": "owasp-llm06",
-    "authors": "OWASP",
-    "title": "LLM06:2025 Excessive Agency",
-    "year": 2025,
-    "venue": "OWASP GenAI Security Project",
-    "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
   },
   {
     "id": "nielsen2000",
@@ -956,7 +1004,7 @@
     "title": "oklch()",
     "year": 2026,
     "venue": "MDN Web Docs",
-    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/oklch"
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/color_value/oklch"
   },
   {
     "id": "mdn-variable-fonts",
@@ -1084,7 +1132,7 @@
     "title": "European accessibility act",
     "year": 2026,
     "venue": "commission.europa.eu",
-    "url": "https://commission.europa.eu/strategy-and-policy/policies/justice-and-fundamental-rights/disability/union-equality-strategy-rights-persons-disabilities-2021-2030/european-accessibility-act_en"
+    "url": "https://commission.europa.eu/strategy-and-policy/policies/justice-and-fundamental-rights/disability/european-accessibility-act-eaa_en"
   },
   {
     "id": "eu-eaa-text",
@@ -1103,6 +1151,14 @@
     "url": "https://digital-strategy.ec.europa.eu/en/policies/web-accessibility-directive-standards-and-harmonisation"
   },
   {
+    "id": "etsi-en301549",
+    "authors": "ETSI",
+    "title": "EN 301 549 V4.1.1 (2026-09): Accessibility requirements for ICT products and services",
+    "year": 2026,
+    "venue": "ETSI",
+    "url": "https://www.etsi.org/deliver/etsi_en/301500_301599/301549/04.01.01_60/en_301549v040101p.pdf"
+  },
+  {
     "id": "figma-config-2025",
     "authors": "Figma",
     "title": "Config 2025: Pushing design further",
@@ -1116,7 +1172,7 @@
     "title": "Effective harnesses for long-running agents",
     "year": 2025,
     "venue": "Anthropic Engineering",
-    "url": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents"
+    "url": "https://www.anthropic.com/research/effective-harnesses-for-long-running-agents"
   },
   {
     "id": "anthropic-harness-design",
@@ -1124,7 +1180,7 @@
     "title": "Harness design for long-running application development",
     "year": 2026,
     "venue": "Anthropic Engineering",
-    "url": "https://www.anthropic.com/engineering/harness-design-long-running-apps"
+    "url": "https://www.anthropic.com/research/harness-design-long-running-apps"
   },
   {
     "id": "anthropic-agent-sdk",
@@ -1140,7 +1196,7 @@
     "title": "Scaling Managed Agents: Decoupling the brain from the hands",
     "year": 2026,
     "venue": "Anthropic Engineering",
-    "url": "https://www.anthropic.com/engineering/managed-agents"
+    "url": "https://www.anthropic.com/research/managed-agents"
   },
   {
     "id": "anthropic-agent-autonomy",
@@ -1164,7 +1220,7 @@
     "title": "Building a C compiler with a team of parallel Claudes",
     "year": 2026,
     "venue": "Anthropic Engineering",
-    "url": "https://www.anthropic.com/engineering/building-c-compiler"
+    "url": "https://www.anthropic.com/research/building-c-compiler"
   },
   {
     "id": "anthropic-sandboxing",
@@ -1172,7 +1228,7 @@
     "title": "Beyond permission prompts: making Claude Code more secure and autonomous",
     "year": 2025,
     "venue": "Anthropic Engineering",
-    "url": "https://www.anthropic.com/engineering/claude-code-sandboxing"
+    "url": "https://www.anthropic.com/research/claude-code-sandboxing"
   },
   {
     "id": "anthropic-contain",
@@ -1180,7 +1236,7 @@
     "title": "How we contain Claude across products",
     "year": 2026,
     "venue": "Anthropic Engineering",
-    "url": "https://www.anthropic.com/engineering/how-we-contain-claude"
+    "url": "https://www.anthropic.com/research/how-we-contain-claude"
   },
   {
     "id": "openai-harness-engineering",
@@ -1243,82 +1299,90 @@
   {
     "id": "otel-genai-agents",
     "authors": "OpenTelemetry",
-    "title": "Semantic Conventions for GenAI agent and framework spans",
+    "title": "OpenTelemetry GenAI semantic conventions",
     "year": 2026,
-    "venue": "opentelemetry.io (tila: Development)",
-    "url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-agent-spans/"
+    "venue": "GitHub: open-telemetry/semantic-conventions-genai (tila: Development)",
+    "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/README.md"
   },
   {
     "id": "xai-grok-bot",
-    "authors": "xAI",
+    "authors": "SpaceXSI",
     "title": "Introducing Grok Bot",
     "year": 2026,
-    "venue": "x.ai (11.8.2026)",
-    "url": "https://x.ai/news/introducing-grok-bot"
+    "venue": "grok.com (11.8.2026)",
+    "url": "https://grok.com/news/introducing-grok-bot"
   },
   {
     "id": "xai-grok-bot-1",
-    "authors": "xAI",
+    "authors": "SpaceXSI",
     "title": "Introducing Grok Bot 1.0",
     "year": 2026,
-    "venue": "x.ai (marraskuu 2026)",
-    "url": "https://x.ai/news/grok-bot-1-0"
+    "venue": "grok.com (marraskuu 2026)",
+    "url": "https://grok.com/news/grok-bot-1-0"
   },
   {
     "id": "xai-team-bots",
-    "authors": "xAI",
+    "authors": "SpaceXSI",
     "title": "Team Bots: AI coworkers that learn from your team",
     "year": 2026,
-    "venue": "x.ai (syyskuu 2026)",
-    "url": "https://x.ai/news/team-bots"
+    "venue": "grok.com (syyskuu 2026)",
+    "url": "https://grok.com/news/team-bots"
   },
   {
     "id": "xai-bot-chat",
-    "authors": "xAI",
+    "authors": "SpaceXSI",
     "title": "Grok Bot: Message and collaborate",
     "year": 2026,
-    "venue": "docs.x.ai",
-    "url": "https://docs.x.ai/grok-bot/chat-and-collaboration"
+    "venue": "docs.grok.com",
+    "url": "https://docs.grok.com/grok-bot/chat-and-collaboration"
   },
   {
     "id": "xai-bot-routines",
-    "authors": "xAI",
+    "authors": "SpaceXSI",
     "title": "Grok Bot: Skills, routines, and automations",
     "year": 2026,
-    "venue": "docs.x.ai",
-    "url": "https://docs.x.ai/grok-bot/skills-routines-and-automations"
+    "venue": "docs.grok.com",
+    "url": "https://docs.grok.com/grok-bot/skills-routines-and-automations"
+  },
+  {
+    "id": "xai-bot-triggers",
+    "authors": "SpaceXSI",
+    "title": "Grok Bot: Routine triggers",
+    "year": 2026,
+    "venue": "docs.grok.com",
+    "url": "https://docs.grok.com/grok-bot/routine-triggers"
   },
   {
     "id": "xai-bot-approvals",
-    "authors": "xAI",
+    "authors": "SpaceXSI",
     "title": "Grok Bot: Approvals, security, and privacy",
     "year": 2026,
-    "venue": "docs.x.ai",
-    "url": "https://docs.x.ai/grok-bot/approvals-security-and-privacy"
+    "venue": "docs.grok.com",
+    "url": "https://docs.grok.com/grok-bot/approvals-security-and-privacy"
   },
   {
     "id": "xai-bot-initiative",
-    "authors": "xAI",
+    "authors": "SpaceXSI",
     "title": "Grok Bot: When your Bot takes initiative",
     "year": 2026,
-    "venue": "docs.x.ai",
-    "url": "https://docs.x.ai/grok-bot/initiative"
-  },
-  {
-    "id": "cursor-bot-routines",
-    "authors": "Cursor",
-    "title": "Grok Bot: Routines (ohjesivu)",
-    "year": 2026,
-    "venue": "cursor.com",
-    "url": "https://cursor.com/help/grok-bot/routines"
+    "venue": "docs.grok.com",
+    "url": "https://docs.grok.com/grok-bot/initiative"
   },
   {
     "id": "xai-tools",
-    "authors": "xAI",
+    "authors": "SpaceXSI",
     "title": "Tools Overview",
     "year": 2026,
-    "venue": "docs.x.ai",
-    "url": "https://docs.x.ai/docs/guides/tools/overview"
+    "venue": "docs.grok.com",
+    "url": "https://docs.grok.com/developers/tools/overview"
+  },
+  {
+    "id": "wiki-spacexsi",
+    "authors": "Wikipedia",
+    "title": "SpaceXSI",
+    "year": 2026,
+    "venue": "Wikipedia (toisen käden lähde), tilanne 12/2026",
+    "url": "https://en.wikipedia.org/wiki/SpaceXSI"
   },
   {
     "id": "zenity-moltbook",
@@ -1326,7 +1390,7 @@
     "title": "Moltbook security",
     "year": 2026,
     "venue": "zenity.io",
-    "url": "https://www.zenity.io/resources/new-agent-ecosystems/moltbook-security"
+    "url": "https://zenity.io/resources/new-agent-ecosystems/moltbook-security"
   },
   {
     "id": "pan-moltbook",
@@ -1350,7 +1414,7 @@
     "title": "LangGraph: GRAPH_RECURSION_LIMIT",
     "year": 2026,
     "venue": "docs.langchain.com",
-    "url": "https://docs.langchain.com/oss/python/langgraph/GRAPH_RECURSION_LIMIT"
+    "url": "https://docs.langchain.com/oss/python/langgraph/errors/GRAPH_RECURSION_LIMIT"
   },
   {
     "id": "edge2024",
@@ -1435,7 +1499,7 @@
     "title": "Prompt caching with Claude",
     "year": 2024,
     "venue": "Anthropic",
-    "url": "https://www.anthropic.com/news/prompt-caching"
+    "url": "https://claude.com/resources/articles/prompt-caching"
   },
   {
     "id": "anthropic-claude-37",

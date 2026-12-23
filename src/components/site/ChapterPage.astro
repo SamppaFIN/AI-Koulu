@@ -85,7 +85,7 @@ const EnContent = enR?.Content;
       <h1><T fi={title} en={titleEn} /></h1>
       <p class="lead"><T fi={chapter.data.description} en={(en ?? chapter).data.description} /></p>
       <div class="chip-row">
-        {coll === "ai-architecture" && <span class="chip"><T fi="Tilanne 11/2026" en="As of 11/2026" /></span>}
+        {coll === "ai-architecture" && <span class="chip"><T fi="Tilanne 12/2026" en="As of 12/2026" /></span>}
         {parts > 1 && <span class="chip"><T fi={`${parts} osaa`} en={`${parts} parts`} /></span>}
         {demos.map((d) => <span class="chip chip-gold"><T fi={`Demo: ${d.fi}`} en={`Demo: ${d.en}`} /></span>)}
         {quizCount > 0 && <span class="chip"><T fi={`Visa · ${quizCount} kysymystä`} en={`Quiz · ${quizCount} questions`} /></span>}

@@ -1,6 +1,6 @@
 # CLAUDE.md — AI-Koulu
 
-> Generoitu `init-project`-alustuksella 2026-11-03T11:32:55Z · päivitetty 2026-12-22
+> Generoitu `init-project`-alustuksella 2026-11-03T11:32:55Z · päivitetty 2026-12-23
 > Lue tämä kokonaan ennen ensimmäistä vastausta jokaisessa uudessa keskustelussa.
 > Osiot 1–11 syntyivät haastattelusta. Osiot 12 ja 13 kasvavat projektin mukana —
 > päivitä päivämäärä aina, kun muutat tiedostoa.
@@ -109,7 +109,7 @@ opetukseen tekijä mainiten. GPL-lisensoituja riippuvuuksia ei oteta.
 ```json
 {
   "name": "AI-Koulu",
-  "description": "Suomenkielinen interaktiivinen opetussivusto AI-arkkitehtuureista ja UI/UX-käytännöistä, marraskuun 2026 tasolla.",
+  "description": "Suomenkielinen interaktiivinen opetussivusto AI-arkkitehtuureista ja UI/UX-käytännöistä, joulukuun 2026 tasolla.",
   "version": "0.1.0",
   "status": "in_development",
   "stack": {
@@ -194,7 +194,7 @@ kertaus, ei ainoa paikka.
 {
   "size_class": "Pieni",
   "users": "Ei mitattu (ei analytiikkaa). Julkinen staattinen sivusto.",
-  "data_volume": "26 MDX-lukua (AI 17, UI/UX 9) suomeksi ja englanniksi, glossary.json 75 termiä, quizzes.json 91 visaa (kumpikin myös englanniksi), references.json 197 lähdettä. Kasvaa lukujen mukana.",
+  "data_volume": "26 MDX-lukua (AI 17, UI/UX 9) suomeksi ja englanniksi, glossary.json 75 termiä, quizzes.json 91 visaa (kumpikin myös englanniksi), references.json 205 lähdettä. Kasvaa lukujen mukana.",
   "availability": "GitHub Pagesin taso, ei omaa vaatimusta",
   "performance_target": "Core Web Vitals hyvällä tasolla: LCP < 2,5 s, INP < 200 ms, CLS < 0,1. Sivusto opettaa nämä luvussa ui-ux/05, joten sen pitää itse läpäistä ne.",
   "outlook_12m": "Sisältö päivitetään noin puolen vuoden välein mallimaiseman mukana"
@@ -284,7 +284,7 @@ hakemisto.
 ```json
 {
   "EPIC-001": { "title": "Perusta kuntoon", "status": "in_progress", "stories": ["STORY-001", "STORY-002", "STORY-003", "STORY-004"] },
-  "EPIC-002": { "title": "AI-arkkitehtuurit 11/2026", "status": "in_progress", "stories": ["STORY-005", "STORY-006", "STORY-007", "STORY-008", "STORY-009", "STORY-020", "STORY-022", "STORY-029"] },
+  "EPIC-002": { "title": "AI-arkkitehtuurit 11/2026", "status": "in_progress", "stories": ["STORY-005", "STORY-006", "STORY-007", "STORY-008", "STORY-009", "STORY-020", "STORY-022", "STORY-029", "STORY-031"] },
   "EPIC-003": { "title": "UI/UX-käytännöt 11/2026", "status": "in_progress", "stories": ["STORY-010", "STORY-011"] },
   "EPIC-004": { "title": "Demot, kaaviot ja data", "status": "in_progress", "stories": ["STORY-012", "STORY-013", "STORY-014", "STORY-021"] },
   "EPIC-005": { "title": "Aleksandrian kirjasto -käyttöliittymä", "status": "in_progress", "stories": ["STORY-015", "STORY-016", "STORY-017", "STORY-018", "STORY-019", "STORY-030"] },
@@ -325,7 +325,7 @@ docs/tickets/testing/TICKET-TEST-NNN.json
 **Kiellettyä:** `git commit` tai `git push` omasta aloitteesta.
 
 ### 3. Aikasidonnaiset faktat lähteineen
-**Sääntö:** Mallit, hinnat ja versiot merkitään "tilanne 11/2026", ja jokaisella on lähde references.jsonissa.
+**Sääntö:** Mallit, hinnat ja versiot merkitään tarkistuskuukaudella, esimerkiksi "tilanne 12/2026", ja jokaisella on lähde references.jsonissa.
 **Miksi:** DeepSeekin kirjoittama sisältö vanheni ja sisälsi asiavirheitä. Osa edellisen session tiedoista on toisen käden lähteistä.
 **Käytännössä:** Claude-mallien tiedot tarkistetaan claude-api-skillistä ja muiden valmistajien tiedot web-haulla. Toisen käden lähde merkitään sellaiseksi.
 **Kiellettyä:** Keksityt luvut, benchmarkit ja hinnat.
@@ -418,6 +418,7 @@ docs/tickets/testing/TICKET-TEST-NNN.json
 | 2026-11-30 | Editointikierros (issuet #1–#5) tehdään englannin jälkeen molemmille kielille. Compactionin suomenkielinen termi on "tiivistys", backlogin tarinoille lisätään prioriteetti, ja issue #2 suljetaan luvun 16 perusteella | Infiniten vastaukset toteutussuunnitelmaan | Infinite |
 | 2026-12-21 | Uusi luku 17 OWASP Top 10: riskit ja suojat osaan Tuotanto (luvut 12–17): jokaisesta riskistä arkinen vertaus, mekanismi ja suojaus. Perustana vuoden 2026 lista (julkaistu elokuussa 2026), ja luvun 13.2 taulukko päivitettiin vuoden 2025 listasta samaan versioon. Demo DefenseLab. Tunnukset kirjoitetaan vuoden kanssa, kun versio voi sekoittua | "Lisää kappale AI Owasp top 10 ja kertoo reaalimaailman analogioilla, mistä on kyse. Kertoo myös tavat suojata" | Infinite (pyyntö), Väinämöinen |
 | 2026-12-22 | Neuvonantajilla on lukukohtaiset kommentit (`src/data/comments.ts`, englanniksi `src/data/en/comments.ts`): hahmon klikkaus näyttää sen seuraavan kommentin, 3–5 kullakin joka luvussa. Roolit: Ktesibios hauska, Heron insinööri, Hypatia viisas. Uusi luku tarvitsee kommentit molemmilla kielillä, ja testi tarkistaa ne. Samat kommentit saa näppäimistöllä Kysy-ikkunasta | "mieti neuvinantajille lukukohtaiset tekstit. Klikkaamalla neuvonantajaa se kierrättää 3-5 eri kommenttia" | Infinite (pyyntö), Väinämöinen |
+| 2026-12-23 | Aikasidonnaiset faktat päivitettiin tilanteeseen 12/2026 (STORY-031). Välimuistista luvun hinta on mallikohtainen: se on omana sarakkeenaan luvun 2 taulukoissa ja omana kenttänään kustannuslaskurissa, ei kiinteänä kertoimena 0,1 | Faktantarkistus 22.12.2026: hinnastojen kerroin vaihtelee, ja laskurin tulos (65 $) oli väärä, oikein 62,50 $ | Infinite (pyyntö), Väinämöinen |
 
 ### Avoimet kysymykset
 

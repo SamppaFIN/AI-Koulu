@@ -1,5 +1,5 @@
 // Tekoälyn aikakehä: käsitteet julkaisuvuoden mukaan.
-// Vuodet on tarkistettu (tilanne 11/2026), ja lähteet ovat kunkin käsitteen refs-kentässä (references.json). `flag` merkitsee epävarman vuoden.
+// Vuodet on tarkistettu (tilanne 12/2026), ja lähteet ovat kunkin käsitteen refs-kentässä (references.json). `flag` merkitsee epävarman vuoden.
 
 export type Concept = {
   id: string;

@@ -3,9 +3,9 @@ import { ATTACKS, CONTROLS, attackStop, botLoop, cost, lora, integrations, passA
 
 // Demojen kaavat tuottavat samat luvut kuin lukujen tekstin esimerkit.
 describe("demojen laskenta lukujen esimerkeillä", () => {
-  it("luku 2.4: 110 $ päivässä ja välimuistilla noin 65 $", () => {
-    expect(cost({ calls: 10_000, nIn: 3000, nOut: 500, nCached: 0, pIn: 2, pOut: 10 }).total).toBeCloseTo(110);
-    expect(cost({ calls: 10_000, nIn: 3000, nOut: 500, nCached: 2500, pIn: 2, pOut: 10 }).total).toBeCloseTo(65);
+  it("luku 2.4: 110 $ päivässä ja välimuistilla 62,5 $", () => {
+    expect(cost({ calls: 10_000, nIn: 3000, nOut: 500, nCached: 0, pIn: 2, pOut: 10, pCached: 0.1 }).total).toBeCloseTo(110);
+    expect(cost({ calls: 10_000, nIn: 3000, nOut: 500, nCached: 2500, pIn: 2, pOut: 10, pCached: 0.1 }).total).toBeCloseTo(62.5);
   });
   it("luku 6.2: LoRA pienentää koulutettavia parametreja kertoimeen r(d + k) / dk", () => {
     expect(lora(4096, 4096, 8)).toEqual({ full: 16_777_216, lora: 65_536, ratio: 65_536 / 16_777_216 });

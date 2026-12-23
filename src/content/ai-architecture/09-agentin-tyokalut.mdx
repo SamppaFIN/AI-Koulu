@@ -109,7 +109,7 @@ Taidot ladataan **porrastetusti** (progressive disclosure) <Reference id="anthro
 2. **Aktivointi:** kun tehtävä vastaa kuvausta, malli lukee koko `SKILL.md`-tiedoston.
 3. **Suoritus:** malli noudattaa ohjeita ja avaa taidon muita tiedostoja tai ajaa sen skriptejä vain tarvittaessa.
 
-Porrastuksen ansiosta agentilla voi olla käytössään paljon taitoja, vaikka ne vievät kontekstista vain vähän tilaa. Anthropic julkaisi Agent Skillsin lokakuussa 2025 ja avoimena standardina joulukuussa 2025 <Reference id="anthropic-skills" />. Tilanteessa 11/2026 muodon ovat ottaneet käyttöön myös muut agenttituotteet <Reference id="agentskills" />.
+Porrastuksen ansiosta agentilla voi olla käytössään paljon taitoja, vaikka ne vievät kontekstista vain vähän tilaa. Anthropic julkaisi Agent Skillsin lokakuussa 2025 ja avoimena standardina joulukuussa 2025 <Reference id="anthropic-skills" />. Tilanteessa 12/2026 muodon ovat ottaneet käyttöön myös muut agenttituotteet <Reference id="agentskills" />.
 
 | | Projektiohje (CLAUDE.md, AGENTS.md) | Taito (SKILL.md) | MCP-palvelin |
 |---|---|---|---|
@@ -130,7 +130,7 @@ Malli ei ole suoraan yhteydessä tietokoneeseen. Silmukka kulkee sovelluksen kau
 3. Sovellus suorittaa toiminnot omassa ympäristössään ja palauttaa tuloksen, esimerkiksi uuden kuvakaappauksen.
 4. Silmukka jatkuu, kunnes malli toteaa tehtävän valmiiksi.
 
-Tilanteessa 11/2026 Claude 5.5 ja uudemmat mallit käyttävät työkalua `computer_toolset_20260801` ilman beta-otsaketta. Vanhemmat mallit käyttävät aiempaa versiota, joka vaatii beta-otsakkeen <Reference id="anthropic-computer-use" />.
+Tilanteessa 12/2026 Claude 5.5 ja uudemmat mallit käyttävät työkalua `computer_toolset_20260801` ilman beta-otsaketta. Vanhemmat mallit käyttävät aiempaa versiota, joka vaatii beta-otsakkeen <Reference id="anthropic-computer-use" />.
 
 Jokainen askel vaatii kuvakaappauksen ja uuden mallikutsun, joten sama toiminto on näytön kautta hitaampi ja kalliimpi kuin yksi rakenteinen API-kutsu. Käytä computer usea vain, kun rajapintaa tai MCP-palvelinta ei ole.
 

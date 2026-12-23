@@ -80,7 +80,7 @@ exit 0
 
 Koodausagentti voi ajaa minkä tahansa komennon, jonka sinäkin voisit ajaa. Siksi sen toimia rajataan kolmella tavalla.
 
-**Lupatila** määrää, mitä agentti saa tehdä kysymättä. Tilanteessa 11/2026 Claude Codessa on neljä tilaa <Reference id="claude-code-how" />:
+**Lupatila** määrää, mitä agentti saa tehdä kysymättä. Tilanteessa 12/2026 Claude Codessa on kuusi tilaa <Reference id="claude-code-permission-modes" />:
 
 | Tila | Toiminta |
 |---|---|
@@ -88,6 +88,8 @@ Koodausagentti voi ajaa minkä tahansa komennon, jonka sinäkin voisit ajaa. Sik
 | Muokkausten hyväksyntä | Muokkaa tiedostoja ja ajaa tavalliset tiedostokomennot kysymättä, kysyy muista komennoista |
 | Suunnittelu | Tutkii ja ehdottaa suunnitelman muokkaamatta lähdetiedostoja |
 | Automaattinen | Luokitin arvioi toimet taustalla ja estää riskialttiit kysymättä |
+| Vain ennalta sallitut (`dontAsk`) | Lukee työkansion tiedostoja ja ajaa ennalta sallitut työkalut, muut luvanvaraiset toimet estetään; tarkoitettu CI-ajoihin ja skripteihin |
+| Tarkistusten ohitus (`bypassPermissions`) | Ajaa lähes kaiken kysymättä; vain eristettyihin kontteihin ja virtuaalikoneisiin |
 
 **Tarkistuspisteet** tallentavat tiedoston sisällön ennen jokaista muokkausta, joten muokkaukset voi perua. Ne kattavat vain paikalliset tiedostot. Toimia, jotka vaikuttavat etäjärjestelmiin, kuten tietokantamuutoksia, API-kutsuja ja julkaisuja, ei voi perua tarkistuspisteellä <Reference id="claude-code-how" />. Niitä ohjataan lupatilalla ja lupasäännöillä.
 
@@ -126,7 +128,7 @@ Tehtävä on ratkaistu, jos molempien ryhmien kaikki testit menevät läpi <Refe
 
 Osa alkuperäisistä tehtävistä osoittautui vaikeaksi tai mahdottomaksi ratkaista: issuen kuvaus saattoi olla epäselvä, tai testit olivat liian tarkkoja ja hylkäsivät oikeankin korjauksen. Tällöin mittari aliarvioi malleja. Siksi OpenAI julkaisi elokuussa 2024 yhdessä SWE-benchin tekijöiden kanssa **SWE-bench Verifiedin**: 500 tehtävää, jotka Pythoniin perehtyneet ohjelmistokehittäjät olivat käyneet läpi ja todenneet ongelmattomiksi <Reference id="openai-swebench-verified" />.
 
-Helmikuussa 2026 OpenAI lopetti SWE-bench Verified -tulosten raportoinnin. Perusteluina olivat jäljellä olevat testivirheet ja kontaminaatio: tehtävät on koottu julkisista repoista, joten ne ovat todennäköisesti päätyneet mallien koulutusaineistoon. OpenAI suosittelee raportoimaan sen sijaan SWE-bench Pron tulokset <Reference id="openai-swebench-retire" />. Benchmark siis vanhenee, kun mallit kehittyvät ja tehtävät leviävät verkkoon (luku 11).
+Helmikuussa 2026 OpenAI lopetti SWE-bench Verified -tulosten raportoinnin. Perusteluina olivat jäljellä olevat testivirheet ja kontaminaatio: tehtävät on koottu julkisista repoista, joten ne ovat todennäköisesti päätyneet mallien koulutusaineistoon. OpenAI suositteli tilalle SWE-bench Prota <Reference id="openai-swebench-retire" />, mutta perui suosituksensa heinäkuussa 2026. Sen tarkastuksen mukaan arviolta 30 % SWE-bench Pron tehtävistä on viallisia: esimerkiksi testit vaativat yksityiskohtia, joita tehtävänanto ei mainitse, tai eivät huomaa keskeneräistä korjausta <Reference id="openai-swebench-pro" />. Benchmark siis vanhenee, kun mallit kehittyvät ja tehtävät leviävät verkkoon, ja uudessakin voi olla viallisia tehtäviä (luku 11).
 
 Tuloksia ei listata tässä, koska ne muuttuvat jokaisen mallijulkaisun myötä. Julkinen benchmark kertoo yleisestä kyvystä, ei siitä, miten agentti toimii sinun koodikannassasi. Oman tehtäväjoukon rakentamista käsitellään luvussa 11.
 

@@ -77,7 +77,7 @@ Käyttöaste on nimittäjässä: jos palvelin on käytössä vain puolet ajasta,
 
 ## 12.7 Nopeusrajat
 
-API rajoittaa käyttöä organisaatiokohtaisesti. Tilanteessa 11/2026 Claude API mittaa kolmea rajaa malliryhmittäin: pyyntöjä minuutissa (RPM), syötetokeneita minuutissa (ITPM) ja tulostetokeneita minuutissa (OTPM). Rajat toteutetaan token bucket -algoritmilla, joten kapasiteetti täyttyy jatkuvasti eikä nollaudu kiinteinä hetkinä. Lyhyt purske voi siksi ylittää rajan, vaikka minuutin keskiarvo olisi sen alla <Reference id="anthropic-rate-limits" />.
+API rajoittaa käyttöä organisaatiokohtaisesti. Tilanteessa 12/2026 Claude API mittaa kolmea rajaa malliryhmittäin: pyyntöjä minuutissa (RPM), syötetokeneita minuutissa (ITPM) ja tulostetokeneita minuutissa (OTPM). Rajat toteutetaan token bucket -algoritmilla, joten kapasiteetti täyttyy jatkuvasti eikä nollaudu kiinteinä hetkinä. Lyhyt purske voi siksi ylittää rajan, vaikka minuutin keskiarvo olisi sen alla <Reference id="anthropic-rate-limits" />.
 
 Kolme yksityiskohtaa vaikuttaa mitoitukseen <Reference id="anthropic-rate-limits" />:
 

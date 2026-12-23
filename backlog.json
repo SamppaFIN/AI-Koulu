@@ -1,9 +1,9 @@
 {
   "_meta": {
     "schema_version": "1.2",
-    "generated_at": "2026-12-22T13:05:29Z",
-    "generated_by": "Väinämöinen, neuvonantajien kommentit",
-    "git_commit": "7e55763",
+    "generated_at": "2026-12-23T10:05:03Z",
+    "generated_by": "Väinämöinen, faktantarkistuksen korjaukset",
+    "git_commit": "c78ed1b",
     "git_branch": "claude/youthful-wright-pf4toy",
     "language": "fi",
     "priority_scale": {
@@ -12,7 +12,7 @@
       "P3": "Voi odottaa; ei vaikuta lukijaan"
     },
     "progress_rule": "Epicin progress on sen tarinoiden progress-arvojen keskiarvo. Tarina on done vasta, kun Infinite on hyväksynyt sen testitiketin.",
-    "generated": "2026-12-22"
+    "generated": "2026-12-23"
   },
   "project": {
     "name": "AI-Koulu",
@@ -82,7 +82,8 @@
         "STORY-009",
         "STORY-020",
         "STORY-022",
-        "STORY-029"
+        "STORY-029",
+        "STORY-031"
       ],
       "progress": 100
     },
@@ -887,6 +888,33 @@
         "Hahmon klikkaus tai napautus näyttää sen seuraavan kommentin, ja viimeisen jälkeen tulee ensimmäinen",
         "Kommentit vastaavat rooleja: Ktesibios on hauska, Heron insinööri ja Hypatia viisas",
         "Hahmon alla oleva linkki tai painike toimii, ja kommentit saa myös näppäimistöllä Kysy-ikkunasta"
+      ],
+      "progress": 100,
+      "linked": {
+        "plan": null,
+        "implementation": null,
+        "testing": null
+      }
+    },
+    {
+      "id": "STORY-031",
+      "epic": "EPIC-002",
+      "title": "Faktantarkistuksen korjaukset 12/2026",
+      "type": "story",
+      "priority": "P1",
+      "narrative": "Lukijana haluan, että mallit, hinnat, versiot ja säädökset vastaavat joulukuun 2026 tilannetta, jotta en laske tai rakenna vanhentuneen tiedon varassa.",
+      "effort": "M",
+      "depends_on": [
+        "STORY-006",
+        "STORY-010"
+      ],
+      "status": "review",
+      "acceptance_criteria": [
+        "Luvun 2 mallit, tunnisteet, hinnat ja välimuistista luvun hinnat vastaavat valmistajien hinnastoja 12/2026",
+        "Kustannuslaskuri ja luvun 2.4 esimerkki käyttävät mallin omaa välimuistista luvun hintaa, ja testi tarkistaa tuloksen",
+        "Luvut 3, 4, 7, 10, 13, 15 ja 16 sekä UI/UX-luku 4 on korjattu lähteiden mukaan, ja jokaisella uudella väitteellä on lähde",
+        "references.jsonin siirtyneet ja poistuneet osoitteet on päivitetty, ja käyttämättömät lähteet poistettu",
+        "Muutokset ovat samat suomeksi ja englanniksi"
       ],
       "progress": 100,
       "linked": {

@@ -21,7 +21,7 @@ const REF_EN: Record<string, { authors: string; title: string }> = {
   "eu-eaa-text": { authors: "European Parliament and Council", title: "Directive (EU) 2019/882 on the accessibility requirements for products and services" },
 };
 const VENUE_EN: [RegExp, string][] = [
-  [/ ?-?dokumentaatio/g, " documentation"], [/tilanne 11\/2026/g, "as of 11/2026"], [/toisen käden lähde/g, "secondary source"],
+  [/ ?-?dokumentaatio/g, " documentation"], [/tilanne (\d+\/\d+)/g, "as of $1"], [/toisen käden lähde/g, "secondary source"],
   [/Euroopan unionin virallinen lehti/g, "Official Journal of the European Union"], [/\(4 artikla ja 31 artikla\)/g, "(Articles 4 and 31)"],
   [/lehdistötiedote/g, "press release"], [/\(ote kirjasta Usability Engineering\)/g, "(excerpt from the book Usability Engineering)"],
   [/päivitetty/g, "updated"], [/sivu estää automaattisen haun; sisältö tarkistettu hakukoneen otteista ja swebench\.comista/g, "the page blocks automated fetching; content checked from search engine excerpts and swebench.com"],

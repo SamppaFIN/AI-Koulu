@@ -1,6 +1,6 @@
 # AI-Koulu
 
-Suomenkielinen opetussivusto tekoälyjärjestelmien arkkitehtuurista ja UI/UX-käytännöistä insinööriopiskelijalle, myös englanniksi (kielivalitsin yläpalkissa). Sisältö on marraskuun 2026 tasolla, ja jokaisella aikasidonnaisella faktalla on lähde.
+Suomenkielinen opetussivusto tekoälyjärjestelmien arkkitehtuurista ja UI/UX-käytännöistä insinööriopiskelijalle, myös englanniksi (kielivalitsin yläpalkissa). Sisältö on joulukuun 2026 tasolla, ja jokaisella aikasidonnaisella faktalla on lähde.
 
 **Sivusto:** https://samppafin.github.io/AI-Koulu/ · **Tekijä:** Infinite
 
@@ -55,7 +55,7 @@ Playwright käynnistää esikatselupalvelimen portissa 4329. Testit odottavat si
 ## Sisällön kirjoittaminen
 
 - Kirjoita insinööriopiskelijalle: määritelmä, mekanismi, kaava tai esimerkki, sudenkuoppa ja lähde.
-- Aikasidonnaiset faktat (mallit, hinnat, versiot) merkitään "tilanne 11/2026", ja lähde lisätään tiedostoon `src/data/references.json`. Viite lisätään tekstiin muodossa `<Reference id="…" />`.
+- Aikasidonnaiset faktat (mallit, hinnat, versiot) merkitään "tilanne 12/2026", ja lähde lisätään tiedostoon `src/data/references.json`. Viite lisätään tekstiin muodossa `<Reference id="…" />`.
 - Mallien hinnat ovat vain luvussa 2, ja muut luvut viittaavat siihen.
 - Jokaisella luvulla on englanninkielinen vastine kansiossa `src/content/en/`. Vastineessa on samat lähteet, termit, komponentit ja otsikkomäärä, ja jokainen komponentti saa `lang="en"`. Testi `tests/data.test.ts` tarkistaa tämän, joten suomenkielisen luvun muutos tehdään samalla myös englanniksi.
 - Uusi demo tehdään React-komponenttina `src/components/demo/`-kansioon ja otetaan käyttöön wrapperin kautta. Yhteiset palat (kehys, liukusäädin, kaavio) ovat tiedostossa `kit.tsx`, ja demon laskenta kuuluu tiedostoon `src/lib/demos.ts`, jonka kaavat testataan lukujen esimerkeillä (`tests/demos.test.ts`). Demossa ei käytetä lukua, jota ei ole luvun tekstissä tai käyttäjän syötteessä. Demo saa `lang`-propin, ja tekstit ja lukujen muotoilu valitaan sen mukaan (`fmt` tiedostossa `kit.tsx`).

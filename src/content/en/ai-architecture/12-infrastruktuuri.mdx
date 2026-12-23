@@ -77,7 +77,7 @@ Utilisation is in the denominator: if the server is in use only half the time, e
 
 ## 12.7 Rate limits
 
-An API limits usage per organisation. As of 11/2026 the Claude API measures three limits per model class: requests per minute (RPM), input tokens per minute (ITPM) and output tokens per minute (OTPM). The limits are implemented with a token bucket algorithm, so capacity refills continuously rather than resetting at fixed moments. A short burst can therefore exceed the limit even if the per-minute average stays under it <Reference id="anthropic-rate-limits" lang="en" />.
+An API limits usage per organisation. As of 12/2026 the Claude API measures three limits per model class: requests per minute (RPM), input tokens per minute (ITPM) and output tokens per minute (OTPM). The limits are implemented with a token bucket algorithm, so capacity refills continuously rather than resetting at fixed moments. A short burst can therefore exceed the limit even if the per-minute average stays under it <Reference id="anthropic-rate-limits" lang="en" />.
 
 Three details affect sizing <Reference id="anthropic-rate-limits" lang="en" />:
 

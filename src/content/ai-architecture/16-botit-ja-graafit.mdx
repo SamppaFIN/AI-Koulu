@@ -9,13 +9,13 @@ tags: ["botti", "Grok Bot", "bottisilmukka", "rutiini", "tilagraafi", "LangGraph
 
 **Botti** on agentti (luku 8), joka on pysyvästi jossain kanavassa, kuten chatissa, Slackissa tai sähköpostissa, ja herää, kun jotain tapahtuu. Keskusteluagentti vastaa, kun sille kirjoitetaan. Botti voi herätä myös ajastuksesta, ulkoisesta tapahtumasta tai toisen botin viestistä. Tämä tekee boteista hyödyllisiä ja samalla riskialttiita: kun botit herättävät toisiaan, syntyy silmukka, jossa ihmistä ei ole välissä.
 
-Luvussa käytetään esimerkkinä xAI:n Grok Botia (tilanne 11/2026). Samat mekanismit löytyvät muistakin bottialustoista ja itse rakennetuista boteista.
+Luvussa käytetään esimerkkinä SpaceXSI:n (aiemmin xAI) Grok Botia (tilanne 12/2026) <Reference id="wiki-spacexsi" />. Samat mekanismit löytyvät muistakin bottialustoista ja itse rakennetuista boteista.
 
 ## 16.1 Grok Bot esimerkkinä
 
-xAI julkaisi Grok Botin betana elokuussa 2026 ja kuvasi sen jatkuvasti toimivien agenttien tiiminä: botit työskentelevät työkaluissa ja sovelluksissa kuten käyttäjä ja jatkavat työtä ympäri vuorokauden <Reference id="xai-grok-bot" />. Tiimin yhteiset botit (Team Bots) tulivat julkiseen betaan syyskuussa 2026 <Reference id="xai-team-bots" />. Marraskuussa 2026 julkaistu versio 1.0 vie botit Slackiin, Microsoft Teamsiin ja videopuheluihin ja toi botit, jotka tarjoutuvat tekemään työtä oma-aloitteisesti <Reference id="xai-grok-bot-1" />. Oma-aloitteinen botti tarjoaa ensin ja kysyy ennen riskialttiita toimia <Reference id="xai-bot-initiative" />.
+Grok Bot julkaistiin betana elokuussa 2026, ja julkaisutiedote kuvasi sen jatkuvasti toimivien agenttien tiiminä: botit työskentelevät työkaluissa ja sovelluksissa kuten käyttäjä ja jatkavat työtä ympäri vuorokauden <Reference id="xai-grok-bot" />. Tiimin yhteiset botit (Team Bots) tulivat julkiseen betaan syyskuussa 2026 <Reference id="xai-team-bots" />. Marraskuussa 2026 julkaistu versio 1.0 vie botit Slackiin, Microsoft Teamsiin ja videopuheluihin ja toi botit, jotka tarjoutuvat tekemään työtä oma-aloitteisesti <Reference id="xai-grok-bot-1" />. Oma-aloitteinen botti tarjoaa ensin ja kysyy ennen riskialttiita toimia <Reference id="xai-bot-initiative" />.
 
-Dokumentaation mukaan rakenne on seuraava (tilanne 11/2026):
+Dokumentaation mukaan rakenne on seuraava (tilanne 12/2026):
 
 | Osa | Mitä se on | Raja tai oletus |
 |---|---|---|
@@ -25,7 +25,7 @@ Dokumentaation mukaan rakenne on seuraava (tilanne 11/2026):
 | Ryhmä | 2–6 bottia, joilla on yhteinen tavoite | Kun kirjoitat ryhmään mainitsematta ketään, botit päättävät itse, kuka vastaa |
 | Hyväksyntä | Automaattinen arvio (Auto Review) päättää, ajetaanko toimi vai odottaako se ihmistä | Rutiinien ja taustatyön sähköpostit jäävät luonnoksiksi |
 
-Taulukko on koottu dokumentaation sivuilta <Reference id="xai-bot-routines" /> <Reference id="xai-bot-chat" /> <Reference id="xai-bot-approvals" />. Rutiinin laukaisijoita ovat aikataulu sekä tapahtumat, kuten Slack-viesti, GitHub-, Linear-, Sentry- tai PagerDuty-tapahtuma, sähköposti botin omaan osoitteeseen ja webhook-kutsu. Kaikki rutiinit yhteensä saavat ajaa enintään 300 kertaa tunnissa ja yksittäinen rutiini 200 kertaa <Reference id="xai-bot-routines" />.
+Taulukko on koottu dokumentaation sivuilta <Reference id="xai-bot-routines" /> <Reference id="xai-bot-triggers" /> <Reference id="xai-bot-chat" /> <Reference id="xai-bot-approvals" />. Rutiinin laukaisijoita ovat aikataulu sekä tapahtumat, kuten Slack-viesti, GitHub-, Linear-, Sentry- tai PagerDuty-tapahtuma, sähköposti botin omaan osoitteeseen ja webhook-kutsu. Kaikki rutiinit yhteensä saavat ajaa enintään 300 kertaa tunnissa ja yksittäinen rutiini 200 kertaa <Reference id="xai-bot-triggers" />.
 
 <div data-attn="vinkki:grok-bot">
 
@@ -42,7 +42,7 @@ Jälkimmäinen on luvun 13 periaate: suoja perustuu siihen, mitä botti voi tehd
 
 Botissa on kaksi sisäkkäistä silmukkaa.
 
-**Sisäsilmukka** on yhden herätyksen agenttisilmukka (luku 8): malli päättää, kutsuu työkaluja ja vastaa. Esimerkiksi xAI:n rajapinnassa sisäänrakennetut työkalut, kuten verkkohaku ja X-haku, ajetaan xAI:n palvelimilla ilman asiakkaan osallistumista, kunnes malli antaa lopullisen vastauksen. Omien funktioiden kohdalla rajapinta palauttaa asiakkaalle työkalukutsupyynnön, ja asiakas suorittaa funktion (luku 4) <Reference id="xai-tools" />.
+**Sisäsilmukka** on yhden herätyksen agenttisilmukka (luku 8): malli päättää, kutsuu työkaluja ja vastaa. Esimerkiksi SpaceXSI:n rajapinnassa sisäänrakennetut työkalut, kuten verkkohaku ja X-haku, ajetaan SpaceXSI:n palvelimilla ilman asiakkaan osallistumista, kunnes malli antaa lopullisen vastauksen. Omien funktioiden kohdalla rajapinta palauttaa asiakkaalle työkalukutsupyynnön, ja asiakas suorittaa funktion (luku 4) <Reference id="xai-tools" />.
 
 **Ulkosilmukka** päättää, milloin botti herää: käyttäjän viesti, rutiinin aikataulu, tapahtuma, toisen botin viesti tai botin oma aloite. Grok Botissa jokainen botin vastaus kuluttaa käyttöä, myös ryhmässä annetut vastaukset ja bottien toisilleen lähettämät viestit <Reference id="xai-bot-chat" />. Rutiinin jokainen ajo kuluttaa käyttöä, ja niin kuluttaa myös koeajo, koska se tekee oikean työn <Reference id="xai-bot-routines" />.
 
@@ -50,7 +50,7 @@ Ulkosilmukan kustannus lasketaan herätyksistä. Kun rutiinin ajoväli on Δt mi
 
 <div class="formula">herätyksiä vuorokaudessa = 1 440 / Δt</div>
 
-Viiden minuutin välein ajettava rutiini herää 288 kertaa vuorokaudessa. Jos jokainen herätys lähettää mallille koko kasvavan keskusteluhistorian (luku 3), jokainen ajo maksaa edellistä enemmän. Cursorin ohjesivun mukaan tunnin välein ajettava rutiini, lyhyt ajoväli tai vilkkaan Slack-kanavan kuuntelija voi kuluttaa viikon käytön päivässä <Reference id="cursor-bot-routines" />. Dokumentaatio neuvoo välttämään laajoja laukaisijoita, kuten jokaiseen uuteen viestiin reagoivaa kuuntelijaa, koska ne lisäävät kohinaa ja käyttöä ja kasvattavat riskiä toimia epäolennaisen syötteen perusteella <Reference id="xai-bot-routines" />.
+Viiden minuutin välein ajettava rutiini herää 288 kertaa vuorokaudessa. Jos jokainen herätys lähettää mallille koko kasvavan keskusteluhistorian (luku 3), jokainen ajo maksaa edellistä enemmän. Grok Botin dokumentaation mukaan tunnin välein ajettava rutiini, lyhyt ajoväli tai vilkkaan Slack-kanavan kuuntelija voi kuluttaa viikon käytön päivässä <Reference id="xai-bot-routines" />. Dokumentaatio neuvoo rajaamaan laukaisijat kapeiksi, koska vilkkaan kanavan jokaiseen viestiin reagoiva kuuntelija käynnistyy usein ja kuluttaa käyttöä viesteihin, jotka eivät tarvitse bottia <Reference id="xai-bot-triggers" />.
 
 ## 16.3 Bottisilmukka
 

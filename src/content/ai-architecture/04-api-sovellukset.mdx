@@ -15,11 +15,11 @@ Pyynnössä on malli, järjestelmäkehote, viestit ja tulosteen enimmäispituus.
 
 | Kenttä | Mitä se on |
 |---|---|
-| `model` | Mallin tunniste, esimerkiksi `claude-opus-5-5` (luku 2) |
+| `model` | Mallin tunniste, esimerkiksi `claude-opus-5-6` (luku 2) |
 | `system` | Järjestelmäkehote (luku 3.1) |
 | `messages` | Keskusteluhistoria vuorotellen rooleilla `user` ja `assistant` |
 | `max_tokens` | Tulosteen yläraja; jos se täyttyy, vastaus katkeaa |
-| `stop_reason` (vastaus) | Miksi malli lopetti: esimerkiksi `end_turn`, `max_tokens`, `tool_use` tai `refusal` |
+| `stop_reason` (vastaus) | Miksi malli lopetti: esimerkiksi `end_turn`, `max_tokens`, `tool_use`, `refusal` tai `schema_enforcement_failed` |
 | `usage` (vastaus) | Syöte-, tuloste- ja välimuistitokenit; kustannuslaskennan pohja |
 
 Tarkista aina `stop_reason`, ennen kuin luet vastauksen. Arvo `max_tokens` tarkoittaa, että vastaus on kesken, ja arvo `refusal` sitä, että malli kieltäytyi <Reference id="anthropic-messages" />.
@@ -30,7 +30,9 @@ Pitkän vastauksen tuottaminen kestää sekunneista minuutteihin. Suoratoistossa
 
 ## 4.3 Rakenteinen tuloste
 
-Kun ohjelma lukee mallin vastauksen, vapaa teksti on hauras rajapinta. **Rakenteinen tuloste** pakottaa vastauksen JSON-skeeman mukaiseksi, ja **tiukka työkalukäyttö** (`strict: true`) takaa, että työkalun argumentit noudattavat skeemaa <Reference id="anthropic-structured-outputs" />. Skeema ei kuitenkaan takaa, että arvot ovat oikein: tarkista liiketoimintasäännöt omassa koodissa.
+Kun ohjelma lukee mallin vastauksen, vapaa teksti on hauras rajapinta. **Rakenteinen tuloste** pakottaa vastauksen JSON-skeeman mukaiseksi, ja **tiukka työkalukäyttö** (`strict: true`) takaa, että työkalun argumentit noudattavat skeemaa, kun lopetussyy on `tool_use` <Reference id="anthropic-strict-tools" />.
+
+Harvinaisissa tapauksissa vastaus ei noudata skeemaa. Claude 5.5:tä uudemmilla malleilla lopetussyy `schema_enforcement_failed` voi kertoa siitä: hylkää silloin koko vastaus, älä suorita sen työkalukutsuja äläkä lisää sitä historiaan. Pyyntö itse on kelvollinen, joten sen voi lähettää uudelleen <Reference id="anthropic-structured-outputs" />. Skeema ei myöskään takaa, että arvot ovat oikein: tarkista liiketoimintasäännöt omassa koodissa.
 
 ## 4.4 Työkalukutsut
 
@@ -47,7 +49,7 @@ const tools = [{
   },
 }];
 
-let response = await client.messages.create({ model: "claude-opus-5-5", max_tokens: 4096, tools, messages });
+let response = await client.messages.create({ model: "claude-opus-5-6", max_tokens: 4096, tools, messages });
 
 while (response.stop_reason === "tool_use") {
   messages.push({ role: "assistant", content: response.content });
@@ -58,7 +60,7 @@ while (response.stop_reason === "tool_use") {
     results.push({ type: "tool_result", tool_use_id: block.id, content: JSON.stringify(tulos) });
   }
   messages.push({ role: "user", content: results }); // kaikki tulokset yhdessä viestissä
-  response = await client.messages.create({ model: "claude-opus-5-5", max_tokens: 4096, tools, messages });
+  response = await client.messages.create({ model: "claude-opus-5-6", max_tokens: 4096, tools, messages });
 }
 ```
 
@@ -78,6 +80,7 @@ Malli voi pyytää useita työkaluja samassa vastauksessa. Palauta silloin kaikk
 | Palvelu ylikuormittunut | HTTP 529 tai muu 5xx | Uudelleenyritys kasvavalla viiveellä |
 | Virheellinen pyyntö | HTTP 400 | Korjaa pyyntö; uudelleenyritys ei auta |
 | Vastaus katkesi | `stop_reason: "max_tokens"` | Nosta rajaa tai pyydä lyhyempi vastaus |
+| Vastaus ei noudata skeemaa | `stop_reason: "schema_enforcement_failed"` | Hylkää vastaus ja lähetä pyyntö uudelleen |
 
 Anthropicin SDK:t yrittävät virheitä 429 ja 5xx automaattisesti uudelleen kasvavalla viiveellä, oletuksena kahdesti <Reference id="anthropic-errors" />. Jos sovellus yrittää itse uudelleen, työkalujen sivuvaikutusten pitää olla idempotentteja, ettei sama maksu lähde kahdesti.
 

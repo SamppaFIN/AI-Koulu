@@ -80,7 +80,7 @@ exit 0
 
 A coding agent can run any command that you could run. Its actions are therefore restricted in three ways.
 
-The **permission mode** decides what the agent may do without asking. As of 11/2026 Claude Code has four modes <Reference id="claude-code-how" lang="en" />:
+The **permission mode** decides what the agent may do without asking. As of 12/2026 Claude Code has six modes <Reference id="claude-code-permission-modes" lang="en" />:
 
 | Mode | Behaviour |
 |---|---|
@@ -88,6 +88,8 @@ The **permission mode** decides what the agent may do without asking. As of 11/2
 | Accept edits | Edits files and runs ordinary file commands without asking, asks about other commands |
 | Plan | Explores and proposes a plan without editing source files |
 | Auto | A classifier assesses actions in the background and blocks risky ones without asking |
+| Pre-approved only (`dontAsk`) | Reads files in the working directory and runs pre-approved tools, other actions that need permission are denied; meant for CI runs and scripts |
+| Bypass permissions (`bypassPermissions`) | Runs almost everything without asking; only for isolated containers and virtual machines |
 
 **Checkpoints** save a file's content before every edit, so edits can be undone. They cover only local files. Actions that affect remote systems, such as database changes, API calls and deployments, cannot be undone with a checkpoint <Reference id="claude-code-how" lang="en" />. They are controlled with the permission mode and permission rules.
 
@@ -126,7 +128,7 @@ A task is solved if all tests in both groups pass <Reference id="jimenez2023" la
 
 Some of the original tasks turned out to be hard or impossible to solve: the issue description could be unclear, or the tests were too specific and rejected even a correct fix. In those cases the metric underestimates models. That is why in August 2024 OpenAI, together with the SWE-bench authors, released **SWE-bench Verified**: 500 tasks that software developers experienced in Python had reviewed and found free of problems <Reference id="openai-swebench-verified" lang="en" />.
 
-In February 2026 OpenAI stopped reporting SWE-bench Verified results. The reasons given were the remaining test errors and contamination: the tasks were collected from public repos, so they have probably ended up in the models' training data. OpenAI recommends reporting SWE-bench Pro results instead <Reference id="openai-swebench-retire" lang="en" />. A benchmark thus ages as models improve and the tasks spread across the web (chapter 11).
+In February 2026 OpenAI stopped reporting SWE-bench Verified results. The reasons given were the remaining test errors and contamination: the tasks were collected from public repos, so they have probably ended up in the models' training data. OpenAI recommended SWE-bench Pro instead <Reference id="openai-swebench-retire" lang="en" /> but retracted the recommendation in July 2026. Its audit estimates that about 30% of the SWE-bench Pro tasks are broken: for example, the tests require details the task description does not mention, or fail to notice an incomplete fix <Reference id="openai-swebench-pro" lang="en" />. A benchmark thus ages as models improve and the tasks spread across the web, and even a new one can contain broken tasks (chapter 11).
 
 Results are not listed here, because they change with every model release. A public benchmark tells you about general capability, not about how the agent works in your code base. Building your own task set is covered in chapter 11.
 

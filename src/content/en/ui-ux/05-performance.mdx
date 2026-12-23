@@ -64,7 +64,7 @@ async function processAll(rows) {
 }
 ```
 
-`scheduler.yield()` continues the function before the other tasks in the queue. `setTimeout` works in every browser, but the continuation goes to the end of the queue. As of 11/2026, `scheduler.yield()` works in Chrome, Edge and Firefox, but not in Safari <Reference id="webdev-long-tasks" lang="en" />.
+`scheduler.yield()` continues the function before the other tasks in the queue. `setTimeout` works in every browser, but the continuation goes to the end of the queue. As of 12/2026, `scheduler.yield()` works in Chrome, Edge and Firefox, but not in Safari <Reference id="webdev-long-tasks" lang="en" />.
 
 Other means: load less JavaScript, move heavy computation to a Web Worker, show feedback (for example the button state) before the heavy work and avoid large DOM updates all at once.
 

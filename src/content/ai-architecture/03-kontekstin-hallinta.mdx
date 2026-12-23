@@ -39,7 +39,7 @@ Kolmannessa kutsussa malli lukee koko historian uudelleen, vaikka käyttäjä ky
 
 eli kokonaismäärä kasvaa vuorojen määrän neliössä. Pitkä keskustelu on kallis, vaikka yksittäiset viestit olisivat lyhyitä.
 
-Ikkunan koko vaihtelee mallin mukaan. Tilanteessa 11/2026 nykyisten Claude-mallien ikkuna on miljoona tokenia (Claude Haiku 4.5: 200 000) <Reference id="anthropic-context-windows" />. Muiden valmistajien luvut ovat luvussa 2.
+Ikkunan koko vaihtelee mallin mukaan. Tilanteessa 12/2026 nykyisten Claude-mallien ikkuna on miljoona tokenia ja vanhemman Claude Haiku 4.5:n 200 000 <Reference id="anthropic-context-windows" />. Muiden valmistajien luvut ovat luvussa 2.
 
 <Callout type="warning">
   **Suuri ikkuna ei tarkoita, että kaikki tieto käytetään yhtä hyvin.** Mittauksissa kielimallit hyödynsivät pitkän kontekstin alussa ja lopussa olevaa tietoa paremmin kuin keskelle jäävää <Reference id="liu2023" />. Tärkeä ohje kannattaa sijoittaa alkuun tai toistaa lopussa, eikä sitä kannata hukuttaa pitkän liitteen keskelle.
@@ -51,19 +51,19 @@ Ikkunan koko vaihtelee mallin mukaan. Tilanteessa 11/2026 nykyisten Claude-malli
 
 **Prompt-välimuisti** tallentaa kutsun alkuosan eli etuliitteen käsitellyssä muodossa. Kun seuraava kutsu alkaa täsmälleen samalla etuliitteellä, palvelu lukee sen välimuistista eikä käsittele sitä uudelleen. Tämä nopeuttaa vastausta ja halventaa toistuvaa syötettä.
 
-Claude API:n välimuisti toimii näin (tilanne 11/2026) <Reference id="anthropic-caching" />:
+Claude API:n välimuisti toimii näin (tilanne 12/2026) <Reference id="anthropic-caching" />:
 
 - **Etuliitteen täsmäys:** kutsu kootaan järjestyksessä työkalut → järjestelmäkehote → viestit. Mikä tahansa muutos etuliitteessä mitätöi kaiken sen jälkeen tulevan.
 - **Katkokohdat:** `cache_control`-merkintä kertoo, mihin asti etuliite tallennetaan. Katkokohtia voi olla enintään neljä yhdessä kutsussa.
 - **Minimipituus:** liian lyhyttä etuliitettä ei tallenneta. Raja on mallista riippuen 512–4096 tokenia, eikä virheilmoitusta tule.
 - **Elinikä:** oletuksena 5 minuuttia viimeisestä käytöstä, valinnaisesti 1 tunti.
-- **Hinta suhteessa tavalliseen syötteeseen:** tallennus noin 1,25-kertainen ja luku välimuistista noin 0,1-kertainen. Mallikohtaiset hinnat ovat luvussa 2.
+- **Hinta suhteessa tavalliseen syötteeseen:** tallennus 1,25-kertainen (tunnin eliniällä 2-kertainen) ja luku välimuistista mallista riippuen 0,025–0,1-kertainen <Reference id="anthropic-pricing" />. Mallikohtaiset hinnat ovat luvussa 2.
 
 Syötteen kustannus on siis
 
-<div class="formula">C = p · (N_uusi + 1,25 · N_tallennus + 0,1 · N_luku)</div>
+<div class="formula">C = p · (N_uusi + 1,25 · N_tallennus + r · N_luku)</div>
 
-missä *p* on mallin syötehinta tokenia kohden. Jos 90 % syötteestä luetaan välimuistista ja loput 10 % on uutta, syötteen hinta on 0,9 · 0,1 + 0,1 · 1 = 0,19 eli noin viidesosa välimuistittomasta.
+missä *p* on mallin syötehinta tokenia kohden ja *r* välimuistista luvun kerroin. Claude Opus 5.6:lla *r* = 0,20 / 4 = 0,05. Jos 90 % syötteestä luetaan välimuistista ja loput 10 % on uutta, syötteen hinta on 0,9 · 0,05 + 0,1 · 1 = 0,145 eli noin seitsemäsosa välimuistittomasta.
 
 Välimuistin osuman voi tarkistaa vastauksen käyttötiedoista. Claude API:ssa `usage.cache_read_input_tokens` kertoo välimuistista luetut tokenit. Jos arvo on nolla toistuvilla samanlaisilla kutsuilla, jokin muuttaa etuliitettä.
 
@@ -82,7 +82,7 @@ Muilla palveluilla välimuisti voi toimia automaattisesti ja kertoimet voivat ol
 
 Kun keskustelu kasvaa lähelle ikkunan rajaa, jotain on poistettava. Siihen on kaksi perustapaa.
 
-<TermTooltip term="compaction">**Tiivistys**</TermTooltip> korvaa vanhan historian yhteenvedolla. Claude API:n tiivistys (compaction) on beta-ominaisuus: kun keskustelu ylittää asetetun kynnyksen (oletuksena 150 000 tokenia), palvelu tiivistää aiemman historian ja palauttaa tiivistelmän erillisenä lohkona <Reference id="anthropic-compaction" />. Sovelluksen on lähetettävä tämä lohko takaisin seuraavassa kutsussa, eli koko vastauksen sisältö on lisättävä historiaan, ei pelkkää tekstiä.
+<TermTooltip term="compaction">**Tiivistys**</TermTooltip> korvaa vanhan historian yhteenvedolla. Claude API:n tiivistys (compaction) on beta-ominaisuus: kun keskustelu ylittää asetetun kynnyksen (oletuksena 150 000 tokenia), palvelu tiivistää aiemman historian ja palauttaa tiivistelmän erillisenä lohkona <Reference id="anthropic-compaction" />. Sovelluksen on lähetettävä tämä lohko takaisin seuraavassa kutsussa, eli koko vastauksen sisältö on lisättävä historiaan, ei pelkkää tekstiä. Sovellus voi myös itse pyytää tiivistyksen haluamassaan kohdassa. Dokumentaatio suosittelee tätä tapaa aina, kun se on saatavilla. Tiivistyksen voi silloin ajaa taustalla ja viimeisimmät vuorot säilyttää sanasta sanaan <Reference id="anthropic-compaction" />.
 
 **Kontekstin siivous** (context editing) ei tiivistä vaan poistaa: se karsii keskustelusta vanhoja työkalujen tuloksia tai päättelylohkoja ennen kuin malli näkee kutsun <Reference id="anthropic-context-editing" />. Se sopii agenteille, joiden historia koostuu pääosin pitkistä työkalutuloksista.
 

@@ -1,12 +1,13 @@
 // Demojen laskenta. Jokainen kaava on luvun tekstistä (luku mainittu kommentissa), ja demot vain syöttävät
 // niihin käyttäjän arvot. Funktiot ovat puhtaita, joten yksikkötestit tarkistavat ne lukujen esimerkeillä.
 
-// Luku 2.4: C = N_syöte · p_syöte + N_tuloste · p_tuloste; välimuistista luettu syöte luvun 3 kertoimella 0,1.
+// Luku 2.4: C = N_syöte · p_syöte + N_tuloste · p_tuloste; välimuistista luetulla syötteellä on oma hintansa p_cached,
+// koska sen suhde syötehintaan vaihtelee malleittain (luku 3.2).
 // Hinnat dollareina miljoonaa tokenia kohden.
-export function cost(o: { calls: number; nIn: number; nOut: number; nCached: number; pIn: number; pOut: number; cacheFactor?: number }) {
-  const m = 1e6, cached = Math.min(Math.max(0, o.nCached), o.nIn), f = o.cacheFactor ?? 0.1;
+export function cost(o: { calls: number; nIn: number; nOut: number; nCached: number; pIn: number; pOut: number; pCached: number }) {
+  const m = 1e6, cached = Math.min(Math.max(0, o.nCached), o.nIn);
   const inNew = (o.calls * (o.nIn - cached) * o.pIn) / m;
-  const inCache = (o.calls * cached * o.pIn * f) / m;
+  const inCache = (o.calls * cached * o.pCached) / m;
   const out = (o.calls * o.nOut * o.pOut) / m;
   return { inNew, inCache, out, total: inNew + inCache + out };
 }
