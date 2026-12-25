@@ -168,6 +168,7 @@ export default function SkeletonStudio({ lang = "fi" }: { lang?: "fi" | "en" }) 
           <div style={{ display: "flex", gap: "0.5rem" }}>
             <button
               onClick={() => setMode("skeleton")}
+              aria-pressed={mode === "skeleton"}
               style={{
                 padding: "0.4rem 0.75rem",
                 borderRadius: "6px",
@@ -182,6 +183,7 @@ export default function SkeletonStudio({ lang = "fi" }: { lang?: "fi" | "en" }) 
             </button>
             <button
               onClick={() => setMode("spinner")}
+              aria-pressed={mode === "spinner"}
               style={{
                 padding: "0.4rem 0.75rem",
                 borderRadius: "6px",
@@ -204,6 +206,7 @@ export default function SkeletonStudio({ lang = "fi" }: { lang?: "fi" | "en" }) 
               <button
                 key={n}
                 onClick={() => setCount(n)}
+                aria-pressed={count === n}
                 style={{
                   padding: "0.4rem 0.75rem",
                   borderRadius: "6px",
@@ -265,7 +268,7 @@ export default function SkeletonStudio({ lang = "fi" }: { lang?: "fi" | "en" }) 
         ))}
       </div>
 
-      <p style={{ fontSize: "0.75rem", color: "var(--color-text-muted)", marginTop: "1rem" }}>
+      <p role="status" style={{ fontSize: "0.75rem", color: "var(--color-text-muted)", marginTop: "1rem" }}>
         {mode === "skeleton"
           ? en ? "Skeleton: shows the structure of the coming content — the user sees right away what is on its way." : "Skeleton: näyttää tulevan sisällön rakenteen — käyttäjä näkee heti mitä on tulossa."
           : en ? "Spinner: says that something is happening — but the user does not know what or when." : "Spinner: kertoo että jotain tapahtuu — mutta käyttäjä ei tiedä mitä tai milloin."}

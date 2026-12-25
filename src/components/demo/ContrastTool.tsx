@@ -114,6 +114,7 @@ export default function ContrastTool({ lang = "fi" }: { lang?: "fi" | "en" }) {
 
       {/* Kontrastitulos */}
       <div
+        role="status"
         style={{
           background: "var(--color-bg)",
           borderRadius: "8px",

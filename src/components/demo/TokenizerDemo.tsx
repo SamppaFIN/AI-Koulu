@@ -131,6 +131,7 @@ export default function TokenizerDemo({ lang = "fi" }: { lang?: "fi" | "en" }) {
       </div>
 
       <p
+        role="status"
         style={{
           marginTop: "0.75rem",
           fontSize: "0.85rem",

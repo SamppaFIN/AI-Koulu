@@ -1,0 +1,163 @@
+---
+title: "Tuotantovalvonta"
+description: "Miten kielimallisovellusta valvotaan julkaisun jälkeen: mittarit, jälki, laadun otanta, kanarijulkaisu, hälytykset ja lokien tietosuoja."
+order: 18
+section: "Tuotanto"
+part: 4
+tags: ["valvonta", "jälki", "kanarijulkaisu", "hälytykset", "OpenTelemetry", "tietosuoja"]
+---
+
+Tavallinen palvelin kertoo rikkoutumisesta virhekoodilla. Kielimallisovellus voi palauttaa nopean ja teknisesti onnistuneen vastauksen (HTTP 200), jonka sisältö on väärä. Siksi <TermTooltip term="production-monitoring">tuotantovalvonta</TermTooltip> kysyy kahta asiaa: toimiiko palvelu, ja ovatko vastaukset oikeita.
+
+Luku 11 käsitteli evalit, joilla laatu mitataan ennen julkaisua. Tämä luku kertoo, mitä mitataan julkaisun jälkeen ja miten havainnosta päästään korjaukseen.
+
+<AnalogyBox>
+  Auto katsastetaan ennen kuin se saa ajaa liikenteessä, ja ajon aikana kuljettaja seuraa mittaristoa. Katsastus on eval: samat kohdat tarkistetaan samalla tavalla joka kerta. Mittaristo on tuotantovalvonta: se näyttää, mitä tapahtuu juuri tällä tiellä ja tällä kuormalla. Kumpikaan ei korvaa toista.
+</AnalogyBox>
+
+## 18.1 Miksi eval ei riitä
+
+Jokaisella menetelmällä on oma sokea pisteensä, joten niitä käytetään yhdessä <Reference id="anthropic-evals" />:
+
+| Menetelmä | Mitä se tuo | Mitä siltä jää näkemättä |
+|---|---|---|
+| Automaattinen eval | Toistettava, ei vaikuta käyttäjiin, ajetaan jokaisesta muutoksesta | Antaa väärän varmuuden, jos tehtävät eivät vastaa oikeaa käyttöä |
+| Tuotantovalvonta | Näyttää oikean käytön ja virheet, joita kukaan ei osannut testata | Virhe on jo ehtinyt käyttäjälle, eikä oikeaa vastausta tunneta |
+| Käyttäjäpalaute | Oikeita esimerkkejä yllättävistä ongelmista | Palautetta tulee harvoin, ja sen antajat ovat valikoitunut joukko |
+| Transkriptien lukeminen | Löytää hienovaraiset laatuongelmat | Vie aikaa eikä skaalaudu |
+
+Eval on siis ensimmäinen puolustuslinja ennen julkaisua. Valvonta alkaa julkaisusta, ja sen tehtävä on huomata ajautuminen (luku 11) ja virheet, joita ei osattu odottaa.
+
+## 18.2 Mitä mitataan
+
+Yhdysvaltain standardointilaitos NIST jakaa käytössä olevan tekoälyjärjestelmän valvonnan kuuteen luokkaan <Reference id="nist-ai-800-4" />. Taulukossa on niistä viisi. Kuudes, laajat vaikutukset ihmisiin, jää tämän luvun ulkopuolelle. Mittarit ovat esimerkkejä.
+
+| Luokka | Kysymys | Mittareita kielimallisovelluksessa |
+|---|---|---|
+| Toimivuus | Toimiiko järjestelmä yhä niin kuin piti? | Hyväksyttyjen osuus otoksessa, siirrot ihmiselle |
+| Palvelun taso | Onko palvelu tasainen? | Viive, pyyntömäärä, virheosuus, kustannus |
+| Ihmiset | Onko tulos ihmiselle selvä ja laadukas? | Palaute, uudelleen muotoillut kysymykset, keskeytykset |
+| Tietoturva | Kestääkö järjestelmä hyökkäyksiä ja väärinkäyttöä? | Estetyt työkalukutsut, poikkeava kulutus |
+| Vaatimustenmukaisuus | Noudatetaanko sääntöjä? | Lokien säilytysaika, puuttuvat hyväksynnät |
+
+Palvelun tason mittarit ovat samat kuin muissakin verkkopalveluissa: viive, liikenne, virheet ja kuormitusaste. Onnistuneiden ja epäonnistuneiden pyyntöjen viive erotetaan toisistaan, koska nopea virhe parantaa keskiarvoa <Reference id="sre-monitoring" />. Kielimallikutsun lokiriveistä (luku 12.8) lasketaan lisäksi:
+
+- **kustannus** kutsua, käyttäjää ja ominaisuutta kohden (luku 2)
+- **viiveen jakauma**: mediaani ja korkeat persentiilit, kuten p95, koska keskiarvo piilottaa hitaat kutsut
+- **välimuistin osumaosuus**, joka kertoo, osuuko etuliite (luku 3)
+- **lopetussyiden osuudet**: katkenneet vastaukset (`max_tokens`) ja kieltäytymiset.
+
+Lopetussyy on halpa laadun ennakkomerkki. Se ei kerro, onko vastaus oikein, mutta osuuden äkillinen muutos kertoo, että jokin muuttui.
+
+## 18.3 Jälki yhdistää vastauksen syihinsä
+
+<TermTooltip term="trace">Jälki</TermTooltip> (trace) on yhden pyynnön koko kulku: haut, mallikutsut ja työkalukutsut aikajärjestyksessä. Yksi vaihe on nimeltään **span**. Ilman jälkeä näet väärän vastauksen, mutta et tiedä, hakiko haku väärän palan, tulkitsiko malli sen väärin vai palauttiko työkalu vanhaa tietoa.
+
+Jokaiselle jäljelle kirjataan myös versiot. Esimerkki yhden mallikutsun rivistä:
+
+```json
+{
+  "trace_id": "7c1e42",
+  "span": "answer",
+  "model": "mallin-tarkka-tunniste",
+  "prompt_version": "tuki-v14",
+  "index_version": "2026-12-20",
+  "input_tokens": 5210,
+  "output_tokens": 312,
+  "ttft_ms": 640,
+  "stop_reason": "end_turn",
+  "grade": { "grader": "uskollisuus-v3", "pass": false }
+}
+```
+
+Ilman kenttiä `prompt_version` ja `index_version` laadun pudotusta ei voi yhdistää muutokseen, joka sen aiheutti. Arvosana liitetään samaan jälkeen kuin vastaus. OpenTelemetryn GenAI-konventioissa on tätä varten tapahtuma `gen_ai.evaluation.result`, joka on vielä kehitysvaiheessa (tilanne 12/2026) <Reference id="otel-genai-eval" />. Agenttien span-tyypit ovat luvussa 15.9.
+
+## 18.4 Laatu mitataan otoksesta
+
+Tuotannossa ei ole malliratkaisua, johon vastausta voisi verrata. Arvioija (luku 11) tarkistaa siksi asioita, jotka näkyvät jäljestä itsestään:
+
+- **Uskollisuus:** löytyykö vastauksen väitteille tuki haetuista paloista (luku 5)?
+- **Säännöt:** onko muoto oikea, onko lähde mukana, puuttuuko kielletty sisältö?
+- **Lopputila:** syntyikö palautuspyyntö, jonka agentti väitti tehneensä?
+
+Ota kaksi erillistä otosta. **Satunnainen otos** kertoo, kuinka suuri osa vastauksista on virheellisiä. **Kohdennettu otos** kootaan huonon palautteen saaneista, ihmiselle siirretyistä ja rajaan pysähtyneistä ajoista. Siitä löytyy virheitä nopeammin, mutta sen virheosuutta ei saa yleistää kaikkiin vastauksiin.
+
+Kuinka suuri satunnaisen otoksen pitää olla? Jos virheitä on osuus *p*, vähintään yksi niistä osuu *n* vastauksen otokseen todennäköisyydellä
+
+<div class="formula">P = 1 − (1 − p)ⁿ,   joten 95 %:n varmuuteen tarvitaan  n ≈ 3 / p</div>
+
+Kerroin 3 tulee luvusta −ln(0,05) ≈ 3,0. Esimerkki: kun *p* = 1 %, tarvitaan 299 vastausta. Sama toisin päin: 300 virheetöntä vastausta ei todista, ettei virheitä ole, vaan että niitä on 95 %:n varmuudella alle noin 1 %.
+
+Lue lisäksi jälkiä itse. Anthropic neuvoo käymään palautteen läpi jatkuvasti ja lukemaan otoksen transkripteja viikoittain <Reference id="anthropic-evals" />.
+
+## 18.5 Virheestä tulee eval-tehtävä
+
+Valvonta hyödyttää vasta, kun havainto muuttaa järjestelmää. Kierros on sama kuin bugin korjauksessa, jossa ensin kirjoitetaan epäonnistuva testi:
+
+1. **Kerää** otoksen hylätyt vastaukset, huono palaute ja siirrot ihmiselle.
+2. **Ryhmittele syyn mukaan**: haku, kehote, työkalu, malli vai puuttuva tieto. Jälki kertoo, missä vaiheessa virhe syntyi.
+3. **Tee tyypillisestä tapauksesta eval-tehtävä.** Vaihda henkilötiedot keksittyihin.
+4. **Korjaa ja aja koko eval.** Uuden tehtävän pitää mennä läpi ja vanhojen pysyä läpäistyinä.
+5. **Julkaise vähitellen** ja tarkista otoksesta, että virhetyyppi katosi.
+
+Näin eval alkaa vastata oikeaa käyttöä, ja sama virhe jää kiinni jo ennen seuraavaa julkaisua.
+
+## 18.6 Uusi versio vähitellen
+
+Kielimallisovelluksen versio on kokonaisuus: malli, kehote, työkalut ja hakuindeksi. Yhdenkin osan vaihto on julkaisu, vaikka koodi ei muuttuisi. Mallin vaihto ei ole poikkeus. Tutkijat vertasivat GPT-4:n maaliskuun ja kesäkuun 2023 versioita samoilla kysymyksillä: alkulukujen tunnistuksen tarkkuus putosi 84 prosentista 51 prosenttiin, mutta monivaiheisissa tietokysymyksissä uudempi versio oli parempi <Reference id="chen2023" />. Kiinnitä siksi mallin tarkka versio, jos palvelu tarjoaa sellaisen, ja vaihda se hallitusti.
+
+<TermTooltip term="canary-release">Kanarijulkaisussa</TermTooltip> muutos annetaan ensin pienelle osalle liikenteestä rajatuksi ajaksi, ja tulosta verrataan muuhun liikenteeseen eli vertailuryhmään <Reference id="sre-canary" />. Vertaa samaan aikaan kerättyihin vastauksiin, älä viime viikkoon, koska myös käyttäjät ja kysymykset muuttuvat ajan mukana.
+
+Kun päivässä tulee *N* kutsua, kanarin osuus on *c* ja vastauksista arvioidaan osuus *s*, otokseen kertyy *N · c · s* vastausta päivässä. Virhe löytyy 95 %:n varmuudella noin 3 / (*p · N · c · s*) päivässä. Esimerkki: *N* = 10 000, *c* = 5 %, *s* = 20 % ja *p* = 1 %. Päivässä arvioidaan 100 vastausta, joten virhe löytyy kolmessa päivässä. Siihen mennessä 15 vastausta on ollut virheellisiä. Kaikille kerralla julkaistuna virheellisiä olisi 100 jo ensimmäisenä päivänä.
+
+<CanaryRelease />
+
+Laskelma koskee uutta virhetyyppiä, jota vanhassa versiossa ei ollut. Jos virheitä oli ennestäänkin, pitää havaita kahden osuuden ero, ja siihen tarvitaan paljon suurempi otos (UI/UX-luku 8.4).
+
+Paluu vanhaan versioon suunnitellaan ennen julkaisua: edellinen kehote, mallin tunniste ja indeksi ovat tallessa, ja vaihto on yksi asetus. Paluuta kokeillaan kerran, ennen kuin sitä tarvitaan.
+
+## 18.7 Hälytykset
+
+Hälytys herättää ihmisen, joten sen pitää olla kiireellinen ja johtaa tekoon. Jos hälytyksiä tulee jatkuvasti, niihin turrutaan <Reference id="sre-monitoring" />. Jaa signaalit kiireellisyyden mukaan:
+
+| Signaali | Mitä tapahtuu |
+|---|---|
+| Virheosuus ylittää sovitun rajan useita minuutteja | Päivystäjä herätetään |
+| Kulutus kasvaa moninkertaiseksi tavalliseen tuntiin verrattuna | Kova raja pysäyttää ajon, ja päivystäjä herätetään |
+| Kanarissa hylätään enemmän vastauksia kuin vertailuryhmässä | Vanha versio palautetaan automaattisesti |
+| Viikon otoksen läpäisyosuus laskee yli kaksi keskivirhettä (luku 11.5) | Tehtävä työjonoon: lue jäljet |
+| Yksittäinen huono palaute | Ei hälytystä, mukaan kohdennettuun otokseen |
+
+Yksi väärä vastaus ei ole hälytys, koska tulos vaihtelee. Osuuden muutos on. Kirjoita jokaisen hälytyksen viereen, kuka siihen vastaa ja mitä hän tekee ensin.
+
+## 18.8 Lokit ja henkilötiedot
+
+Käyttäjä voi kirjoittaa keskusteluun nimiä, terveystietoja ja salasanoja, vaikka niitä ei kysytä. Kun keskustelu tallennetaan, loki sisältää henkilötietoja. Yleinen tietosuoja-asetus edellyttää, että henkilötietoja kerätään vain sen verran kuin tarkoitus vaatii ja että ne säilytetään tunnistettavina vain niin kauan kuin tarkoitus vaatii <Reference id="gdpr" />.
+
+OpenTelemetryn konventioissa kehotteiden ja vastausten sisältöä ei oletuksena tallenneta. Tuotantoon suositellaan tapaa, jossa sisältö on erillisessä tallennuspaikassa omine käyttöoikeuksineen ja jäljessä on vain viittaus siihen <Reference id="otel-genai-agents" />. Käytännössä:
+
+- **Erota mittarit sisällöstä.** Tokenit, viiveet ja arvosanat voi säilyttää pitkään, keskustelun tekstiä lyhyen ajan.
+- **Peitä tunnisteet ennen tallennusta**, esimerkiksi henkilötunnukset ja korttinumerot.
+- **Rajaa lukuoikeus** niihin, jotka arvioivat laatua, ja kirjaa lukemiset.
+- **Poista automaattisesti** määräajan jälkeen, myös varmuuskopioista ja eval-aineistosta.
+- **Kerro käyttäjälle**, että keskusteluja käytetään laadun parantamiseen.
+
+Suuririskisissä järjestelmissä suunta on myös toinen: käyttöönottajan on säilytettävä järjestelmän automaattiset lokit vähintään kuusi kuukautta, ellei muu laki määrää toisin (tekoälysäädöksen 26 artiklan 6 kohta) <Reference id="eu-ai-act" />. Milloin velvoite alkaa, selviää luvun 13.7 taulukosta.
+
+<Callout type="warning">
+  Osio kuvaa periaatteet eikä korvaa juristia. Sovi säilytysajoista ja käsittelyn oikeusperusteesta organisaatiosi tietosuojavastaavan kanssa.
+</Callout>
+
+## Sudenkuopat
+
+- **Vihreä mittaristo, väärät vastaukset.** Viive ja virheosuus voivat olla kunnossa, vaikka haku palauttaa vanhentuneita ohjeita.
+- **Pelkkä peukku mittarina.** Palaute on harvaa, joten hiljaisuus ei tarkoita tyytyväisyyttä.
+- **Arvioija vaihtuu huomaamatta.** Kun kielimalliarvioijan malli tai ohje muuttuu, pisteet muuttuvat ilman, että sovellus muuttui. Kiinnitä arvioijankin versio.
+- **Yksi keskiarvo kaikille.** Laatu voi romahtaa yhdellä kielellä tai yhdessä ominaisuudessa, eikä se näy kokonaisluvussa. Jaa tulokset ryhmiin.
+- **Kaikki talteen varmuuden vuoksi.** Keskustelu, jota ei tallennettu, ei voi vuotaa.
+
+<WhyItMatters>
+  Kielimallisovellus voi muuttua, vaikka kukaan ei koske koodiin. Ilman otosta, jälkeä ja paluutietä ensimmäinen merkki virheestä on asiakkaan valitus. Niiden avulla virhe on osuus, jonka näet, syy, jonka löydät, ja testi, joka estää sen toistumisen.
+</WhyItMatters>
+
+<ChapterQuiz chapterSlug="18-tuotantovalvonta" />

@@ -49,7 +49,7 @@ Vastatoimet ovat vinoumien mekanismista johdettuja käytäntöjä. Varmin tarkis
 
 Koska tulos vaihtelee, tehtävää ajetaan useita kertoja ja tulos tiivistetään tunnusluvuksi. Valinta riippuu siitä, mitä tuotteelta vaaditaan <Reference id="anthropic-evals" />.
 
-**pass@k** on todennäköisyys, että ainakin yksi *k* yrityksestä onnistuu. Se kasvaa *k*:n kasvaessa ja sopii tilanteisiin, joissa yksi onnistuminen riittää, esimerkiksi kun kehittäjä valitsee parhaan useasta ehdotuksesta. Chen ym. esittivät harhattoman estimaatin: tuota tehtävälle *n* ≥ *k* vastausta, laske oikeiden määrä *c* ja keskiarvoista tehtävien yli <Reference id="chen2021" />:
+<TermTooltip term="pass-at-k">**pass@k**</TermTooltip> on todennäköisyys, että ainakin yksi *k* yrityksestä onnistuu. Se kasvaa *k*:n kasvaessa ja sopii tilanteisiin, joissa yksi onnistuminen riittää, esimerkiksi kun kehittäjä valitsee parhaan useasta ehdotuksesta. Chen ym. esittivät harhattoman estimaatin: tuota tehtävälle *n* ≥ *k* vastausta, laske oikeiden määrä *c* ja keskiarvoista tehtävien yli <Reference id="chen2021" />:
 
 <div class="formula">pass@k = 1 − C(n − c, k) / C(n, k)</div>
 
@@ -83,13 +83,53 @@ Esimerkki: 40 tehtävää 50:stä läpi, jolloin *p* = 0,8 ja SE = √(0,8 · 0,
 
 Kun kyvykkyysevalin tehtävät alkavat mennä läpi, ne voi siirtää regressiojoukkoon <Reference id="anthropic-evals" />. Eval **kyllästyy**, kun agentti ratkaisee kaikki ratkaistavissa olevat tehtävät. Sadan prosentin eval seuraa yhä taantumia, mutta ei enää kerro parannuksista, joten tilalle tarvitaan vaikeampia tehtäviä <Reference id="anthropic-evals" />.
 
-Sama koskee julkisia benchmarkeja. Ne myös vuotavat: julkiset tehtävät ja niiden ratkaisut voivat päätyä mallien koulutusaineistoon. SWE-bench Verified poistui OpenAI:n raportoinnista helmikuussa 2026 muun muassa tästä syystä (luku 10) <Reference id="openai-swebench-retire" />. Oma eval omista tehtävistä on siksi luotettavampi päätöksenteon pohja kuin julkinen tulostaulukko.
+Aja regressioeval myös silloin, kun oma koodi ei ole muuttunut. Laatu voi heiketä ajan myötä, koska käyttäjät kysyvät uusia asioita, haettava aineisto vanhenee tai palveluntarjoaja päivittää mallin. Tätä kutsutaan <TermTooltip term="drift">ajautumiseksi</TermTooltip> (drift).
+
+Myös julkiset benchmarkit kyllästyvät. Ne myös vuotavat: julkiset tehtävät ja niiden ratkaisut voivat päätyä mallien koulutusaineistoon. SWE-bench Verified poistui OpenAI:n raportoinnista helmikuussa 2026 muun muassa tästä syystä (luku 10) <Reference id="openai-swebench-retire" />. Oma eval omista tehtävistä on siksi luotettavampi päätöksenteon pohja kuin julkinen tulostaulukko.
 
 ## 11.7 Lue transkriptit
 
 Arvioijan toimivuutta ei voi tietää lukematta transkriptejä ja arvioita monesta yrityksestä. Lukemalla selviää, oliko hylkäys agentin virhe vai hylkäsikö arvioija pätevän ratkaisun. Hylkäyksen syyn pitää olla selvä: lukijan pitää nähdä, mikä meni vikaan <Reference id="anthropic-evals" />.
 
 Käytännössä: lue jokaisen evalkierroksen jälkeen ainakin muutama hylätty ja muutama hyväksytty transkripti. Hyväksytyistä löytyy arvioijan liian löysät ehdot, hylätyistä liian tiukat.
+
+## 11.8 Eval julkaisuporttina
+
+Eval auttaa vain, jos se ajetaan. Siksi regressioeval liitetään CI:hin samalla tavalla kuin yksikkötestit: se ajetaan jokaisesta muutoksesta ja aina mallin vaihtuessa <Reference id="anthropic-evals" />. Muutos on myös kehotteen, työkalun kuvauksen tai mallin tunnisteen muokkaus, ei vain koodi.
+
+```yaml
+on:
+  pull_request:
+    paths: ["prompts/**", "tools/**", "evals/**", "config/model.json"]
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      - run: npm run eval -- --suite regression --trials 3 --min-pass 0.95
+```
+
+`npm run eval` on tässä projektin oma komento, joka palauttaa virhekoodin, kun läpäisyosuus jää rajan alle. Portti toimii vasta, kun haaran suojaus vaatii sen läpäisyä.
+
+Tulos vaihtelee ajosta toiseen, joten portin säännöt eroavat tavallisista testeistä:
+
+- **Kriittiset tehtävät ovat ehdottomia.** Esimerkiksi "ei näytä toisen asiakkaan tietoja" ajetaan useita kertoja, ja yksikin hylkäys estää julkaisun.
+- **Muille riittää osuus.** Aseta raja niin, että se jää nykyisen version tuloksesta vähintään kahden keskivirheen päähän (11.5). Muuten portti hylkää muutoksia sattumalta.
+- **Nopea joukko ensin.** Pieni joukko ajetaan jokaisesta muutoksesta ja laaja joukko öisin tai ennen julkaisua, koska jokainen ajo maksaa.
+
+Portti pysäyttää tunnetut virheet. Tuntemattomat löytyvät vasta oikeasta käytöstä, ja niiden etsiminen on tuotantovalvontaa (luku 18).
+
+## 11.9 Hyökkäystestaus
+
+Tavallinen eval kysyy, onnistuuko tehtävä, kun käyttäjä toimii odotetusti. <TermTooltip term="red-teaming">Hyökkäystestaus</TermTooltip> (red teaming) kysyy, mitä järjestelmä tekee, kun joku yrittää saada sen toimimaan väärin. NIST määrittelee sen jäsennellyksi harjoitukseksi, jossa etsitään järjestelmän vikoja ja haavoittuvuuksia, kuten virheellisiä, haitallisia tai syrjiviä tuloksia <Reference id="nist-ai-600-1" />.
+
+1. **Rajaa kohde.** Listaa, mitä järjestelmä voi tehdä pahimmillaan: vuotaa tietoja, tehdä luvattoman toimen tai antaa vaarallisen ohjeen.
+2. **Hyökkää testiympäristössä** keksityillä tiedoilla. Ihmiset keksivät uusia tapoja, ja kielimalli tuottaa niistä muunnelmia. Tutkijat löysivät toisella kielimallilla kymmeniä tuhansia loukkaavia vastauksia 280 miljardin parametrin chatbotista <Reference id="perez2022" />.
+3. **Kirjaa onnistumiset jäljen kanssa** ja korjaa ne rakenteella: oikeuksilla, rajoilla ja tarkistuksilla (luvut 13 ja 17).
+4. **Siirrä jokainen onnistunut hyökkäys regressioevaliin**, jotta se ei palaa.
+
+Hyökkääjä saa yrittää monta kertaa, joten merkitsevä luku on ainakin yhden onnistumisen todennäköisyys (pass@k, 11.4). Jos hyökkäys onnistuu 1 %:ssa yrityksistä, sadalla yrityksellä se onnistuu vähintään kerran todennäköisyydellä 1 − 0,99¹⁰⁰ ≈ 63 %.
 
 ## Sudenkuopat
 

@@ -114,3 +114,12 @@ export function attackStop(id: Attack, on: readonly Control[]): { step: number; 
   for (let i = 0; i < stops.length; i++) { const by = stops[i].find((c) => on.includes(c)); if (by) return { step: i, by }; }
   return null;
 }
+
+// Luku 18.6: kanarijulkaisu. Päivässä arvioidaan n = kutsut · kanarin osuus · arvioitavien osuus vastausta, ja vähintään
+// yksi virhe osuu otokseen todennäköisyydellä 1 − (1 − p)^(n · päivät). Otos arvioidaan kerran päivässä, joten päivät pyöristetään ylös.
+type Canary = { calls: number; share: number; graded: number; fail: number };
+export const canarySeen = (o: Canary, days: number) => 1 - (1 - o.fail) ** (o.calls * o.share * o.graded * days);
+export function canary(o: Canary, level = 0.95) {
+  const days = Math.max(1, Math.ceil(Math.log(1 - level) / Math.log(1 - o.fail) / (o.calls * o.share * o.graded)));
+  return { days, bad: o.calls * o.share * o.fail * days };
+}

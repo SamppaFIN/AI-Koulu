@@ -280,6 +280,23 @@
     ]
   },
   {
+    "id": "q-06-hienosaato-4",
+    "chapterSlug": "06-hienosaato",
+    "scenario": "Hienosäädössä koulutushäviö laskee joka epookilla. Validointihäviö laski kaksi ensimmäistä epookkia ja on sen jälkeen noussut.",
+    "question": "Mitä teet?",
+    "options": [
+      "Jatkat, koska koulutushäviö laskee yhä",
+      "Nostat oppimisnopeutta",
+      "Siirrät validointijoukon esimerkit koulutusjoukkoon",
+      "Lopetat ja otat käyttöön toisen epookin jälkeen tallennetun version"
+    ],
+    "correctIndex": 3,
+    "explanation": "Nouseva validointihäviö tarkoittaa ylisovittamista: malli oppii esimerkit ulkoa. Paras versio on se, jossa validointihäviö oli pienin.",
+    "refs": [
+      "goodfellow2016"
+    ]
+  },
+  {
     "id": "q-07-multimodaali-1",
     "chapterSlug": "07-multimodaalisuus",
     "question": "Miksi CLIP-tyyppisellä mallilla voi hakea kuvia tekstillä ilman erillistä luokittelijaa?",
@@ -532,6 +549,37 @@
     ]
   },
   {
+    "id": "q-11-evalit-5",
+    "chapterSlug": "11-evalit",
+    "scenario": "Tiimi vaihtaa chatbotin mallin uudempaan. Koodiin ei tehdä muita muutoksia.",
+    "question": "Milloin regressioeval ajetaan?",
+    "options": [
+      "Ei lainkaan, koska koodi ei muuttunut",
+      "Kuukauden päästä, kun käyttäjiltä on kertynyt palautetta",
+      "CI:ssä ennen julkaisua, ja liian matala läpäisyosuus estää sen",
+      "Vasta, jos virheosuus kasvaa"
+    ],
+    "correctIndex": 2,
+    "explanation": "Mallin vaihto on muutos siinä missä koodin muokkaus. Kehote voi toimia uudella mallilla eri tavalla, ja eval kertoo sen ennen kuin käyttäjä huomaa.",
+    "refs": [
+      "anthropic-evals"
+    ]
+  },
+  {
+    "id": "q-11-evalit-6",
+    "chapterSlug": "11-evalit",
+    "scenario": "Hyökkäystestauksessa prompt injection onnistuu 2 %:ssa yrityksistä. Hyökkääjä voi yrittää 50 kertaa.",
+    "question": "Millä todennäköisyydellä ainakin yksi yritys onnistuu?",
+    "options": [
+      "2 %",
+      "Noin 64 %",
+      "Noin 36 %",
+      "100 %"
+    ],
+    "correctIndex": 1,
+    "explanation": "1 − 0,98⁵⁰ ≈ 0,64. Hyökkääjälle riittää yksi onnistuminen, joten pienikin osuus on riski. Siksi vahinko rajataan oikeuksilla eikä pelkällä torjuntaprosentilla."
+  },
+  {
     "id": "q-12-infra-1",
     "chapterSlug": "12-infrastruktuuri",
     "scenario": "Käyttäjät kertovat, että vastaus alkaa nopeasti mutta valmistuu hitaasti. Vastaukset ovat noin 1 500 tokenia pitkiä.",
@@ -661,6 +709,23 @@
     "refs": [
       "aiact-art50",
       "aiact-timeline"
+    ]
+  },
+  {
+    "id": "q-13-luotettavuus-5",
+    "chapterSlug": "13-luotettavuus",
+    "scenario": "Yritys ottaa käyttöön valmiin tekoälyavustajan asiakaspalvelussa. Johtaja sanoo, että tekoälylukutaito koskee vain avustajan valmistajaa.",
+    "question": "Pitääkö tämä paikkansa?",
+    "options": [
+      "Ei: myös käyttöönottajan on tuettava henkilöstönsä osaamista, mutta tiettyä tasoa ei tarvitse taata",
+      "Kyllä: 4 artikla koskee vain tarjoajia",
+      "Ei: jokaisen työntekijän on suoritettava EU:n hyväksymä koe",
+      "Kyllä, kunnes järjestelmä luokitellaan suuririskiseksi"
+    ],
+    "correctIndex": 0,
+    "explanation": "4 artikla koskee tarjoajia ja käyttöönottajia. Vuoden 2026 muutoksen jälkeen teksti sanoo erikseen, ettei kenenkään tiettyä osaamistasoa tarvitse taata.",
+    "refs": [
+      "aiact-2026-1744"
     ]
   },
   {
@@ -1441,6 +1506,72 @@
     "explanation": "Epäluotettava syöte, arkaluonteinen data ja tilan muuttaminen ovat kaikki koossa. Sääntö sallii yhdistelmän vain valvottuna. Kehotteen kielto ei poista ominaisuutta, koska agentilla on yhä kyky siihen.",
     "refs": [
       "meta-rule-of-two"
+    ]
+  },
+  {
+    "id": "q-18-valvonta-1",
+    "chapterSlug": "18-tuotantovalvonta",
+    "scenario": "Chatbotin viive ja virheosuus ovat normaalit. Hakuindeksin päivitys on ollut rikki kaksi viikkoa, ja vastaukset perustuvat vanhoihin ohjeisiin.",
+    "question": "Mikä valvonta huomaa ongelman?",
+    "options": [
+      "Palvelimen virhekoodien seuranta",
+      "p95-viiveen hälytys",
+      "Satunnaisen vastausotoksen arviointi",
+      "Tokenien kulutuksen seuranta"
+    ],
+    "correctIndex": 2,
+    "explanation": "Vastaus on teknisesti onnistunut, joten palvelun mittarit pysyvät vihreinä. Sisällön virhe näkyy vain, kun vastauksia arvioidaan.",
+    "refs": [
+      "anthropic-evals"
+    ]
+  },
+  {
+    "id": "q-18-valvonta-2",
+    "chapterSlug": "18-tuotantovalvonta",
+    "scenario": "Arvioija tarkisti 100 satunnaista vastausta eikä löytänyt yhtään virhettä.",
+    "question": "Mitä voit päätellä?",
+    "options": [
+      "Virheitä ei ole",
+      "Virheitä on 95 %:n varmuudella alle noin 3 %",
+      "Virheitä on täsmälleen 1 %",
+      "Arvioija on rikki"
+    ],
+    "correctIndex": 1,
+    "explanation": "n ≈ 3 / p, joten p ≈ 3 / 100 = 3 %. Jos virheitä olisi enemmän, vähintään yksi olisi todennäköisesti osunut otokseen. Tarkempi tieto vaatii suuremman otoksen."
+  },
+  {
+    "id": "q-18-valvonta-3",
+    "chapterSlug": "18-tuotantovalvonta",
+    "scenario": "Uusi kehote on kanarissa 5 %:lla liikenteestä. Kanarin vastauksista hylätään 4 %. Vanhalla kehotteella hylättiin viime viikolla 2 %.",
+    "question": "Mitä vertaat ennen päätöstä?",
+    "options": [
+      "Kanaria saman ajan muuhun liikenteeseen",
+      "Kanaria viime viikon tulokseen",
+      "Kanaria evalin tulokseen",
+      "Ei mitään, vaan julkaiset kaikille ja katsot"
+    ],
+    "correctIndex": 0,
+    "explanation": "Käyttäjät ja kysymykset vaihtelevat viikosta toiseen, joten ero voi johtua ajasta eikä kehotteesta. Samaan aikaan kerätty vertailuryhmä poistaa tämän selityksen.",
+    "refs": [
+      "sre-canary"
+    ]
+  },
+  {
+    "id": "q-18-valvonta-4",
+    "chapterSlug": "18-tuotantovalvonta",
+    "scenario": "Tiimi haluaa tallentaa kaikki asiakaskeskustelut pysyvästi, koska niistä voi joskus olla hyötyä.",
+    "question": "Mikä on parempi ratkaisu?",
+    "options": [
+      "Tallennus on kunnossa, kunhan levy on salattu",
+      "Mitään ei kirjata, jotta riskiä ei ole",
+      "Keskustelut siirretään evaliin sellaisinaan",
+      "Mittarit säilytetään pitkään, peitetty keskusteluteksti lyhyen ajan ja erillään rajatuin oikeuksin"
+    ],
+    "correctIndex": 3,
+    "explanation": "Henkilötietoja saa kerätä ja säilyttää vain sen verran kuin tarkoitus vaatii. Mittarit riittävät pitkän ajan seurantaan, ja tekstiä tarvitaan vain laadun arviointiin.",
+    "refs": [
+      "gdpr",
+      "otel-genai-agents"
     ]
   }
 ]

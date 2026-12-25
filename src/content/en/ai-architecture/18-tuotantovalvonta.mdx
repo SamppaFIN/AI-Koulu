@@ -1,0 +1,163 @@
+---
+title: "Production monitoring"
+description: "How to monitor a language model application after release: metrics, traces, quality sampling, canary releases, alerts and privacy of logs."
+order: 18
+section: "Tuotanto"
+part: 4
+tags: ["monitoring", "trace", "canary release", "alerts", "OpenTelemetry", "privacy"]
+---
+
+An ordinary server reports a breakdown with an error code. A language model application can return a fast and technically successful response (HTTP 200) whose content is wrong. That is why <TermTooltip term="production-monitoring" lang="en">production monitoring</TermTooltip> asks two things: does the service work, and are the answers right.
+
+Chapter 11 covered evals, which measure quality before release. This chapter covers what to measure after release and how a finding turns into a fix.
+
+<AnalogyBox lang="en">
+  A car is inspected before it may be driven on the road, and while driving the driver watches the dashboard. The inspection is the eval: the same points are checked in the same way every time. The dashboard is production monitoring: it shows what happens on this road with this load. Neither replaces the other.
+</AnalogyBox>
+
+## 18.1 Why an eval is not enough
+
+Every method has its own blind spot, so they are used together <Reference id="anthropic-evals" lang="en" />:
+
+| Method | What it gives | What it misses |
+|---|---|---|
+| Automated eval | Repeatable, no effect on users, runs on every change | Gives false confidence if the tasks do not match real use |
+| Production monitoring | Shows real use and the errors nobody thought to test | The error has already reached a user, and the right answer is not known |
+| User feedback | Real examples of surprising problems | Feedback is rare, and those who give it are a self-selected group |
+| Reading transcripts | Finds subtle quality problems | Takes time and does not scale |
+
+The eval is therefore the first line of defence before release. Monitoring starts at release, and its job is to notice drift (chapter 11) and errors that nobody expected.
+
+## 18.2 What to measure
+
+The US standards institute NIST divides the monitoring of deployed AI systems into six categories <Reference id="nist-ai-800-4" lang="en" />. The table has five of them. The sixth, large-scale impacts on people, is outside this chapter. The metrics are examples.
+
+| Category | Question | Metrics in a language model application |
+|---|---|---|
+| Functionality | Does the system still work as intended? | Share of passes in the sample, handovers to a human |
+| Operations | Is the service consistent? | Latency, number of requests, error rate, cost |
+| Human factors | Is the result clear and of good quality to a person? | Feedback, rephrased questions, interruptions |
+| Security | Does the system withstand attacks and misuse? | Blocked tool calls, unusual consumption |
+| Compliance | Are the rules followed? | Log retention time, missing approvals |
+
+The operational metrics are the same as in other web services: latency, traffic, errors and saturation. The latency of successful and failed requests is kept apart, because a fast error improves the average <Reference id="sre-monitoring" lang="en" />. The log rows of the model calls (chapter 12.8) also give you:
+
+- **the cost** per call, user and feature (chapter 2)
+- **the latency distribution**: the median and high percentiles such as p95, because an average hides slow calls
+- **the cache hit rate**, which tells whether the prefix hits (chapter 3)
+- **the shares of stop reasons**: truncated responses (`max_tokens`) and refusals.
+
+The stop reason is a cheap early sign of quality. It does not tell whether the answer is right, but a sudden change in the share tells you that something changed.
+
+## 18.3 A trace connects an answer to its causes
+
+A <TermTooltip term="trace" lang="en">trace</TermTooltip> is the whole course of one request: searches, model calls and tool calls in time order. One step is called a **span**. Without a trace you see the wrong answer but do not know whether the search fetched the wrong chunk, the model misread it or a tool returned old data.
+
+Each trace also records the versions. An example row for one model call:
+
+```json
+{
+  "trace_id": "7c1e42",
+  "span": "answer",
+  "model": "exact-model-identifier",
+  "prompt_version": "support-v14",
+  "index_version": "2026-12-20",
+  "input_tokens": 5210,
+  "output_tokens": 312,
+  "ttft_ms": 640,
+  "stop_reason": "end_turn",
+  "grade": { "grader": "faithfulness-v3", "pass": false }
+}
+```
+
+Without the fields `prompt_version` and `index_version`, a drop in quality cannot be linked to the change that caused it. The grade is attached to the same trace as the answer. The OpenTelemetry GenAI conventions have an event for this, `gen_ai.evaluation.result`, which is still in development (as of 12/2026) <Reference id="otel-genai-eval" lang="en" />. The span types for agents are in chapter 15.9.
+
+## 18.4 Quality is measured from a sample
+
+In production there is no reference solution to compare an answer with. The grader (chapter 11) therefore checks things that can be seen from the trace itself:
+
+- **Faithfulness:** do the retrieved chunks support the claims in the answer (chapter 5)?
+- **Rules:** is the format right, is the source included, is forbidden content absent?
+- **Outcome:** was the return request that the agent claimed to have made actually created?
+
+Take two separate samples. The **random sample** tells what share of the answers is wrong. The **targeted sample** is collected from runs that got bad feedback, were handed over to a human or stopped at a limit. It finds errors faster, but its error rate must not be generalised to all answers.
+
+How large does the random sample have to be? If the share of errors is *p*, at least one of them falls into a sample of *n* answers with the probability
+
+<div class="formula">P = 1 − (1 − p)ⁿ,   so 95% confidence needs  n ≈ 3 / p</div>
+
+The factor 3 comes from −ln(0.05) ≈ 3.0. An example: when *p* = 1%, you need 299 answers. The same the other way round: 300 answers without an error do not prove that there are no errors, only that with 95% confidence there are fewer than about 1%.
+
+Read traces yourself as well. Anthropic advises triaging feedback constantly and reading a sample of transcripts every week <Reference id="anthropic-evals" lang="en" />.
+
+## 18.5 An error becomes an eval task
+
+Monitoring pays off only when a finding changes the system. The cycle is the same as in fixing a bug, where you write a failing test first:
+
+1. **Collect** the failed answers in the sample, the bad feedback and the handovers to a human.
+2. **Group by cause**: search, prompt, tool, model or missing information. The trace tells at which step the error arose.
+3. **Turn a typical case into an eval task.** Replace personal data with invented data.
+4. **Fix it and run the whole eval.** The new task must pass, and the old ones must keep passing.
+5. **Release gradually** and check from the sample that the error type disappeared.
+
+This way the eval starts to match real use, and the same error is caught before the next release.
+
+## 18.6 A new version, step by step
+
+A version of a language model application is a whole: the model, the prompt, the tools and the search index. Changing even one part is a release, even if the code does not change. Changing the model is no exception. Researchers compared the March and June 2023 versions of GPT-4 on the same questions: accuracy in identifying prime numbers fell from 84 per cent to 51 per cent, but on multi-hop knowledge questions the newer version was better <Reference id="chen2023" lang="en" />. So pin the exact model version if the service offers one, and change it in a controlled way.
+
+In a <TermTooltip term="canary-release" lang="en">canary release</TermTooltip> the change is first given to a small share of the traffic for a limited time, and the result is compared with the rest of the traffic, the control group <Reference id="sre-canary" lang="en" />. Compare with answers collected at the same time, not with last week, because the users and questions also change over time.
+
+When there are *N* calls a day, the canary's share is *c* and a share *s* of the answers is graded, the sample grows by *N · c · s* answers a day. The error is found with 95% confidence in about 3 / (*p · N · c · s*) days. An example: *N* = 10,000, *c* = 5%, *s* = 20% and *p* = 1%. 100 answers are graded a day, so the error is found in three days. By then 15 answers have been wrong. Released to everyone at once, 100 would be wrong on the first day alone.
+
+<CanaryRelease lang="en" />
+
+The calculation is for a new type of error that the old version did not have. If there were errors before as well, you have to detect a difference between two shares, and that takes a much larger sample (UI/UX chapter 8.4).
+
+The way back to the old version is planned before the release: the previous prompt, model identifier and index are kept, and the switch is one setting. Try the way back once before you need it.
+
+## 18.7 Alerts
+
+An alert wakes a person up, so it has to be urgent and lead to an action. If alerts come all the time, people grow numb to them <Reference id="sre-monitoring" lang="en" />. Divide the signals by urgency:
+
+| Signal | What happens |
+|---|---|
+| The error rate stays above the agreed limit for several minutes | The person on call is woken |
+| Consumption grows to many times that of a normal hour | A hard limit stops the run, and the person on call is woken |
+| More answers fail in the canary than in the control group | The old version is restored automatically |
+| The pass rate of the weekly sample falls by more than two standard errors (chapter 11.5) | A task for the work queue: read the traces |
+| A single piece of bad feedback | No alert, goes into the targeted sample |
+
+One wrong answer is not an alert, because results vary. A change in the share is. Next to every alert, write who responds to it and what they do first.
+
+## 18.8 Logs and personal data
+
+Users may type names, health information and passwords into a conversation even when nobody asks for them. Once the conversation is stored, the log contains personal data. The General Data Protection Regulation requires that personal data is limited to what the purpose needs and is kept in identifiable form only as long as the purpose needs it <Reference id="gdpr" lang="en" />.
+
+In the OpenTelemetry conventions the content of prompts and answers is not recorded by default. For production they recommend a pattern where the content is in separate storage with its own access rights and the trace holds only a reference to it <Reference id="otel-genai-agents" lang="en" />. In practice:
+
+- **Separate metrics from content.** Tokens, latencies and grades can be kept for long, the text of the conversation for a short time.
+- **Mask identifiers before storing**, for example personal identity codes and card numbers.
+- **Limit read access** to those who assess quality, and log each read.
+- **Delete automatically** after a set time, also from backups and eval data.
+- **Tell the user** that conversations are used to improve quality.
+
+In high-risk systems there is also a duty in the other direction: the deployer must keep the system's automatic logs for at least six months, unless other law provides otherwise (Article 26(6) of the AI Act) <Reference id="eu-ai-act" lang="en" />. The table in chapter 13.7 shows when the duty starts to apply.
+
+<Callout type="warning" lang="en">
+  This section describes the principles and does not replace a lawyer. Agree on retention times and the legal basis for processing with your organisation's data protection officer.
+</Callout>
+
+## Pitfalls
+
+- **Green dashboard, wrong answers.** Latency and error rate can be fine even though the search returns outdated guidelines.
+- **The thumb as the only metric.** Feedback is sparse, so silence does not mean satisfaction.
+- **The grader changes unnoticed.** When the model or the instructions of a language model grader change, the scores change although the application did not. Pin the grader's version too.
+- **One average for everyone.** Quality can collapse in one language or one feature without showing in the total. Split the results into groups.
+- **Storing everything just in case.** A conversation that was not stored cannot leak.
+
+<WhyItMatters lang="en">
+  A language model application can change even when nobody touches the code. Without a sample, a trace and a way back, the first sign of an error is a customer's complaint. With them, an error is a share you can see, a cause you can find and a test that stops it from happening again.
+</WhyItMatters>
+
+<ChapterQuiz chapterSlug="18-tuotantovalvonta" lang="en" />

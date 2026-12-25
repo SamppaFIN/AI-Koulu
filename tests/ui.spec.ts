@@ -6,6 +6,8 @@ type State = Record<string, any>;
 const state = (page: Page) => page.evaluate(() => (window as unknown as { aiKoulu: State }).aiKoulu);
 const ready = (page: Page) => page.waitForFunction(() => (window as any).aiKoulu?.ready === true);
 const isMobile = (page: Page) => page.viewportSize()!.width < 760;
+// Verrataan asetettuun leveyteen: mobiiliemulaatiossa innerWidth kasvaa ylittävän sisällön mukana, eikä ylitys näkyisi
+const overflow = async (page: Page) => (await page.evaluate(() => document.documentElement.scrollWidth)) - page.viewportSize()!.width;
 // React-saareke (client:visible) hydratoituu vasta näkyessään; klikkaus ennen sitä ei tee mitään
 // Sivulla ovat molemmat kielet, ja piilotetun kielen elementti on display: none; testit kohdistuvat näkyvään
 const hydrated = async (page: Page, sel: string) => {
@@ -14,7 +16,7 @@ const hydrated = async (page: Page, sel: string) => {
 };
 
 test.describe("Perusta", () => {
-  for (const path of ["", "ai-architecture/03-kontekstin-hallinta/", "ai-architecture/15-autonomiset-agentit/", "ai-architecture/16-botit-ja-graafit/", "ai-architecture/17-owasp-top-10/", "aikakehae/", "sanasto/", "haku/"]) {
+  for (const path of ["", "ai-architecture/03-kontekstin-hallinta/", "ai-architecture/15-autonomiset-agentit/", "ai-architecture/16-botit-ja-graafit/", "ai-architecture/17-owasp-top-10/", "ai-architecture/18-tuotantovalvonta/", "aikakehae/", "sanasto/", "haku/"]) {
     test(`ei konsolivirheitä, ulkoisia pyyntöjä eikä vaakavieritystä: /${path}`, async ({ page }) => {
       const errors: string[] = [], external: string[] = [];
       page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
@@ -24,7 +26,27 @@ test.describe("Perusta", () => {
       await page.mouse.wheel(0, 4000);
       expect(errors, errors.join(" | ")).toEqual([]);
       expect(external, external.join(", ")).toEqual([]);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+      expect(await overflow(page)).toBeLessThanOrEqual(0);
+    });
+  }
+
+  // Vika: pitkä yhdyssana otsikossa leikkautui, esim. "Vuorovaikutussuunnittelu" 180 px. 320 px on WCAG 1.4.10:n raja (AA)
+  for (const section of ["ai-architecture", "ui-ux"]) {
+    test(`jokainen luku mahtuu 390 ja 320 px:n leveyteen molemmilla kielillä: ${section}`, async ({ page }) => {
+      test.skip(!isMobile(page), "Mobiilileveydet");
+      const wide: string[] = [];
+      for (const f of fs.readdirSync(`src/content/${section}`)) {
+        await page.goto(`${section}/${f.replace(".mdx", "/")}`); await ready(page);
+        for (const width of [390, 320]) {
+          await page.setViewportSize({ width, height: 844 });
+          for (let i = 0; i < 2; i++) {
+            const px = await overflow(page);
+            if (px > 0) wide.push(`${f} ${await page.evaluate(() => document.documentElement.dataset.lang)} ${width} px: +${px}`);
+            await page.evaluate(() => document.querySelector<HTMLElement>("#lang-btn")!.click());
+          }
+        }
+      }
+      expect(wide).toEqual([]);
     });
   }
 
@@ -36,7 +58,7 @@ test.describe("Perusta", () => {
       await page.setViewportSize({ width, height: 900 });
       for (const path of ["ai-architecture/03-kontekstin-hallinta/", "ai-architecture/15-autonomiset-agentit/"]) {
         await page.goto(path); await ready(page);
-        expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${width} px /${path}`).toBeLessThanOrEqual(0);
+        expect(await overflow(page), `${width} px /${path}`).toBeLessThanOrEqual(0);
         // Oikeaa reunaa lähimmän termin selitys näkyviin
         const i = await page.$$eval(".term > button", (bs) => bs.map((b, i) => [i, b.getBoundingClientRect().right] as const).sort((a, b) => b[1] - a[1])[0][0]);
         const btn = page.locator(".term > button").nth(i);
@@ -300,6 +322,7 @@ const DEMO_PAGES: [string, string, "range" | { click: string } | "radio"][] = [
   ["ai-architecture/15-autonomiset-agentit/", "ChainReliability", "range"],
   ["ai-architecture/16-botit-ja-graafit/", "BotLoopSimulator", { click: "Yksi omistaja vastaa ihmiselle" }],
   ["ai-architecture/17-owasp-top-10/", "DefenseLab", { click: "Vähimmät oikeudet" }],
+  ["ai-architecture/18-tuotantovalvonta/", "CanaryRelease", "range"],
   ["ui-ux/01-hcd/", "ProblemDiscovery", "range"],
   ["ui-ux/06-modern-ui/", "ContainerQueryDemo", "range"],
   ["ui-ux/07-ai-ux/", "StreamingDemo", "range"],
@@ -318,9 +341,35 @@ test.describe("Uudet demot", () => {
       else if (action === "radio") await demo.locator("fieldset").first().locator("label", { hasText: "5" }).click();
       else await demo.getByRole("button", { name: action.click }).click();
       await expect.poll(() => status.innerText()).not.toBe(before);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+      expect(await overflow(page)).toBeLessThanOrEqual(0);
     });
   }
+
+  // Vika: "Aloita alusta" oli englanniksikin suomeksi, ja se vaihtoi ongelmalistan suomenkieliseksi
+  test("saavutettavuuslabra pysyy englanninkielisenä, kun sen aloittaa alusta", async ({ page }) => {
+    await page.goto("ui-ux/04-accessibility/"); await ready(page);
+    await page.locator("#lang-btn").click();
+    await hydrated(page, '[data-attn="demo:AccessibilityLab"] form');
+    const demo = page.locator('[data-attn="demo:AccessibilityLab"] >> visible=true');
+    await demo.getByRole("button", { name: "Missing label" }).click();
+    await expect(demo).toContainText("Problems found: 1/");
+    await demo.getByRole("button", { name: "Start over" }).click();
+    await expect(demo).toContainText("Problems found: 0/");
+    await expect(demo.getByRole("button", { name: "Missing label" })).toBeVisible();
+  });
+
+  // Vika: myös väärän kohteen painallus kirjattiin mittaukseksi
+  test("Hickin peli mittaa vain oikean kohteen painallukset", async ({ page }) => {
+    await page.goto("ui-ux/03-interaction-design/");
+    await hydrated(page, '[data-attn="demo:HicksLawGame"] button');
+    const demo = page.locator('[data-attn="demo:HicksLawGame"] >> visible=true');
+    await demo.getByRole("button", { name: "Aloita peli" }).click();
+    await demo.getByRole("button", { name: /^\d+$/ }).first().click();
+    await expect(demo.getByRole("button", { name: "kohde" })).toBeVisible();
+    await expect(demo).not.toContainText("Reaktioajat");
+    await demo.getByRole("button", { name: "kohde" }).click();
+    await expect(demo).toContainText("Reaktioajat");
+  });
 
   test("demot toistavat lukujen esimerkit: 110 $ (luku 2), 26,2 Gt (luku 12), 84 % (UI/UX 1)", async ({ page }) => {
     for (const [path, name, text] of [["ai-architecture/02-mallimaisema/", "CostCalculator", "110 $ päivässä"], ["ai-architecture/12-infrastruktuuri/", "KvCacheCalculator", "yhteensä 26,2 Gt"], ["ui-ux/01-hcd/", "ProblemDiscovery", "84 % ongelmista"]]) {
@@ -335,6 +384,62 @@ test.describe("Uudet demot", () => {
     await expect(page.locator(".chapter-head")).not.toContainText("Demo: Tokenisointi");
     await expect(page.locator(".chapter-head")).toContainText("Demo: Container query");
   });
+});
+
+// Vanhemmat demot: ohjain, näppäimet ja teksti, joka tuloksessa näkyy
+const OLD_DEMOS: [string, string, { role: "button" | "textbox"; name: string | RegExp; type?: string; expect: string | RegExp; then?: string }][] = [
+  ["ai-architecture/01-kielimalli/", "TokenizerDemo", { role: "textbox", name: "Syötä tekstiä", type: "Tokenisaattori pilkkoo tämän pidemmän lauseen osiin.", expect: "tokenia" }],
+  ["ai-architecture/03-kontekstin-hallinta/", "ContextDemo", { role: "button", name: "Tiivistä", expect: /%/ }],
+  ["ai-architecture/05-rag/", "RAGPlayground", { role: "textbox", name: "Kysymys", type: "mitä on RAG", expect: "Haetut dokumentit" }],
+  ["ai-architecture/07-multimodaalisuus/", "MultimodalComparison", { role: "button", name: /^Analysoi/, expect: "Huomiokartta" }],
+  ["ai-architecture/08-agentit/", "AgentSimulation", { role: "button", name: "Mikä on sää Helsingissä?", expect: "Havainto" }],
+  ["ui-ux/02-visual-trends/", "ContrastTool", { role: "button", name: "Harmaa & harmaa", expect: /AA/ }],
+  ["ui-ux/03-interaction-design/", "HicksLawGame", { role: "button", name: "Aloita peli", then: "kohde", expect: "Reaktioajat" }],
+  ["ui-ux/04-accessibility/", "AccessibilityLab", { role: "button", name: "Puuttuva label", expect: "Löydetyt ongelmat: 1/" }],
+  ["ui-ux/05-performance/", "CLSDemo", { role: "button", name: "Lisää kuva", expect: "0.25" }],
+  ["ui-ux/05-performance/", "SkeletonStudio", { role: "button", name: "Spinner", expect: "Spinner: kertoo" }],
+];
+
+test.describe("Jokainen demo näppäimistöllä ja vähennetyllä liikkeellä", () => {
+  test("jokainen demo on testilistalla", () => {
+    const files = fs.readdirSync("src/components/demo").map((f) => f.replace(".tsx", "")).filter((f) => !["kit", "ChapterQuiz", "TimeDial"].includes(f));
+    expect([...DEMO_PAGES, ...OLD_DEMOS].map(([, name]) => name).sort()).toEqual(files.sort());
+  });
+
+  for (const [path, name, action] of [...DEMO_PAGES, ...OLD_DEMOS]) {
+    test(`${name}: /${path}`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto(path);
+      const sel = `[data-attn="demo:${name === "ContextDemo" ? "konteksti" : name}"]`, demo = page.locator(`${sel} >> visible=true`), live = demo.locator("[role=status], [role=log]");
+      await hydrated(page, `${sel} :is(button, input)`);
+      // Kohdistus demon alkuun ja siitä eteenpäin vain sarkaimella
+      const tabTo = async (target: ReturnType<Page["locator"]>) => {
+        await expect(target).toBeVisible();
+        await demo.evaluate((e) => { (e as HTMLElement).tabIndex = -1; (e as HTMLElement).focus({ preventScroll: true }); });
+        for (let i = 0; i < 40; i++) {
+          await page.keyboard.press("Tab");
+          if (await target.evaluate((e) => e === document.activeElement)) return;
+        }
+        throw new Error(`${name}: ohjaimeen ei pääse sarkaimella`);
+      };
+      const text = async () => (await live.allInnerTexts()).join("\n"), before = await text();
+      if (action === "range") { await tabTo(demo.locator("input[type=range]").first()); await page.keyboard.press("ArrowLeft"); await page.keyboard.press("ArrowLeft"); }
+      else if (action === "radio") { await tabTo(demo.locator("input[type=radio]:checked").first()); await page.keyboard.press("ArrowRight"); }
+      else if ("click" in action) { await tabTo(demo.getByRole("button", { name: action.click })); await page.keyboard.press("Enter"); }
+      else {
+        await tabTo(demo.getByRole(action.role, { name: action.name }).first());
+        if (action.type) await page.keyboard.type(action.type);
+        await page.keyboard.press("Enter");
+        if (action.then) { await tabTo(demo.getByRole("button", { name: action.then })); await page.keyboard.press("Enter"); }
+        await expect(demo).toContainText(action.expect);
+      }
+      // Tulos ilmoitetaan myös ruudunlukijalle (WCAG 4.1.3)
+      await expect.poll(text).not.toBe(before);
+      // Mikään ei jää liikkeeseen: ei toistuvia CSS-animaatioita eikä SVG:n <animate>-elementtejä
+      expect(await demo.evaluate((e) => e.querySelectorAll("animate").length + e.getAnimations({ subtree: true }).filter((a) => a.playState === "running" && Number(a.effect?.getComputedTiming().activeDuration) > 100).length)).toBe(0);
+      expect(await overflow(page)).toBeLessThanOrEqual(0);
+    });
+  }
 });
 
 test.describe("Aikakehä ja demot", () => {

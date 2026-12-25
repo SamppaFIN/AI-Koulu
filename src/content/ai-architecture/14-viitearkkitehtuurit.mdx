@@ -7,7 +7,7 @@ part: 4
 tags: ["viitearkkitehtuuri", "RAG", "asiakaspalvelu", "koodausagentti", "tarkistuslista"]
 ---
 
-Viitearkkitehtuuri on tavallinen ratkaisu tavalliseen ongelmaan. Tämän luvun kolme esimerkkiä kootaan aiempien lukujen osista, ja jokaisesta käydään läpi samat kysymykset: mistä osista järjestelmä koostuu, mitkä päätökset ratkaisevat laadun, mikä voi mennä pieleen, miten laatu mitataan ja mistä kustannus syntyy. Tuotenimiä ei listata, koska samat osat löytyvät usealta valmistajalta ja valikoima muuttuu nopeasti.
+Viitearkkitehtuuri on tavallinen ratkaisu tavalliseen ongelmaan. Tämän luvun kolme esimerkkiä kootaan aiempien lukujen osista, ja jokaisesta käydään läpi samat kysymykset: mistä osista järjestelmä koostuu, mitkä päätökset ratkaisevat laadun, mikä voi mennä pieleen, miten laatu mitataan ja mistä kustannus syntyy. Kaikki kolme ovat <TermTooltip term="hybrid-architecture">hybridiarkkitehtuureja</TermTooltip>: ennalta tunnetut vaiheet ja ehdottomat rajat ovat koodissa, ja kielimalli hoitaa kielelliset ja avoimet osat. Tuotenimiä ei listata, koska samat osat löytyvät usealta valmistajalta ja valikoima muuttuu nopeasti.
 
 ## 14.1 Dokumenttihaku (RAG)
 
@@ -19,7 +19,7 @@ Työntekijä kysyy yrityksen ohjeista ja saa vastauksen lähdeviitteineen.
 2. Indeksointi: rakenteen mukainen pilkkominen, palan metatiedot (lähde, päivämäärä, oikeudet), upotus ja BM25-indeksi (luku 5)
 3. Kysely: hybridihaku, suodatus käyttäjän oikeuksilla, uudelleenjärjestys
 4. Vastaus: kehote, jossa on haetut palat ja ohje viitata lähteisiin ja sanoa, jos vastausta ei löydy
-5. Seuranta: haetut palat, vastaus ja käyttäjän palaute kirjataan (luku 12)
+5. Seuranta: haetut palat, vastaus ja käyttäjän palaute kirjataan samaan jälkeen (luku 18)
 
 **Ratkaisevat päätökset**
 
@@ -44,6 +44,7 @@ Asiakas kysyy tilauksestaan chatissa. Agentti hakee tiedot, tekee rajatut toimet
 3. Työkalut: tilauksen haku tunnistetun asiakkaan tunnuksella, palautuspyynnön luonti ja siirto ihmiselle (luvut 4 ja 9)
 4. Keskustelun konteksti: pitkä keskustelu tiivistetään tai vanhat työkalutulokset poistetaan (luku 3)
 5. Pysäytysehdot: askelten, tokenien ja ajan rajat (luku 8)
+6. Seuranta: keskustelun jälki, satunnainen otos arvioijalle ja hälytys, kun ihmiselle siirtyvien osuus muuttuu (luku 18)
 
 **Ratkaisevat päätökset**
 
@@ -69,6 +70,7 @@ Agentti saa issuen, tekee korjauksen erillisessä ympäristössä ja avaa pull r
 3. Projektiohje (`AGENTS.md` tai `CLAUDE.md`), jossa ovat testi-, tyyppitarkistus- ja lint-komennot
 4. Tarkistukset, jotka palauttavat läpi tai hylätty, ja pakotteet (hookit), jotka estävät kielletyt toimet
 5. Pull request ja haaran suojaus: ihminen hyväksyy yhdistämisen
+6. Seuranta: ajon jälki pull requestin liitteenä sekä yhdistettyjen ja hylättyjen pull requestien osuudet (luku 18)
 
 **Ratkaisevat päätökset**
 
@@ -95,7 +97,8 @@ Käy nämä kysymykset läpi ennen toteutusta ja aina, kun järjestelmään lis�
 | 5 | Miten laatu mitataan ennen muutosta ja sen jälkeen? | 11 |
 | 6 | Mitä yksi ratkaistu tehtävä maksaa, ja mitkä ovat askel-, token- ja kustannusrajat? | 2, 8, 12 |
 | 7 | Mitä käyttäjä näkee, kun malli ei vastaa tai vastaus katkeaa? | 4, 13 |
-| 8 | Mitä jokaisesta kutsusta ja työkalukutsusta kirjataan? | 12 |
+| 8 | Mitä jokaisesta kutsusta ja työkalukutsusta kirjataan, ja kuinka kauan se säilytetään? | 12, 18 |
+| 9 | Miten huomaat, että vastausten laatu laski, ja miten palaat edelliseen versioon? | 18 |
 
 <ArchitecturePicker />
 

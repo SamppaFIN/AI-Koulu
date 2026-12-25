@@ -71,13 +71,13 @@ OWASP:n mukaan liiallisella toimivallalla (Excessive Agency) on kolme juurisyyt�
 | Oikeudet | Millä tunnuksella työkalu toimii? | Lukutehtävään lukuoikeus; käyttäjän oma tunnus, ei ylläpitäjän |
 | Itsenäisyys | Mitä agentti saa tehdä kysymättä? | Peruuttamattomat ja ulospäin näkyvät toimet vaativat hyväksynnän |
 
-Ihmisen hyväksyntä toimii vain, jos hyväksyjä näkee, mitä on hyväksymässä. Siksi MCP-spesifikaatio suosittelee syötteiden näyttämistä ennen kutsua ja kutsujen kirjaamista (luku 9.1) <Reference id="mcp-tools" />. Jos hyväksyntäpyyntöjä tulee niin paljon, että niitä hyväksytään lukematta, hyväksyntä ei enää suojaa mitään. Silloin toimintoja kannattaa rajata lisää, jotta jäljelle jäävät pyynnöt ovat harvinaisia ja merkityksellisiä.
+<TermTooltip term="hitl">Ihmisen hyväksyntä</TermTooltip> toimii vain, jos hyväksyjä näkee, mitä on hyväksymässä. Siksi MCP-spesifikaatio suosittelee syötteiden näyttämistä ennen kutsua ja kutsujen kirjaamista (luku 9.1) <Reference id="mcp-tools" />. Jos hyväksyntäpyyntöjä tulee niin paljon, että niitä hyväksytään lukematta, hyväksyntä ei enää suojaa mitään. Silloin toimintoja kannattaa rajata lisää, jotta jäljelle jäävät pyynnöt ovat harvinaisia ja merkityksellisiä.
 
 Sääntö, jolla ei ole poikkeuksia, toteutetaan pakotteena koodissa tai valjaissa eikä kehotteessa (luku 10).
 
 ## 13.5 Virheellinen tieto
 
-Malli voi tuottaa uskottavan mutta väärän väitteen. Riskiä pienennetään rakenteella:
+Malli voi tuottaa uskottavan mutta väärän väitteen eli <TermTooltip term="hallucination">hallusinaation</TermTooltip>. Riskiä pienennetään rakenteella:
 
 - **Lähteet kontekstiin.** Haku (luku 5) antaa mallille tarkistettavan aineiston, ja lähdeviittaus antaa lukijalle mahdollisuuden tarkistaa väite.
 - **Lupa sanoa "en tiedä".** Kehote, joka sallii vastaamatta jättämisen, on parempi kuin kehote, joka vaatii vastauksen aina.
@@ -118,6 +118,18 @@ Tavalliselle chat- tai avustajasovellukselle tärkein on **50 artikla** <Referen
 - Järjestelmä, joka keskustelee suoraan ihmisen kanssa, on suunniteltava niin, että ihminen tietää keskustelevansa tekoälyn kanssa, ellei se ole ilmeistä.
 - Synteettistä ääntä, kuvaa, videota tai tekstiä tuottavan järjestelmän tulosteet on merkittävä konekielisesti tunnistettaviksi keinotekoisesti tuotetuiksi.
 - Syväväärennöksen käyttäjän on kerrottava, että sisältö on keinotekoisesti tuotettu tai muokattu.
+
+### Henkilöstön tekoälylukutaito (4 artikla)
+
+<TermTooltip term="ai-literacy">Tekoälylukutaito</TermTooltip> koskee järjestelmän tarjoajan lisäksi jokaista organisaatiota, joka käyttää tekoälyä työssään. Muutosasetuksen jälkeen niiden on toteutettava toimia, jotka tukevat henkilöstön osaamisen kehittymistä. Tiettyä osaamistasoa ei tarvitse taata kenellekään. Toimissa otetaan huomioon henkilöstön tekninen osaaminen, kokemus ja koulutus, käyttöyhteys sekä ihmiset, joihin järjestelmää käytetään <Reference id="aiact-2026-1744" />.
+
+Artikla ei määrää koulutuksen muotoa. Sen voi jakaa roolin mukaan, esimerkiksi näin:
+
+- **Käyttäjä** tietää, mihin järjestelmä sopii, miksi se voi keksiä asioita (luku 1) ja mitä tietoja siihen ei saa syöttää.
+- **Hyväksyjä** tietää, mitä toimen tiedoista tarkistetaan ja miten toimen voi hylätä.
+- **Kehittäjä** tuntee tämän luvun uhat, evalit (luku 11) ja valvonnan (luku 18).
+
+Kirjaa, kuka on koulutettu, mihin ja milloin.
 
 <Callout type="warning">
   Tämä osio on yleiskatsaus opetuskäyttöön, ei oikeudellinen neuvo. Aikataulu perustuu toisen käden lähteeseen (artificialintelligenceact.eu). Tarkista velvoitteet ja päivämäärät asetustekstistä ennen kuin teet niiden perusteella päätöksiä.

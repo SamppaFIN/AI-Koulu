@@ -246,4 +246,15 @@ export const LINES_EN: Record<string, Line[]> = {
     h('Select the email attack and try two defences in turn. Least privilege breaks the chain earlier than approval, so the register is not even read.', 'Ktesibios'),
     y('In the demo a defence either holds or is missing. In reality approvers get tired and permissions have gaps, so it is worth putting two breakers in the same chain.', 'Heron'),
   ],
+  // Chapter 18: production monitoring
+  'ch:ai-architecture/18-tuotantovalvonta': [
+    k('A common mistake: monitoring is added after a customer has called. By then the log lacks exactly the field you need.'),
+    h('Start with the trace. When every answer has an identifier and its versions, you can add the sample, the grades and the alerts to the same data later.', 'Ktesibios'),
+    y('Monitoring tells you that something changed. Whether the change is bad is decided by a person who knows what the user was trying to do.', 'Heron'),
+  ],
+  'demo:CanaryRelease': [
+    k('Change the canary from five per cent to one. You wait five times longer, but the number of wrong answers hardly falls.'),
+    h('That comes from the formula: before detection there are about 3 / s wrong answers. The canary share cancels out, so raise the share of graded answers instead.', 'Ktesibios'),
+    y('In the demo the grader never makes a mistake. If a real grader notices only half of the errors, detection takes twice as long.', 'Heron'),
+  ],
 };

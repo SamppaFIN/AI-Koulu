@@ -30,7 +30,7 @@ Self-attention (chapter 1) needs the keys *K* and values *V* of all earlier toke
 
 <div class="formula">M_KV = 2 · L · H_kv · d_head · b · T</div>
 
-The factor 2 comes from keys and values. *L* is the number of layers, *H_kv* the number of key–value heads, *d_head* the head dimension, *b* the bytes per number and *T* the number of tokens. In an example model with *L* = 64, *H_kv* = 8, *d_head* = 128 and *b* = 2 (16-bit numbers), one token takes 262,144 bytes. A conversation of a hundred thousand tokens then takes about 26 GB, as the cache of a single user alone.
+The factor 2 comes from keys and values. *L* is the number of layers, *H_kv* the number of key–value heads, *d_head* the head dimension, *b* the bytes per number and *T* the number of tokens. In an example model with *L* = 64, *H_kv* = 8, *d_head* = 128 and *b* = 2 (16-bit numbers), one token takes 262,144 bytes. A conversation of a hundred thousand tokens then takes about 26 GB, as the cache of a single user alone. The weights and the caches of all concurrent conversations share the same <TermTooltip term="gpu" lang="en">GPU memory</TermTooltip>, so its size limits how many users the server can serve at once.
 
 <KvCacheCalculator lang="en" />
 
@@ -69,6 +69,8 @@ The method benefits from decoding being memory-bound (12.1): since the weights h
 | Maintenance | The provider | Your own: updates, monitoring, scaling, failures |
 | Models | Closed models too | Only open weights (chapter 2) |
 
+<TermTooltip term="autoscaling" lang="en">Autoscaling</TermTooltip> adds and removes server instances according to load. On a language model server a new instance first has to load the weights into GPU memory. This <TermTooltip term="cold-start" lang="en">cold start</TermTooltip> slows the first requests. If the delay is not acceptable, at least one instance is kept running, and it costs money even when idle.
+
 On your own server the price per token depends on utilisation. If the GPU-hour price is *h*, there are *G* GPUs, the server's throughput at full load is *R* tokens per second and the average utilisation is *u* (0–1), the price per million tokens is:
 
 <div class="formula">c = h · G · 10⁶ / (3600 · R · u)</div>
@@ -87,12 +89,7 @@ Three details affect sizing <Reference id="anthropic-rate-limits" lang="en" />:
 
 ## 12.8 Monitoring
 
-For every model call, log at least the model, the input, output and cache tokens (`usage`), TTFT, the total time, the stop reason (`stop_reason`) and any error code. From these you get:
-
-- **the cost** per call, user and feature (chapter 2)
-- **the latency distribution**: track the median and high percentiles such as p95, because an average hides slow calls
-- **the cache hit rate**, which tells whether the prefix hits (chapter 3)
-- **quality signals**, such as the share of truncated responses (`max_tokens`) and refusals
+For every model call, log at least the model, the input, output and cache tokens (`usage`), TTFT, the total time, the stop reason (`stop_reason`) and any error code. Chapter 18 covers which metrics are calculated from these, how the quality of answers is monitored and what to alert on.
 
 A fallback model helps when the service is overloaded, but it is not free. The cache is model-specific (chapter 2), and a prompt may behave differently on another model. Run the same eval (chapter 11) on the fallback model too before relying on it.
 

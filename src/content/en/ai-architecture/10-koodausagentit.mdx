@@ -62,7 +62,7 @@ The Claude Code documentation divides instructions into two kinds <Reference id=
 
 Most rules belong in guidance, because they have exceptions and the model sees the situation better than a rule written in advance. Enforcement is for a rule with no exceptions at all, such as "never read the .env file". If a line in the instruction file is forgotten again and again even when you emphasise it, it probably belongs in enforcement <Reference id="claude-code-best-practices" lang="en" />.
 
-A **hook** is a handler, most often a shell command, that runs automatically at a certain point in the agent's life cycle, for example before a tool call (`PreToolUse`) or after it (`PostToolUse`). The harness gives the hook the event's details in JSON. If a `PreToolUse` hook ends with exit code 2, the tool call is blocked, and the message on standard error is passed to the model <Reference id="claude-code-hooks" lang="en" />:
+A <TermTooltip term="hook" lang="en">**hook**</TermTooltip> is a handler, most often a shell command, that runs automatically at a certain point in the agent's life cycle, for example before a tool call (`PreToolUse`) or after it (`PostToolUse`). The harness gives the hook the event's details in JSON. If a `PreToolUse` hook ends with exit code 2, the tool call is blocked, and the message on standard error is passed to the model <Reference id="claude-code-hooks" lang="en" />:
 
 ```bash
 #!/bin/bash
@@ -80,7 +80,7 @@ exit 0
 
 A coding agent can run any command that you could run. Its actions are therefore restricted in three ways.
 
-The **permission mode** decides what the agent may do without asking. As of 12/2026 Claude Code has six modes <Reference id="claude-code-permission-modes" lang="en" />:
+The <TermTooltip term="permission-mode" lang="en">**permission mode**</TermTooltip> decides what the agent may do without asking. As of 12/2026 Claude Code has six modes <Reference id="claude-code-permission-modes" lang="en" />:
 
 | Mode | Behaviour |
 |---|---|
@@ -119,7 +119,7 @@ When a check exists, the agent can close the loop itself: it makes a change, run
 
 ## 10.7 How coding agents are measured: SWE-bench
 
-**SWE-bench** consists of 2,294 software tasks collected from real GitHub issues in 12 popular Python repos. The model gets the code base and the issue description and has to edit the code so that the issue is resolved <Reference id="jimenez2023" lang="en" />. The solution is evaluated by running tests:
+<TermTooltip term="swe-bench" lang="en">**SWE-bench**</TermTooltip> consists of 2,294 software tasks collected from real GitHub issues in 12 popular Python repos. The model gets the code base and the issue description and has to edit the code so that the issue is resolved <Reference id="jimenez2023" lang="en" />. The solution is evaluated by running tests:
 
 - **FAIL_TO_PASS**: tests that fail before the human-written fix and pass after it. They verify that the issue was resolved.
 - **PASS_TO_PASS**: tests that already passed before the fix. They verify that nothing else broke.

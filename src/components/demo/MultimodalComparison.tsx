@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { reduced } from "../../scripts/util";
 
 /**
  * Multimodaalinen vertailu: havainnollistaa miten AI käsittelee
@@ -121,6 +122,7 @@ export default function MultimodalComparison({ lang = "fi" }: { lang?: "fi" | "e
         ))}
       </div>
 
+      <div role="status">
       {analyzing && (
         <div style={{ textAlign: "center", padding: "2rem", color: "var(--color-text-muted)" }}>
           <p style={{ fontSize: "1.5rem", margin: "0 0 0.5rem 0" }}>⏳</p>
@@ -155,12 +157,15 @@ export default function MultimodalComparison({ lang = "fi" }: { lang?: "fi" | "e
                   fill={`oklch(0.6 0.22 25 / ${point.intensity * 0.4})`}
                   opacity={0.6 + point.intensity * 0.4}
                 >
-                  <animate
-                    attributeName="r"
-                    values={`${8 * point.intensity};${14 * point.intensity};${8 * point.intensity}`}
-                    dur="2s"
-                    repeatCount="indefinite"
-                  />
+                  {/* SVG-animaatio ei tottele site.css:n prefers-reduced-motion-sääntöä, joten se jätetään pois */}
+                  {!reduced() && (
+                    <animate
+                      attributeName="r"
+                      values={`${8 * point.intensity};${14 * point.intensity};${8 * point.intensity}`}
+                      dur="2s"
+                      repeatCount="indefinite"
+                    />
+                  )}
                 </circle>
               ))}
             </svg>
@@ -211,6 +216,7 @@ export default function MultimodalComparison({ lang = "fi" }: { lang?: "fi" | "e
           </div>
         </div>
       )}
+      </div>
 
       <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", marginTop: "0.75rem" }}>
         {en ? <>Click an image to simulate the AI's multimodal analysis. The attention map shows which areas the model "looks" at.</>

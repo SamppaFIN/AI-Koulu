@@ -253,4 +253,16 @@ export const LINES: Record<string, Line[]> = {
     h('Valitse sähköpostihyökkäys ja kokeile kahta suojaa vuorotellen. Vähimmät oikeudet katkaisevat ketjun aiemmin kuin hyväksyntä, joten rekisteriä ei edes lueta.', 'Ktesibios'),
     y('Demossa suoja joko pitää tai puuttuu. Todellisuudessa hyväksyjä väsyy ja oikeuksiin jää aukkoja, joten samaan ketjuun kannattaa laittaa kaksi katkaisijaa.', 'Heron'),
   ],
+
+  // Luku 18: tuotantovalvonta
+  'ch:ai-architecture/18-tuotantovalvonta': [
+    k('Tavallinen virhe: valvonta lisätään sen jälkeen, kun asiakas on soittanut. Silloin lokista puuttuu juuri se kenttä, jota tarvitset.'),
+    h('Aloita jäljestä. Kun jokaisella vastauksella on tunniste ja versiot, otoksen, arvosanat ja hälytykset voi lisätä myöhemmin samaan dataan.', 'Ktesibios'),
+    y('Valvonta kertoo, että jokin muuttui. Sen, onko muutos huono, päättää ihminen, joka tietää, mitä käyttäjä yritti saada aikaan.', 'Heron'),
+  ],
+  'demo:CanaryRelease': [
+    k('Vaihda kanari viidestä prosentista yhteen. Odotat viisi kertaa kauemmin, mutta väärien vastausten määrä ei juuri laske.'),
+    h('Se johtuu kaavasta: ennen havaintoa vääriä vastauksia tulee noin 3 / s. Kanarin osuus supistuu pois, joten nosta mieluummin arvioitavien osuutta.', 'Ktesibios'),
+    y('Demossa arvioija ei erehdy koskaan. Jos oikea arvioija huomaa vain puolet virheistä, havaintoon menee kaksi kertaa niin kauan.', 'Heron'),
+  ],
 };

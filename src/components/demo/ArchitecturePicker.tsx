@@ -33,7 +33,7 @@ export default function ArchitecturePicker({ lang = "fi" }: { lang?: Lang }) {
     on.data && { name: L.rag, ch: "5, 14.1" },
     on.act && { name: L.tools, ch: "9, 13.4" },
     on.irrev && { name: L.hitl, ch: "13.4" },
-    (on.act || kind === "agent") && { name: L.log, ch: "12.8" },
+    (on.act || kind === "agent") && { name: L.log, ch: "18.3" },
     on.untrusted && { name: L.data, ch: "13.1" },
     { name: L.eval, ch: "11" },
   ].filter(Boolean) as { name: string; ch: string }[];

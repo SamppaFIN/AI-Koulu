@@ -100,7 +100,7 @@ The first two both change the history, so after them the cache hits only the pre
 
 ## 3.4 Designing the context
 
-Design the context like a data structure: what goes in, in what order and when something is removed <Reference id="gulli2025" lang="en" />. A checklist:
+<TermTooltip term="context-engineering" lang="en">Context engineering</TermTooltip> means designing what ends up in the model's context on each call. Design the context like a data structure: what goes in, in what order and when something is removed <Reference id="gulli2025" lang="en" />. A checklist:
 
 1. **Stable content first:** the system prompt, tool descriptions and long reference documents.
 2. **Changing content last:** timestamps, user-specific data and the question.

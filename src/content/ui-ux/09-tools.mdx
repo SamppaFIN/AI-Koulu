@@ -30,7 +30,7 @@ Tämä sivusto määrittelee värit OKLCH-muuttujina yhdessä tyylitiedostossa, 
 
 ## 9.3 Komponentit eristyksissä
 
-Komponentti kehitetään ja testataan erillään sovelluksesta, jotta sen jokainen tila on nähtävissä: tyhjä, lataus, virhe, pitkä teksti ja kapea näkymä. Komponenttityöpaja (esimerkiksi Storybook) näyttää tilat rinnakkain, ja kuvavertailutesti havaitsee tahattomat ulkoasumuutokset. Tärkeintä on, että tilat on lueteltu: virhetila, jota kukaan ei ole nähnyt, on usein rikki.
+Komponentti kehitetään ja testataan erillään sovelluksesta, jotta sen jokainen tila on nähtävissä: tyhjä, lataus, virhe, pitkä teksti ja kapea näkymä. Komponenttityöpaja (esimerkiksi Storybook) näyttää tilat rinnakkain, ja <TermTooltip term="visual-regression">kuvavertailutesti</TermTooltip> havaitsee tahattomat ulkoasumuutokset. Selaimen piirtojälki vaihtelee käyttöjärjestelmän, version ja laitteiston mukaan, joten vertailukuvat otetaan samassa ympäristössä kuin testi ajetaan <Reference id="playwright-snapshots" />. Tärkeintä on, että tilat on lueteltu: virhetila, jota kukaan ei ole nähnyt, on usein rikki.
 
 ## 9.4 Automaattinen testaus
 

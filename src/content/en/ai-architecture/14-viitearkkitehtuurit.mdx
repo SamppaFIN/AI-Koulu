@@ -7,7 +7,7 @@ part: 4
 tags: ["reference architecture", "RAG", "customer service", "coding agent", "checklist"]
 ---
 
-A reference architecture is a common solution to a common problem. The three examples in this chapter are assembled from the parts of earlier chapters, and for each the same questions are answered: which parts the system consists of, which decisions determine the quality, what can go wrong, how quality is measured and where the cost comes from. Product names are not listed, because the same parts are available from several vendors and the range changes quickly.
+A reference architecture is a common solution to a common problem. The three examples in this chapter are assembled from the parts of earlier chapters, and for each the same questions are answered: which parts the system consists of, which decisions determine the quality, what can go wrong, how quality is measured and where the cost comes from. All three are <TermTooltip term="hybrid-architecture" lang="en">hybrid architectures</TermTooltip>: steps known in advance and absolute limits are in code, and a language model handles the linguistic and open parts. Product names are not listed, because the same parts are available from several vendors and the range changes quickly.
 
 ## 14.1 Document search (RAG)
 
@@ -19,7 +19,7 @@ An employee asks about the company's guidelines and gets an answer with source c
 2. Indexing: structure-aware chunking, chunk metadata (source, date, permissions), embedding and a BM25 index (chapter 5)
 3. Query: hybrid search, filtering by the user's permissions, reranking
 4. Answer: a prompt with the retrieved chunks and an instruction to cite sources and say if the answer is not found
-5. Monitoring: the retrieved chunks, the answer and the user's feedback are logged (chapter 12)
+5. Monitoring: the retrieved chunks, the answer and the user's feedback are logged in the same trace (chapter 18)
 
 **Decisive decisions**
 
@@ -44,6 +44,7 @@ A customer asks about their order in a chat. The agent fetches the details, carr
 3. Tools: fetching an order with the authenticated customer's identity, creating a return request and handing over to a human (chapters 4 and 9)
 4. Conversation context: a long conversation is compacted or old tool results are removed (chapter 3)
 5. Stop conditions: limits on steps, tokens and time (chapter 8)
+6. Monitoring: a trace of the conversation, a random sample for the grader and an alert when the share handed over to a human changes (chapter 18)
 
 **Decisive decisions**
 
@@ -69,6 +70,7 @@ The agent receives an issue, makes a fix in a separate environment and opens a p
 3. A project instruction file (`AGENTS.md` or `CLAUDE.md`) with the test, type-check and lint commands
 4. Checks that return pass or fail, and enforcements (hooks) that block forbidden actions
 5. A pull request and branch protection: a human approves the merge
+6. Monitoring: the trace of the run attached to the pull request, and the shares of merged and rejected pull requests (chapter 18)
 
 **Decisive decisions**
 
@@ -95,7 +97,8 @@ Go through these questions before implementation and whenever a tool or data sou
 | 5 | How is quality measured before and after a change? | 11 |
 | 6 | What does one solved task cost, and what are the step, token and cost limits? | 2, 8, 12 |
 | 7 | What does the user see when the model does not respond or the response is cut off? | 4, 13 |
-| 8 | What is logged for every call and tool call? | 12 |
+| 8 | What is logged for every call and tool call, and how long is it kept? | 12, 18 |
+| 9 | How do you notice that the quality of answers fell, and how do you go back to the previous version? | 18 |
 
 <ArchitecturePicker lang="en" />
 

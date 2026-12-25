@@ -62,7 +62,7 @@ Claude Coden dokumentaatio jakaa ohjeet kahteen lajiin <Reference id="claude-cod
 
 Valtaosa säännöistä kuuluu ohjeisiin, koska niillä on poikkeuksia ja malli näkee tilanteen paremmin kuin etukäteen kirjoitettu sääntö. Pakote on sääntöä varten, jolla ei ole yhtään poikkeusta, kuten "älä koskaan lue .env-tiedostoa". Jos ohjetiedoston rivi unohtuu yhä uudelleen, vaikka sitä korostaa, se kuuluu luultavasti pakotteeksi <Reference id="claude-code-best-practices" />.
 
-**Hook** on käsittelijä, tavallisimmin komentotulkin komento, joka ajetaan automaattisesti tietyssä kohdassa agentin elinkaarta, esimerkiksi ennen työkalukutsua (`PreToolUse`) tai sen jälkeen (`PostToolUse`). Valjaat antavat hookille tapahtuman tiedot JSON-muodossa. Jos `PreToolUse`-hook päättyy paluukoodiin 2, työkalukutsu estetään, ja virhetulosteen viesti välitetään mallille <Reference id="claude-code-hooks" />:
+<TermTooltip term="hook">**Hook**</TermTooltip> on käsittelijä, tavallisimmin komentotulkin komento, joka ajetaan automaattisesti tietyssä kohdassa agentin elinkaarta, esimerkiksi ennen työkalukutsua (`PreToolUse`) tai sen jälkeen (`PostToolUse`). Valjaat antavat hookille tapahtuman tiedot JSON-muodossa. Jos `PreToolUse`-hook päättyy paluukoodiin 2, työkalukutsu estetään, ja virhetulosteen viesti välitetään mallille <Reference id="claude-code-hooks" />:
 
 ```bash
 #!/bin/bash
@@ -80,7 +80,7 @@ exit 0
 
 Koodausagentti voi ajaa minkä tahansa komennon, jonka sinäkin voisit ajaa. Siksi sen toimia rajataan kolmella tavalla.
 
-**Lupatila** määrää, mitä agentti saa tehdä kysymättä. Tilanteessa 12/2026 Claude Codessa on kuusi tilaa <Reference id="claude-code-permission-modes" />:
+<TermTooltip term="permission-mode">**Lupatila**</TermTooltip> määrää, mitä agentti saa tehdä kysymättä. Tilanteessa 12/2026 Claude Codessa on kuusi tilaa <Reference id="claude-code-permission-modes" />:
 
 | Tila | Toiminta |
 |---|---|
@@ -119,7 +119,7 @@ Kun tarkistus on olemassa, agentti voi sulkea silmukan itse: se tekee muutoksen,
 
 ## 10.7 Miten koodausagentteja mitataan: SWE-bench
 
-**SWE-bench** koostuu 2 294 ohjelmistotehtävästä, jotka on koottu oikeista GitHub-issueista 12 suositussa Python-repossa. Malli saa koodikannan ja issuen kuvauksen, ja sen pitää muokata koodia niin, että issue ratkeaa <Reference id="jimenez2023" />. Ratkaisu arvioidaan ajamalla testit:
+<TermTooltip term="swe-bench">**SWE-bench**</TermTooltip> koostuu 2 294 ohjelmistotehtävästä, jotka on koottu oikeista GitHub-issueista 12 suositussa Python-repossa. Malli saa koodikannan ja issuen kuvauksen, ja sen pitää muokata koodia niin, että issue ratkeaa <Reference id="jimenez2023" />. Ratkaisu arvioidaan ajamalla testit:
 
 - **FAIL_TO_PASS**: testit, jotka epäonnistuvat ennen ihmisen kirjoittamaa korjausta ja menevät läpi sen jälkeen. Ne todentavat, että issue ratkesi.
 - **PASS_TO_PASS**: testit, jotka menivät läpi jo ennen korjausta. Ne todentavat, ettei mikään muu hajonnut.

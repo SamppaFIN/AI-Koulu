@@ -21,7 +21,7 @@ When an SSG or SSR page has an interactive component, the browser loads the comp
 
 ## 6.2 Islands architecture
 
-In **islands architecture** most of the page is rendered as static HTML, and JavaScript is loaded only for the interactive "islands". The term "component island" was coined by Etsy's frontend architect Katie Sylor-Miller in 2019, and Preact's creator Jason Miller described the pattern more broadly in 2020 <Reference id="astro-islands" lang="en" />.
+In **islands architecture** most of the page is rendered as static HTML, and JavaScript is loaded only for the interactive "islands". This requires <TermTooltip term="code-splitting" lang="en">code splitting</TermTooltip>: the code of each island is its own file, loaded only when the island is needed. The term "component island" was coined by Etsy's frontend architect Katie Sylor-Miller in 2019, and Preact's creator Jason Miller described the pattern more broadly in 2020 <Reference id="astro-islands" lang="en" />.
 
 This site is built with Astro, which by default renders every component as HTML and CSS without JavaScript. A component becomes interactive only with a `client:*` directive <Reference id="astro-islands" lang="en" />:
 

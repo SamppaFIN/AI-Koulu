@@ -30,7 +30,7 @@ This site defines its colours as OKLCH variables in one stylesheet, and the cont
 
 ## 9.3 Components in isolation
 
-A component is developed and tested apart from the application so that every state is visible: empty, loading, error, long text and a narrow view. A component workshop (for example Storybook) shows the states side by side, and a visual comparison test detects unintended changes to the look. Most important is that the states are listed: an error state nobody has seen is often broken.
+A component is developed and tested apart from the application so that every state is visible: empty, loading, error, long text and a narrow view. A component workshop (for example Storybook) shows the states side by side, and a <TermTooltip term="visual-regression" lang="en">visual regression test</TermTooltip> detects unintended changes to the look. Browser rendering varies with the operating system, version and hardware, so the reference images are taken in the same environment in which the test runs <Reference id="playwright-snapshots" lang="en" />. Most important is that the states are listed: an error state nobody has seen is often broken.
 
 ## 9.4 Automated testing
 

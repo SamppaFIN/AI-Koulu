@@ -21,7 +21,7 @@ Kun SSG- tai SSR-sivulla on vuorovaikutteinen komponentti, selain lataa komponen
 
 ## 6.2 Saarekearkkitehtuuri
 
-**Saarekearkkitehtuurissa** valtaosa sivusta renderöidään staattiseksi HTML:ksi, ja JavaScriptiä ladataan vain vuorovaikutteisille "saarekkeille". Termin "component island" otti käyttöön Etsyn frontend-arkkitehti Katie Sylor-Miller vuonna 2019, ja Preactin tekijä Jason Miller kuvasi mallin laajemmin vuonna 2020 <Reference id="astro-islands" />.
+**Saarekearkkitehtuurissa** valtaosa sivusta renderöidään staattiseksi HTML:ksi, ja JavaScriptiä ladataan vain vuorovaikutteisille "saarekkeille". Se edellyttää <TermTooltip term="code-splitting">koodin pilkkomista</TermTooltip> (code splitting): jokaisen saarekkeen koodi on oma tiedostonsa, joka ladataan vasta, kun saareketta tarvitaan. Termin "component island" otti käyttöön Etsyn frontend-arkkitehti Katie Sylor-Miller vuonna 2019, ja Preactin tekijä Jason Miller kuvasi mallin laajemmin vuonna 2020 <Reference id="astro-islands" />.
 
 Tämä sivusto on rakennettu Astrolla, joka renderöi jokaisen komponentin oletuksena HTML:ksi ja CSS:ksi ilman JavaScriptiä. Komponentista tulee vuorovaikutteinen vasta `client:*`-direktiivillä <Reference id="astro-islands" />:
 

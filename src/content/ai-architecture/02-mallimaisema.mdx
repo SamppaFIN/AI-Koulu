@@ -96,7 +96,7 @@ Jos 2 500 syötetokenista on jokaisella kutsulla sama etuliite ja se luetaan vä
 2. **Aloita kyvykkäästä mallista**, jotta tiedät, mikä laatu on saavutettavissa.
 3. **Kokeile halvempaa mallia tai matalampaa effort-tasoa** samalla evalilla. Valitse halvin vaihtoehto, joka täyttää vaatimuksen.
 4. **Laske kustannus ratkaistua tehtävää kohden** äläkä kutsua kohden: halpa malli, joka tarvitsee useamman yrityksen, ei välttämättä ole halvempi.
-5. **Pidä mallin vaihto helppona.** Kapseloi mallikutsut omaan kerrokseensa, koska hinnat ja mallit vaihtuvat.
+5. **Pidä mallin vaihto helppona.** Kapseloi mallikutsut omaan kerrokseensa, koska hinnat ja mallit vaihtuvat. Jos valmistajakohtaiset kutsut ovat hajallaan koodissa, syntyy <TermTooltip term="vendor-lockin">toimittajariippuvuus</TermTooltip>, ja vaihto vaatii muutoksen jokaiseen niistä.
 
 Välimuisti on mallikohtainen. Jos järjestelmä vaihtaa mallia kesken keskustelun, välimuistin hyöty menetetään <Reference id="anthropic-caching" />.
 

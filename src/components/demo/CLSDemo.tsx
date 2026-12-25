@@ -142,7 +142,7 @@ export default function CLSDemo({ lang = "fi" }: { lang?: "fi" | "en" }) {
           {en ? "Reset" : "Nollaa"}
         </button>
         <div style={{ marginLeft: "auto", textAlign: "right" }}>
-          <p style={{ margin: 0, fontWeight: 700, color: isAnimating ? "var(--color-error)" : "var(--color-text-muted)" }}>
+          <p role="status" style={{ margin: 0, fontWeight: 700, color: isAnimating ? "var(--color-error)" : "var(--color-text-muted)" }}>
             {en ? "CLS score" : "CLS-pisteet"}: {(shiftCount * 0.25).toFixed(2)}
           </p>
           <p style={{ margin: 0, fontSize: "0.75rem", color: "var(--color-text-muted)" }}>

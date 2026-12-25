@@ -40,7 +40,7 @@ Amershi ym. kokosivat 18 ohjetta tekoälyä sisältäville käyttöliittymille j
 
 ## 7.3 Generatiivinen käyttöliittymä
 
-Generatiivisessa käyttöliittymässä malli tuottaa vastauksena käyttöliittymän eikä pelkkää tekstiä: taulukon, lomakkeen, kaavion tai kokonaisen vuorovaikutteisen näkymän. Tapoja on kaksi:
+<TermTooltip term="generative-ui">Generatiivisessa käyttöliittymässä</TermTooltip> malli tuottaa vastauksena käyttöliittymän eikä pelkkää tekstiä: taulukon, lomakkeen, kaavion tai kokonaisen vuorovaikutteisen näkymän. Tapoja on kaksi:
 
 1. **Malli valitsee valmiista komponenteista.** Malli palauttaa rakenteisena tulosteena (luku 4 AI-osiossa) esimerkiksi `{ "komponentti": "taulukko", "rivit": […] }`, ja sovellus renderöi oman, testatun komponenttinsa. Ulkoasu ja saavutettavuus ovat sovelluksen hallinnassa.
 2. **Malli kirjoittaa käyttöliittymän koodin.** Malli tuottaa HTML:n ja JavaScriptin, jotka ajetaan eristettynä. MCP Apps -laajennuksessa palvelin tarjoaa käyttöliittymän `ui://`-resurssina, isäntä näyttää sen eristetyssä iframessa, ja ne viestivät JSON-RPC:llä `postMessage`-kanavan kautta <Reference id="mcp-apps" />.

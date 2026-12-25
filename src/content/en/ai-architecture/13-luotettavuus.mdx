@@ -71,13 +71,13 @@ According to OWASP, Excessive Agency has three root causes: the agent has too mu
 | Permissions | With which credentials does the tool act? | Read access for a read task; the user's own credentials, not an administrator's |
 | Autonomy | What may the agent do without asking? | Irreversible and externally visible actions need approval |
 
-Human approval works only if the approver sees what they are approving. That is why the MCP specification recommends displaying the inputs before a call and logging the calls (chapter 9.1) <Reference id="mcp-tools" lang="en" />. If there are so many approval requests that they are approved without reading, approval no longer protects anything. Then restrict the actions further so that the remaining requests are rare and meaningful.
+<TermTooltip term="hitl" lang="en">Human approval</TermTooltip> works only if the approver sees what they are approving. That is why the MCP specification recommends displaying the inputs before a call and logging the calls (chapter 9.1) <Reference id="mcp-tools" lang="en" />. If there are so many approval requests that they are approved without reading, approval no longer protects anything. Then restrict the actions further so that the remaining requests are rare and meaningful.
 
 A rule with no exceptions is implemented as enforcement in code or in the harness, not in the prompt (chapter 10).
 
 ## 13.5 Misinformation
 
-A model can produce a plausible but false claim. The risk is reduced with structure:
+A model can produce a plausible but false claim, a <TermTooltip term="hallucination" lang="en">hallucination</TermTooltip>. The risk is reduced with structure:
 
 - **Sources in the context.** Retrieval (chapter 5) gives the model checkable material, and a citation lets the reader check the claim.
 - **Permission to say "I don't know".** A prompt that allows not answering is better than one that always demands an answer.
@@ -118,6 +118,18 @@ For an ordinary chat or assistant application the most important part is **Artic
 - A system that interacts directly with people must be designed so that people know they are interacting with an AI, unless it is obvious.
 - The outputs of a system that produces synthetic audio, images, video or text must be marked in a machine-readable way as artificially generated.
 - A deployer of a deepfake must disclose that the content has been artificially generated or manipulated.
+
+### AI literacy of staff (Article 4)
+
+<TermTooltip term="ai-literacy" lang="en">AI literacy</TermTooltip> concerns not only the provider of a system but every organisation that uses AI in its work. After the amending regulation they have to take measures that support the development of their staff's skills. They do not have to guarantee a specific level for any individual. The measures take into account the staff's technical knowledge, experience and training, the context of use and the people on whom the system is used <Reference id="aiact-2026-1744" lang="en" />.
+
+The article does not prescribe the form of the training. It can be divided by role, for example like this:
+
+- **A user** knows what the system is suited for, why it can make things up (chapter 1) and what information must not be entered into it.
+- **An approver** knows what to check in the details of an action and how to reject it.
+- **A developer** knows the threats in this chapter, evals (chapter 11) and monitoring (chapter 18).
+
+Record who has been trained, in what and when.
 
 <Callout type="warning" lang="en">
   This section is an overview for teaching, not legal advice. The timeline is based on a secondary source (artificialintelligenceact.eu). Check the obligations and dates in the regulation text before you make decisions based on them.

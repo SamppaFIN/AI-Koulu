@@ -84,7 +84,7 @@ When the setting is on, remove especially large transitions, parallax and automa
 
 ## 2.5 Effects and their risks
 
-- **Translucent surface** (`backdrop-filter: blur()`): text contrast depends on whatever happens to be beneath the surface, so it can fall below the requirement in part of the view. Add a sufficiently opaque background colour to the surface and check the contrast at the worst point.
+- <TermTooltip term="glassmorphism" lang="en">**Translucent surface**</TermTooltip> (`backdrop-filter: blur()`): text contrast depends on whatever happens to be beneath the surface, so it can fall below the requirement in part of the view. Add a sufficiently opaque background colour to the surface and check the contrast at the worst point.
 - **Embossed surfaces** (neumorphism): a button stands out from the background only by its shadow, so the 3:1 contrast requirement for components (1.4.11) is easily missed.
 - **Colour as the only cue:** WCAG 1.4.1 (A) forbids conveying information by colour alone. An invalid field also needs text or an icon.
 

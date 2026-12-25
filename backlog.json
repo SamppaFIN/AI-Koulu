@@ -1,9 +1,9 @@
 {
   "_meta": {
     "schema_version": "1.2",
-    "generated_at": "2026-12-23T10:05:03Z",
-    "generated_by": "Väinämöinen, faktantarkistuksen korjaukset",
-    "git_commit": "c78ed1b",
+    "generated_at": "2026-12-25T18:47:00Z",
+    "generated_by": "Väinämöinen, tarinat 013, 014 ja 032 katselmoitavaksi",
+    "git_commit": "1eb95d1",
     "git_branch": "claude/youthful-wright-pf4toy",
     "language": "fi",
     "priority_scale": {
@@ -12,7 +12,7 @@
       "P3": "Voi odottaa; ei vaikuta lukijaan"
     },
     "progress_rule": "Epicin progress on sen tarinoiden progress-arvojen keskiarvo. Tarina on done vasta, kun Infinite on hyväksynyt sen testitiketin.",
-    "generated": "2026-12-23"
+    "generated": "2026-12-25"
   },
   "project": {
     "name": "AI-Koulu",
@@ -83,7 +83,8 @@
         "STORY-020",
         "STORY-022",
         "STORY-029",
-        "STORY-031"
+        "STORY-031",
+        "STORY-032"
       ],
       "progress": 100
     },
@@ -111,7 +112,7 @@
         "STORY-014",
         "STORY-021"
       ],
-      "progress": 90
+      "progress": 100
     },
     {
       "id": "EPIC-005",
@@ -454,13 +455,13 @@
       "depends_on": [
         "STORY-005"
       ],
-      "status": "in_progress",
+      "status": "review",
       "acceptance_criteria": [
         "Demoissa ei ole vanhentuneita mallinimiä tai lukuja ilman historiamerkintää",
         "Jokainen demo toimii näppäimistöllä, 390 px:n leveydellä ja prefers-reduced-motion-tilassa",
         "Muutetut ja uudet demot vastaavat hyväksyttyä sisältösuunnitelmaa"
       ],
-      "progress": 80,
+      "progress": 100,
       "linked": {
         "plan": null,
         "implementation": null,
@@ -484,13 +485,13 @@
         "STORY-010",
         "STORY-011"
       ],
-      "status": "in_progress",
+      "status": "review",
       "acceptance_criteria": [
         "Jokaisella luvulla on visa, jossa on vähintään 3 kysymystä",
         "Sanaston mallitermit vastaavat lukuja, ja vanhentuneet termit on poistettu tai merkitty historiaksi",
         "Viite- ja datatestit (STORY-004) menevät läpi"
       ],
-      "progress": 80,
+      "progress": 100,
       "linked": {
         "plan": null,
         "implementation": null,
@@ -856,7 +857,7 @@
       "depends_on": [
         "STORY-009"
       ],
-      "status": "review",
+      "status": "done",
       "acceptance_criteria": [
         "Jokaisesta riskistä LLM01–LLM10 (2026) on arkinen vertaus, joka nimeää vastaavuudet, sekä mekanismi ja suojauskeinot lähteineen",
         "Vuoden 2026 ja 2025 listojen ero on kerrottu, ja luvun 13.2 taulukko on samassa versiossa",
@@ -882,7 +883,7 @@
         "STORY-018",
         "STORY-019"
       ],
-      "status": "review",
+      "status": "done",
       "acceptance_criteria": [
         "Jokaisessa luvussa jokaisella neuvonantajalla on 3–5 omaa kommenttia suomeksi ja englanniksi",
         "Hahmon klikkaus tai napautus näyttää sen seuraavan kommentin, ja viimeisen jälkeen tulee ensimmäinen",
@@ -908,13 +909,41 @@
         "STORY-006",
         "STORY-010"
       ],
-      "status": "review",
+      "status": "done",
       "acceptance_criteria": [
         "Luvun 2 mallit, tunnisteet, hinnat ja välimuistista luvun hinnat vastaavat valmistajien hinnastoja 12/2026",
         "Kustannuslaskuri ja luvun 2.4 esimerkki käyttävät mallin omaa välimuistista luvun hintaa, ja testi tarkistaa tuloksen",
         "Luvut 3, 4, 7, 10, 13, 15 ja 16 sekä UI/UX-luku 4 on korjattu lähteiden mukaan, ja jokaisella uudella väitteellä on lähde",
         "references.jsonin siirtyneet ja poistuneet osoitteet on päivitetty, ja käyttämättömät lähteet poistettu",
         "Muutokset ovat samat suomeksi ja englanniksi"
+      ],
+      "progress": 100,
+      "linked": {
+        "plan": null,
+        "implementation": null,
+        "testing": null
+      }
+    },
+    {
+      "id": "STORY-032",
+      "epic": "EPIC-002",
+      "title": "Tuotantovalvonta, eval julkaisuporttina, koulutusdata ja tekoälylukutaito",
+      "type": "story",
+      "priority": "P1",
+      "narrative": "Insinööriopiskelijana haluan tietää, miten kielimallisovelluksen laatua valvotaan julkaisun jälkeen ja miten mallin ja henkilöstön koulutus liittyvät siihen, jotta osaan pitää järjestelmän kunnossa enkä vain rakentaa sitä.",
+      "effort": "L",
+      "depends_on": [
+        "STORY-031"
+      ],
+      "status": "review",
+      "acceptance_criteria": [
+        "Uusi luku 18 Tuotantovalvonta: mittarit, jälki, laadun otos, virheestä eval-tehtäväksi, kanarijulkaisu, hälytykset ja lokien tietosuoja, suomeksi ja englanniksi",
+        "Demo CanaryRelease laskee luvun 18.6 esimerkin, toimii näppäimistöllä ja 390 px:n leveydellä, ja kaava testataan luvun esimerkeillä",
+        "Luku 11: eval julkaisuporttina (11.8) ja hyökkäystestaus (11.9)",
+        "Luku 6: koulutusdata ja ylisovittaminen (6.5), ja lähteetön väite esimerkkien määrästä on korvattu lähteellä; luku 1.4: mallin koko ja aineiston määrä",
+        "Luku 13.7: tekoälysäädöksen 4 artikla muutosasetuksen (EU) 2026/1744 mukaan, lähteenä asetusteksti",
+        "Luvun 14 arkkitehtuureissa ja tarkistuslistassa on seuranta, ja luvut 12 ja 15 viittaavat lukuun 18",
+        "Uudet termit ovat sanastossa ja CLAUDE.md:n termilistassa, ja jokaisella uudella väitteellä on lähde"
       ],
       "progress": 100,
       "linked": {

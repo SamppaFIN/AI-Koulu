@@ -7,6 +7,7 @@ import { chapters, demosOf, english, refsOf, type Chapter, type Coll } from "../
 import { i18n, PART_EN, refIn } from "../../lib/i18n";
 import T from "./T.astro";
 import { url } from "../../lib/url";
+import { shy } from "../../lib/shy";
 import refs from "../../data/references.json";
 import quizzes from "../../data/quizzes.json";
 import Callout from "../mdx/Callout.astro";
@@ -50,6 +51,7 @@ import TokenPipeline from "../wrappers/TokenPipeline.astro";
 import BotLoopSimulator from "../wrappers/BotLoopSimulator.astro";
 import BotGraphDiagram from "../wrappers/BotGraphDiagram.astro";
 import DefenseLab from "../wrappers/DefenseLab.astro";
+import CanaryRelease from "../wrappers/CanaryRelease.astro";
 
 interface Props { chapter: Chapter; coll: Coll }
 const { chapter, coll } = Astro.props;
@@ -72,7 +74,7 @@ const parts = toc.filter((h) => h.depth === 2).length;
 const n = chapter.data.order, title = chapter.data.title, titleEn = (en ?? chapter).data.title;
 const partLabel = coll === "ai-architecture" ? `AI-arkkitehtuurit · ${chapter.data.section}` : "UI/UX-käytännöt";
 const partLabelEn = coll === "ai-architecture" ? `AI architectures · ${PART_EN[chapter.data.section ?? ""] ?? chapter.data.section}` : "UI/UX practices";
-const components = { Callout, AnalogyBox, WhyItMatters, Reference, Diagram, TermTooltip, TokenizerDemo, ContextDemo, RAGPlayground, AgentSimulation, MultimodalComparison, ChapterQuiz, RAGDiagram, TransformerDiagram, AgentWorkflowDiagram, McpDiagram, CodingAgentDiagram, AutonomousHarnessDiagram, HicksLawGame, ContrastTool, CLSDemo, AccessibilityLab, SkeletonStudio, CostCalculator, ToolCallStepper, LoraCalculator, IntegrationGraph, VerifyLoop, PassKChart, KvCacheCalculator, BackoffSimulator, ArchitecturePicker, ChainReliability, ProblemDiscovery, ContainerQueryDemo, StreamingDemo, SusCalculator, TokenPipeline, BotLoopSimulator, BotGraphDiagram, DefenseLab };
+const components = { Callout, AnalogyBox, WhyItMatters, Reference, Diagram, TermTooltip, TokenizerDemo, ContextDemo, RAGPlayground, AgentSimulation, MultimodalComparison, ChapterQuiz, RAGDiagram, TransformerDiagram, AgentWorkflowDiagram, McpDiagram, CodingAgentDiagram, AutonomousHarnessDiagram, HicksLawGame, ContrastTool, CLSDemo, AccessibilityLab, SkeletonStudio, CostCalculator, ToolCallStepper, LoraCalculator, IntegrationGraph, VerifyLoop, PassKChart, KvCacheCalculator, BackoffSimulator, ArchitecturePicker, ChainReliability, ProblemDiscovery, ContainerQueryDemo, StreamingDemo, SusCalculator, TokenPipeline, BotLoopSimulator, BotGraphDiagram, DefenseLab, CanaryRelease };
 const EnContent = enR?.Content;
 ---
 <Layout title={title} titleEn={titleEn} description={chapter.data.description} descriptionEn={(en ?? chapter).data.description} nav={coll === "ai-architecture" ? "ai" : "ux"} chapter={`${coll}/${chapter.id}`}>
@@ -82,7 +84,7 @@ const EnContent = enR?.Content;
         <a href={url("")}>AI-Koulu</a><span aria-hidden="true">/</span><a href={url(`${coll}/`)}><T fi={partLabel} en={partLabelEn} /></a><span aria-hidden="true">/</span><span aria-current="page"><T fi={`Luku ${n}`} en={`Chapter ${n}`} /></span>
       </nav>
       <p class="eyebrow" style="color: var(--gold)"><T fi={`Luku ${n}`} en={`Chapter ${n}`} /></p>
-      <h1><T fi={title} en={titleEn} /></h1>
+      <h1><T fi={shy(title)} en={shy(titleEn)} /></h1>
       <p class="lead"><T fi={chapter.data.description} en={(en ?? chapter).data.description} /></p>
       <div class="chip-row">
         {coll === "ai-architecture" && <span class="chip"><T fi="Tilanne 12/2026" en="As of 12/2026" /></span>}

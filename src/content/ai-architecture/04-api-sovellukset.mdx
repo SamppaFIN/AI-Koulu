@@ -7,11 +7,11 @@ part: 2
 tags: ["API", "työkalukutsut", "rakenteinen tuloste", "suoratoisto", "virheenkäsittely"]
 ---
 
-Yksinkertaisin tekoälysovellus on käyttöliittymä, kehote ja mallikutsu. Se riittää moneen tehtävään, kuten luokitteluun, tiivistämiseen ja tiedon poimintaan. Tämä luku käy läpi kutsun osat ja ne mekanismit, joilla kutsusta tehdään luotettava. Esimerkit ovat Claude API:sta; OpenAI:n ja Googlen rajapinnoissa on vastaavat käsitteet eri nimillä.
+Yksinkertaisin tekoälysovellus, <TermTooltip term="api-wrapper">API-sovellus</TermTooltip>, on käyttöliittymä, kehote ja mallikutsu. Se riittää moneen tehtävään, kuten luokitteluun, tiivistämiseen ja tiedon poimintaan. Tämä luku käy läpi kutsun osat ja ne mekanismit, joilla kutsusta tehdään luotettava. Esimerkit ovat Claude API:sta; OpenAI:n ja Googlen rajapinnoissa on vastaavat käsitteet eri nimillä.
 
 ## 4.1 Kutsun rakenne
 
-Pyynnössä on malli, järjestelmäkehote, viestit ja tulosteen enimmäispituus. Vastauksessa on sisältölohkot, lopetussyy ja tokenimäärät.
+Pyynnössä on malli, järjestelmäkehote, viestit ja tulosteen enimmäispituus. Vastauksessa on sisältölohkot, lopetussyy ja tokenimäärät. Järjestelmäkehotteeseen voi lisätä muutaman esimerkin halutusta syötteestä ja tulosteesta. Tällainen <TermTooltip term="few-shot-prompting">esimerkkikehote</TermTooltip> (few-shot) ohjaa mallia ilman hienosäätöä <Reference id="brown2020" />, mutta esimerkit kuluttavat syötetokeneita joka kutsulla.
 
 | Kenttä | Mitä se on |
 |---|---|

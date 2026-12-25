@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useCallback } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 /**
  * Hickin laki -peli: mittaa reaktioaikaa eri valintamäärillä.
@@ -16,9 +16,9 @@ interface RoundResult {
 
 const TEXT = {
   fi: { title: "Hickin laki -peli", hint: "Klikkaa oikeaa kohdetta mahdollisimman nopeasti", start: "Paina aloittaaksesi", wait: "Odota seuraavaa kierrosta...", go: "Aloita peli", next: "Valmistaudu seuraavaan...",
-    avg: "Reaktioajat (keskiarvo)", opts: (n: number) => `${n} vaihtoehtoa`, runs: (n: number) => `(${n} mittausta)`, law: "Hickin laki: T = b · log₂(n + 1). Vaihtoehtojen kaksinkertaistaminen lisää aikaa vakiomäärän.", clear: "Tyhjennä tulokset" },
+    avg: "Reaktioajat (keskiarvo)", opts: (n: number) => `${n} vaihtoehtoa`, runs: (n: number) => `(${n} mittausta)`, law: "Hickin laki: T = b · log₂(n + 1). Vaihtoehtojen kaksinkertaistaminen lisää aikaa vakiomäärän.", clear: "Tyhjennä tulokset", target: (n: number) => `${n}, kohde`, ms: (r: RoundResult) => `${r.options} vaihtoehtoa: ${r.time} ms` },
   en: { title: "Hick's law game", hint: "Click the right target as fast as you can", start: "Press to start", wait: "Wait for the next round...", go: "Start the game", next: "Get ready for the next one...",
-    avg: "Reaction times (average)", opts: (n: number) => `${n} options`, runs: (n: number) => `(${n} measurements)`, law: "Hick's law: T = b · log₂(n + 1). Doubling the options adds a constant amount of time.", clear: "Clear results" },
+    avg: "Reaction times (average)", opts: (n: number) => `${n} options`, runs: (n: number) => `(${n} measurements)`, law: "Hick's law: T = b · log₂(n + 1). Doubling the options adds a constant amount of time.", clear: "Clear results", target: (n: number) => `${n}, target`, ms: (r: RoundResult) => `${r.options} options: ${r.time} ms` },
 };
 
 export default function HicksLawGame({ lang = "fi" }: { lang?: "fi" | "en" }) {
@@ -30,7 +30,10 @@ export default function HicksLawGame({ lang = "fi" }: { lang?: "fi" | "en" }) {
   const [startTime, setStartTime] = useState(0);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
+  useEffect(() => () => clearTimeout(timeoutRef.current), []);
+
   const startRound = useCallback(() => {
+    clearTimeout(timeoutRef.current);
     const count = OPTION_COUNTS[Math.floor(Math.random() * OPTION_COUNTS.length)];
     setOptionCount(count);
     setTarget(Math.floor(Math.random() * count));
@@ -45,14 +48,14 @@ export default function HicksLawGame({ lang = "fi" }: { lang?: "fi" | "en" }) {
   }, []);
 
   const handleClick = (index: number) => {
-    if (phase !== "ready") return;
+    // Väärä kohde ei päätä kierrosta: aika mitataan oikeaan kohteeseen asti
+    if (phase !== "ready" || index !== target) return;
     const time = Date.now() - startTime;
-    const isCorrect = index === target;
 
     setResults((prev) => [...prev, { options: optionCount, time }]);
     setPhase("result");
 
-    setTimeout(() => {
+    timeoutRef.current = setTimeout(() => {
       setPhase("waiting");
       startRound();
     }, 1500);
@@ -84,6 +87,10 @@ export default function HicksLawGame({ lang = "fi" }: { lang?: "fi" | "en" }) {
       </p>
       <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", marginBottom: "1rem" }}>
         {L.hint}
+      </p>
+
+      <p role="status" className="visually-hidden">
+        {phase === "ready" ? L.target(target + 1) : results.length > 0 ? L.ms(results[results.length - 1]) : ""}
       </p>
 
       {phase === "waiting" && (
@@ -125,6 +132,7 @@ export default function HicksLawGame({ lang = "fi" }: { lang?: "fi" | "en" }) {
             <button
               key={i}
               onClick={() => handleClick(i)}
+              aria-label={i === target ? L.target(i + 1) : undefined}
               style={{
                 padding: "1.5rem 0.5rem",
                 borderRadius: "10px",
@@ -193,7 +201,7 @@ export default function HicksLawGame({ lang = "fi" }: { lang?: "fi" | "en" }) {
             {L.law}
           </p>
           <button
-            onClick={() => { setResults([]); setPhase("waiting"); }}
+            onClick={() => { clearTimeout(timeoutRef.current); setResults([]); setPhase("waiting"); }}
             style={{
               marginTop: "0.5rem",
               padding: "0.4rem 1rem",

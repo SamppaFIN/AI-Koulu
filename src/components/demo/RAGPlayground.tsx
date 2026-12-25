@@ -122,6 +122,7 @@ export default function RAGPlayground({ lang = "fi" }: { lang?: "fi" | "en" }) {
           aria-label={en ? "Question" : "Kysymys"}
           style={{
             flex: 1,
+            minWidth: 0,
             padding: "0.75rem",
             borderRadius: "8px",
             border: "1px solid var(--color-border)",
@@ -148,6 +149,7 @@ export default function RAGPlayground({ lang = "fi" }: { lang?: "fi" | "en" }) {
         </button>
       </div>
 
+      <div role="status">
       {result && (
         <div>
           <div
@@ -213,6 +215,7 @@ export default function RAGPlayground({ lang = "fi" }: { lang?: "fi" | "en" }) {
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }

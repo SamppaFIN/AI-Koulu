@@ -7,11 +7,11 @@ part: 2
 tags: ["API", "tool calls", "structured output", "streaming", "error handling"]
 ---
 
-The simplest AI application is a user interface, a prompt and a model call. It is enough for many tasks, such as classification, summarisation and information extraction. This chapter goes through the parts of a call and the mechanisms that make the call reliable. The examples are from the Claude API; the OpenAI and Google APIs have equivalent concepts under different names.
+The simplest AI application, an <TermTooltip term="api-wrapper" lang="en">API application</TermTooltip>, is a user interface, a prompt and a model call. It is enough for many tasks, such as classification, summarisation and information extraction. This chapter goes through the parts of a call and the mechanisms that make the call reliable. The examples are from the Claude API; the OpenAI and Google APIs have equivalent concepts under different names.
 
 ## 4.1 The structure of a call
 
-A request contains the model, the system prompt, the messages and the maximum output length. A response contains content blocks, the stop reason and token counts.
+A request contains the model, the system prompt, the messages and the maximum output length. A response contains content blocks, the stop reason and token counts. You can add a few examples of the desired input and output to the system prompt. Such a <TermTooltip term="few-shot-prompting" lang="en">few-shot prompt</TermTooltip> steers the model without fine-tuning <Reference id="brown2020" lang="en" />, but the examples consume input tokens on every call.
 
 | Field | What it is |
 |---|---|

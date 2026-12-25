@@ -935,6 +935,30 @@
     "url": "https://www.nngroup.com/articles/ten-usability-heuristics/"
   },
   {
+    "id": "nng-progressive-disclosure",
+    "authors": "Nielsen, J.",
+    "title": "Progressive Disclosure",
+    "year": 2006,
+    "venue": "Nielsen Norman Group",
+    "url": "https://www.nngroup.com/articles/progressive-disclosure/"
+  },
+  {
+    "id": "nng-service-design",
+    "authors": "Gibbons, S.",
+    "title": "Service Design 101",
+    "year": 2017,
+    "venue": "Nielsen Norman Group",
+    "url": "https://www.nngroup.com/articles/service-design-101/"
+  },
+  {
+    "id": "playwright-snapshots",
+    "authors": "Playwright",
+    "title": "Visual comparisons",
+    "year": 2026,
+    "venue": "Playwright-dokumentaatio, tilanne 12/2026",
+    "url": "https://playwright.dev/docs/test-snapshots"
+  },
+  {
     "id": "who2023",
     "authors": "WHO",
     "title": "Disability (fact sheet)",
@@ -1660,5 +1684,109 @@
     "year": 2023,
     "venue": "arXiv",
     "url": "https://arxiv.org/abs/2310.06816"
+  },
+  {
+    "id": "nist-ai-800-4",
+    "authors": "NIST, Center for AI Standards and Innovation",
+    "title": "Challenges to the Monitoring of Deployed AI Systems (NIST AI 800-4)",
+    "year": 2026,
+    "venue": "NIST",
+    "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.800-4.pdf"
+  },
+  {
+    "id": "nist-ai-600-1",
+    "authors": "NIST",
+    "title": "Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile (NIST AI 600-1)",
+    "year": 2024,
+    "venue": "NIST",
+    "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf"
+  },
+  {
+    "id": "sre-monitoring",
+    "authors": "Ewaschuk, R.",
+    "title": "Monitoring Distributed Systems",
+    "year": 2016,
+    "venue": "Site Reliability Engineering, luku 6 (Google, O'Reilly)",
+    "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+  },
+  {
+    "id": "sre-canary",
+    "authors": "Warner, A. & Davidovič, Š.",
+    "title": "Canarying Releases",
+    "year": 2018,
+    "venue": "The Site Reliability Workbook, luku 16 (Google, O'Reilly)",
+    "url": "https://sre.google/workbook/canarying-releases/"
+  },
+  {
+    "id": "otel-genai-eval",
+    "authors": "OpenTelemetry",
+    "title": "Semantic conventions for generative AI evaluation",
+    "year": 2026,
+    "venue": "GitHub: open-telemetry/semantic-conventions-genai (tila: Development)",
+    "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/evaluation.md"
+  },
+  {
+    "id": "chen2023",
+    "authors": "Chen, L., Zaharia, M. & Zou, J.",
+    "title": "How is ChatGPT's behavior changing over time?",
+    "year": 2023,
+    "venue": "arXiv",
+    "url": "https://arxiv.org/abs/2307.09009"
+  },
+  {
+    "id": "gdpr",
+    "authors": "Euroopan unioni",
+    "title": "Asetus (EU) 2016/679, yleinen tietosuoja-asetus, 5 artikla",
+    "year": 2016,
+    "venue": "EUR-Lex",
+    "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+  },
+  {
+    "id": "aiact-2026-1744",
+    "authors": "Euroopan unioni",
+    "title": "Asetus (EU) 2026/1744 tekoälysäädöksen muuttamisesta (4 artiklan uusi teksti)",
+    "year": 2026,
+    "venue": "EUR-Lex",
+    "url": "https://eur-lex.europa.eu/eli/reg/2026/1744/oj"
+  },
+  {
+    "id": "perez2022",
+    "authors": "Perez, E. et al.",
+    "title": "Red Teaming Language Models with Language Models",
+    "year": 2022,
+    "venue": "arXiv",
+    "url": "https://arxiv.org/abs/2202.03286"
+  },
+  {
+    "id": "hoffmann2022",
+    "authors": "Hoffmann, J. et al.",
+    "title": "Training Compute-Optimal Large Language Models",
+    "year": 2022,
+    "venue": "arXiv",
+    "url": "https://arxiv.org/abs/2203.15556"
+  },
+  {
+    "id": "lee2021",
+    "authors": "Lee, K. et al.",
+    "title": "Deduplicating Training Data Makes Language Models Better",
+    "year": 2021,
+    "venue": "arXiv (ACL 2022)",
+    "url": "https://arxiv.org/abs/2107.06499"
+  },
+  {
+    "id": "zhou2023",
+    "authors": "Zhou, C. et al.",
+    "title": "LIMA: Less Is More for Alignment",
+    "year": 2023,
+    "venue": "arXiv",
+    "url": "https://arxiv.org/abs/2305.11206"
+  },
+  {
+    "id": "goodfellow2016",
+    "authors": "Goodfellow, I., Bengio, Y. & Courville, A.",
+    "title": "Deep Learning, luku 7.8: Early Stopping",
+    "year": 2016,
+    "venue": "MIT Press",
+    "url": "https://www.deeplearningbook.org/contents/regularization.html"
   }
 ]

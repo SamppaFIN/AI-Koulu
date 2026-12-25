@@ -30,7 +30,7 @@ Itsehuomio (luku 1) tarvitsee jokaisella dekoodausaskeleella kaikkien aiempien t
 
 <div class="formula">M_KV = 2 · L · H_kv · d_head · b · T</div>
 
-Kerroin 2 tulee avaimista ja arvoista. *L* on kerrosten määrä, *H_kv* avain–arvo-päiden määrä, *d_head* pään dimensio, *b* tavuja lukua kohden ja *T* tokenien määrä. Esimerkkimallissa, jossa *L* = 64, *H_kv* = 8, *d_head* = 128 ja *b* = 2 (16-bittiset luvut), yksi token vie 262 144 tavua. Sadantuhannen tokenin keskustelu vie silloin noin 26 Gt, pelkästään yhden käyttäjän välimuistina.
+Kerroin 2 tulee avaimista ja arvoista. *L* on kerrosten määrä, *H_kv* avain–arvo-päiden määrä, *d_head* pään dimensio, *b* tavuja lukua kohden ja *T* tokenien määrä. Esimerkkimallissa, jossa *L* = 64, *H_kv* = 8, *d_head* = 128 ja *b* = 2 (16-bittiset luvut), yksi token vie 262 144 tavua. Sadantuhannen tokenin keskustelu vie silloin noin 26 Gt, pelkästään yhden käyttäjän välimuistina. Painot ja kaikkien samanaikaisten keskustelujen välimuistit jakavat saman <TermTooltip term="gpu">GPU-muistin</TermTooltip>, joten sen määrä rajaa, montako käyttäjää palvelin palvelee yhtä aikaa.
 
 <KvCacheCalculator />
 
@@ -69,6 +69,8 @@ Menetelmä hyötyy siitä, että dekoodausaskel on muistisidonnainen (12.1): kun
 | Ylläpito | Palveluntarjoaja | Oma: päivitykset, seuranta, skaalaus, viat |
 | Mallit | Myös suljetut mallit | Vain avoimet painot (luku 2) |
 
+<TermTooltip term="autoscaling">Autoskaalaus</TermTooltip> lisää ja poistaa palvelininstansseja kuorman mukaan. Kielimallipalvelimella uuden instanssin on ensin ladattava painot GPU-muistiin. Tämä <TermTooltip term="cold-start">kylmäkäynnistys</TermTooltip> hidastaa ensimmäisiä pyyntöjä. Jos viive ei ole hyväksyttävä, vähintään yksi instanssi pidetään käynnissä, ja se maksaa myös tyhjäkäynnillä.
+
 Omalla palvelimella tokenin hinta riippuu käyttöasteesta. Jos GPU-tunnin hinta on *h*, GPU:ita on *G*, palvelimen läpäisy täydellä kuormalla on *R* tokenia sekunnissa ja keskimääräinen käyttöaste on *u* (0–1), miljoonan tokenin hinta on:
 
 <div class="formula">c = h · G · 10⁶ / (3600 · R · u)</div>
@@ -87,12 +89,7 @@ Kolme yksityiskohtaa vaikuttaa mitoitukseen <Reference id="anthropic-rate-limits
 
 ## 12.8 Seuranta
 
-Kirjaa jokaisesta mallikutsusta vähintään malli, syöte-, tuloste- ja välimuistitokenit (`usage`), TTFT, kokonaisaika, lopetussyy (`stop_reason`) ja mahdollinen virhekoodi. Niistä saa:
-
-- **kustannuksen** kutsua, käyttäjää ja ominaisuutta kohden (luku 2)
-- **viiveen jakauman**: seuraa mediaania ja korkeita persentiilejä, kuten p95:tä, koska keskiarvo piilottaa hitaat kutsut
-- **välimuistin osumaosuuden**, joka kertoo, osuuko etuliite (luku 3)
-- **laadun signaalit**, kuten katkenneiden vastausten (`max_tokens`) ja kieltäytymisten osuuden
+Kirjaa jokaisesta mallikutsusta vähintään malli, syöte-, tuloste- ja välimuistitokenit (`usage`), TTFT, kokonaisaika, lopetussyy (`stop_reason`) ja mahdollinen virhekoodi. Luku 18 kertoo, mitä mittareita näistä lasketaan, miten vastausten laatua valvotaan ja mistä hälytetään.
 
 Varamalli auttaa, kun palvelu on ylikuormittunut, mutta se ei ole ilmainen. Välimuisti on mallikohtainen (luku 2), ja kehote voi toimia toisella mallilla eri tavalla. Aja sama eval (luku 11) myös varamallilla ennen kuin luotat siihen.
 

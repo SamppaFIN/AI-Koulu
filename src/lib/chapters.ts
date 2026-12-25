@@ -26,6 +26,7 @@ const DEMOS: Record<string, string> = {
   TokenPipeline: "Token-putki",
   BotLoopSimulator: "Bottisilmukka",
   DefenseLab: "Hyökkäys ja suojat",
+  CanaryRelease: "Kanarijulkaisu",
 };
 // Demojen nimet englanniksi
 const DEMOS_EN: Record<string, string> = {
@@ -35,7 +36,7 @@ const DEMOS_EN: Record<string, string> = {
   LoraCalculator: "LoRA calculator", IntegrationGraph: "Integrations", VerifyLoop: "Verification loop", PassKChart: "pass@k and pass^k",
   KvCacheCalculator: "KV cache", BackoffSimulator: "Retries", ArchitecturePicker: "Choosing a structure", ChainReliability: "Compounding errors",
   ProblemDiscovery: "Test users", ContainerQueryDemo: "Container query", StreamingDemo: "Streaming", SusCalculator: "SUS calculator",
-  TokenPipeline: "Token pipeline", BotLoopSimulator: "Bot loop", DefenseLab: "Attack and defences",
+  TokenPipeline: "Token pipeline", BotLoopSimulator: "Bot loop", DefenseLab: "Attack and defences", CanaryRelease: "Canary release",
 };
 // Koodilohkot ohitetaan: UI/UX-luvun 6 esimerkkikoodi ei ole demo
 const prose = (c: Chapter) => (c.body ?? "").replace(/```[\s\S]*?```/g, "");

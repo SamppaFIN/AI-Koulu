@@ -280,6 +280,23 @@
     ]
   },
   {
+    "id": "q-06-hienosaato-4",
+    "chapterSlug": "06-hienosaato",
+    "scenario": "In fine-tuning, the training loss falls in every epoch. The validation loss fell for the first two epochs and has risen since.",
+    "question": "What do you do?",
+    "options": [
+      "Continue, because the training loss still falls",
+      "Raise the learning rate",
+      "Move the validation examples into the training set",
+      "Stop and use the version saved after the second epoch"
+    ],
+    "correctIndex": 3,
+    "explanation": "A rising validation loss means overfitting: the model memorises the examples. The best version is the one with the lowest validation loss.",
+    "refs": [
+      "goodfellow2016"
+    ]
+  },
+  {
     "id": "q-07-multimodaali-1",
     "chapterSlug": "07-multimodaalisuus",
     "question": "Why can a CLIP-type model search images with text without a separate classifier?",
@@ -532,6 +549,37 @@
     ]
   },
   {
+    "id": "q-11-evalit-5",
+    "chapterSlug": "11-evalit",
+    "scenario": "A team switches a chatbot to a newer model. No other changes are made to the code.",
+    "question": "When is the regression eval run?",
+    "options": [
+      "Not at all, because the code did not change",
+      "After a month, when user feedback has accumulated",
+      "In CI before the release, and too low a pass rate blocks it",
+      "Only if the error rate grows"
+    ],
+    "correctIndex": 2,
+    "explanation": "Changing the model is a change just like editing code. The prompt may behave differently on the new model, and the eval tells you before a user notices.",
+    "refs": [
+      "anthropic-evals"
+    ]
+  },
+  {
+    "id": "q-11-evalit-6",
+    "chapterSlug": "11-evalit",
+    "scenario": "In red teaming, a prompt injection succeeds in 2% of attempts. An attacker can try 50 times.",
+    "question": "What is the probability that at least one attempt succeeds?",
+    "options": [
+      "2%",
+      "About 64%",
+      "About 36%",
+      "100%"
+    ],
+    "correctIndex": 1,
+    "explanation": "1 − 0.98⁵⁰ ≈ 0.64. One success is enough for an attacker, so even a small share is a risk. That is why the damage is limited with permissions and not only with a blocking rate."
+  },
+  {
     "id": "q-12-infra-1",
     "chapterSlug": "12-infrastruktuuri",
     "scenario": "Users say that the answer starts quickly but finishes slowly. The answers are about 1,500 tokens long.",
@@ -661,6 +709,23 @@
     "refs": [
       "aiact-art50",
       "aiact-timeline"
+    ]
+  },
+  {
+    "id": "q-13-luotettavuus-5",
+    "chapterSlug": "13-luotettavuus",
+    "scenario": "A company adopts a ready-made AI assistant in customer service. A manager says that AI literacy concerns only the maker of the assistant.",
+    "question": "Is this true?",
+    "options": [
+      "No: the deployer must also support its staff's skills, but does not have to guarantee a specific level",
+      "Yes: Article 4 concerns only providers",
+      "No: every employee must pass an exam approved by the EU",
+      "Yes, until the system is classified as high-risk"
+    ],
+    "correctIndex": 0,
+    "explanation": "Article 4 concerns providers and deployers. After the 2026 amendment the text says separately that no specific level has to be guaranteed for any individual.",
+    "refs": [
+      "aiact-2026-1744"
     ]
   },
   {
@@ -1441,6 +1506,72 @@
     "explanation": "Untrusted input, sensitive data and changing state are all present. The rule allows the combination only under supervision. A ban in the prompt does not remove the property, because the agent still has the ability.",
     "refs": [
       "meta-rule-of-two"
+    ]
+  },
+  {
+    "id": "q-18-valvonta-1",
+    "chapterSlug": "18-tuotantovalvonta",
+    "scenario": "A chatbot's latency and error rate are normal. The update of the search index has been broken for two weeks, and the answers are based on old guidelines.",
+    "question": "Which monitoring notices the problem?",
+    "options": [
+      "Tracking the server's error codes",
+      "An alert on p95 latency",
+      "Grading a random sample of answers",
+      "Tracking token consumption"
+    ],
+    "correctIndex": 2,
+    "explanation": "The response is technically successful, so the service metrics stay green. An error in the content shows only when answers are graded.",
+    "refs": [
+      "anthropic-evals"
+    ]
+  },
+  {
+    "id": "q-18-valvonta-2",
+    "chapterSlug": "18-tuotantovalvonta",
+    "scenario": "A grader checked 100 random answers and found no errors.",
+    "question": "What can you conclude?",
+    "options": [
+      "There are no errors",
+      "With 95% confidence, fewer than about 3% are errors",
+      "Exactly 1% are errors",
+      "The grader is broken"
+    ],
+    "correctIndex": 1,
+    "explanation": "n ≈ 3 / p, so p ≈ 3 / 100 = 3%. If there were more errors, at least one would probably have fallen into the sample. More precise knowledge needs a larger sample."
+  },
+  {
+    "id": "q-18-valvonta-3",
+    "chapterSlug": "18-tuotantovalvonta",
+    "scenario": "A new prompt is in a canary with 5% of the traffic. 4% of the canary's answers fail. With the old prompt, 2% failed last week.",
+    "question": "What do you compare before deciding?",
+    "options": [
+      "The canary with the rest of the traffic from the same time",
+      "The canary with last week's result",
+      "The canary with the eval result",
+      "Nothing, you release to everyone and see"
+    ],
+    "correctIndex": 0,
+    "explanation": "Users and questions vary from week to week, so the difference may come from the time and not from the prompt. A control group collected at the same time removes this explanation.",
+    "refs": [
+      "sre-canary"
+    ]
+  },
+  {
+    "id": "q-18-valvonta-4",
+    "chapterSlug": "18-tuotantovalvonta",
+    "scenario": "A team wants to store all customer conversations permanently, because they may be useful some day.",
+    "question": "What is the better solution?",
+    "options": [
+      "Storing is fine as long as the disk is encrypted",
+      "Nothing is logged, so there is no risk",
+      "The conversations are moved into the eval as they are",
+      "Metrics are kept for long, masked conversation text for a short time and separately with limited rights"
+    ],
+    "correctIndex": 3,
+    "explanation": "Personal data may be collected and kept only as far as the purpose needs. Metrics are enough for long-term tracking, and the text is needed only for assessing quality.",
+    "refs": [
+      "gdpr",
+      "otel-genai-agents"
     ]
   }
 ]

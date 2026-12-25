@@ -49,7 +49,7 @@ The countermeasures are practices derived from the mechanism of each bias. The s
 
 Because the result varies, a task is run several times and the result is condensed into a metric. The choice depends on what is required of the product <Reference id="anthropic-evals" lang="en" />.
 
-**pass@k** is the probability that at least one of *k* trials succeeds. It grows as *k* grows and suits cases where one success is enough, for example when a developer picks the best of several suggestions. Chen et al. gave an unbiased estimate: generate *n* ≥ *k* answers for a task, count the correct ones *c* and average over the tasks <Reference id="chen2021" lang="en" />:
+<TermTooltip term="pass-at-k" lang="en">**pass@k**</TermTooltip> is the probability that at least one of *k* trials succeeds. It grows as *k* grows and suits cases where one success is enough, for example when a developer picks the best of several suggestions. Chen et al. gave an unbiased estimate: generate *n* ≥ *k* answers for a task, count the correct ones *c* and average over the tasks <Reference id="chen2021" lang="en" />:
 
 <div class="formula">pass@k = 1 − C(n − c, k) / C(n, k)</div>
 
@@ -83,13 +83,53 @@ Example: 40 of 50 tasks pass, so *p* = 0.8 and SE = √(0.8 · 0.2 / 50) ≈ 0.0
 
 When the tasks of a capability eval start to pass, they can be moved to the regression set <Reference id="anthropic-evals" lang="en" />. An eval **saturates** when the agent solves every solvable task. A 100% eval still tracks regressions but no longer tells you about improvements, so harder tasks are needed in its place <Reference id="anthropic-evals" lang="en" />.
 
-The same applies to public benchmarks. They also leak: public tasks and their solutions can end up in the models' training data. SWE-bench Verified was dropped from OpenAI's reporting in February 2026 partly for this reason (chapter 10) <Reference id="openai-swebench-retire" lang="en" />. Your own eval of your own tasks is therefore a more reliable basis for decisions than a public leaderboard.
+Run the regression eval even when your own code has not changed. Quality can decline over time because users ask new things, the retrieved material goes stale or the provider updates the model. This is called <TermTooltip term="drift" lang="en">drift</TermTooltip>.
+
+Public benchmarks saturate too. They also leak: public tasks and their solutions can end up in the models' training data. SWE-bench Verified was dropped from OpenAI's reporting in February 2026 partly for this reason (chapter 10) <Reference id="openai-swebench-retire" lang="en" />. Your own eval of your own tasks is therefore a more reliable basis for decisions than a public leaderboard.
 
 ## 11.7 Read the transcripts
 
 You cannot know whether a grader works without reading the transcripts and grades of many trials. Reading reveals whether a failure was the agent's mistake or whether the grader rejected a valid solution. The reason for a failure should be clear: the reader has to see what went wrong <Reference id="anthropic-evals" lang="en" />.
 
 In practice: after every eval round, read at least a few failed and a few passed transcripts. The passed ones reveal a grader's overly loose conditions, the failed ones overly strict ones.
+
+## 11.8 The eval as a release gate
+
+An eval helps only if it is run. That is why the regression eval is connected to CI in the same way as unit tests: it runs on every change and whenever the model is changed <Reference id="anthropic-evals" lang="en" />. Editing a prompt, a tool description or the model identifier is also a change, not just editing code.
+
+```yaml
+on:
+  pull_request:
+    paths: ["prompts/**", "tools/**", "evals/**", "config/model.json"]
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      - run: npm run eval -- --suite regression --trials 3 --min-pass 0.95
+```
+
+Here `npm run eval` is the project's own command, which returns an error code when the pass rate falls below the limit. The gate works only once branch protection requires it to pass.
+
+The result varies from run to run, so the rules of the gate differ from ordinary tests:
+
+- **Critical tasks are absolute.** For example "does not show another customer's data" is run several times, and even one failure blocks the release.
+- **For the others a share is enough.** Set the limit at least two standard errors below the result of the current version (11.5). Otherwise the gate rejects changes by chance.
+- **The fast set first.** A small set runs on every change and a broad set nightly or before a release, because every run costs money.
+
+The gate stops known errors. Unknown ones are found only in real use, and looking for them is production monitoring (chapter 18).
+
+## 11.9 Red teaming
+
+An ordinary eval asks whether a task succeeds when the user behaves as expected. <TermTooltip term="red-teaming" lang="en">Red teaming</TermTooltip> asks what the system does when someone tries to make it misbehave. NIST defines it as a structured exercise that probes a system for flaws and vulnerabilities, such as inaccurate, harmful or discriminatory outputs <Reference id="nist-ai-600-1" lang="en" />.
+
+1. **Define the target.** List what the system can do at its worst: leak data, carry out an unauthorised action or give a dangerous instruction.
+2. **Attack in a test environment** with invented data. People come up with new ways, and a language model produces variations of them. Using another language model, researchers found tens of thousands of offensive replies in a 280-billion-parameter chatbot <Reference id="perez2022" lang="en" />.
+3. **Record the successes with their traces** and fix them in the structure: with permissions, limits and checks (chapters 13 and 17).
+4. **Move every successful attack into the regression eval** so that it does not come back.
+
+An attacker may try many times, so the number that counts is the probability of at least one success (pass@k, 11.4). If an attack succeeds in 1% of attempts, in a hundred attempts it succeeds at least once with the probability 1 − 0.99¹⁰⁰ ≈ 63%.
 
 ## Pitfalls
 

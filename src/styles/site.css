@@ -71,7 +71,7 @@ body {
   font-family: var(--font-body); font-size: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem); line-height: 1.65;
   overflow-x: hidden;
 }
-h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 700; line-height: 1.15; text-wrap: balance; margin: 0; }
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 700; line-height: 1.15; text-wrap: balance; overflow-wrap: break-word; margin: 0; }
 h1 { font-size: clamp(2.25rem, 1.6rem + 2.8vw, 3.75rem); }
 h2 { font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.25rem); }
 h3 { font-size: clamp(1.2rem, 1.1rem + 0.5vw, 1.45rem); }
@@ -282,6 +282,7 @@ dialog::backdrop { background: oklch(0.08 0.03 262 / 0.7); }
 .note-why { border-color: oklch(0.80 0.10 300 / 0.55); } .note-why .note-label { color: var(--violet); }
 .note-analogy .note-label { color: var(--muted); }
 .ref { font-family: var(--font-mono); font-size: 0.8125rem; white-space: nowrap; }
+@media (max-width: 380px) { .ref { white-space: normal; } }
 .figure { margin-inline: 0; padding: 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg-deep); overflow-x: auto; }
 .figure figcaption { font-size: 0.875rem; color: var(--muted); margin-top: 8px; }
 .term { position: relative; display: inline; }

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { ATTACKS, CONTROLS, attackStop, botLoop, cost, lora, integrations, passAtK, passHatK, stdErr, kvBytes, responseTime, backoff, retryTimes, histogram, chain, discovered, susScore, hslToRgb, toHex } from "../src/lib/demos";
+import { ATTACKS, CONTROLS, attackStop, botLoop, canary, canarySeen, cost, lora, integrations, passAtK, passHatK, stdErr, kvBytes, responseTime, backoff, retryTimes, histogram, chain, discovered, susScore, hslToRgb, toHex } from "../src/lib/demos";
 
 // Demojen kaavat tuottavat samat luvut kuin lukujen tekstin esimerkit.
 describe("demojen laskenta lukujen esimerkeillä", () => {
@@ -53,6 +53,21 @@ describe("demojen laskenta lukujen esimerkeillä", () => {
     expect(attackStop("mail", ["approve"])).toEqual({ step: 3, by: "approve" });
     expect(attackStop("mail", ["approve", "rights"])).toEqual({ step: 2, by: "rights" }); // aiempi vaihe katkaisee ensin
     expect(CONTROLS.filter((c) => c !== "prompt" && !ids.some((id) => attackStop(id, [c])))).toEqual([]); // jokaisella muulla suojalla on tehtävä
+  });
+  it("luku 18.6: 5 %:n kanari paljastaa 1 %:n virheen kolmessa päivässä ja 15 väärän vastauksen jälkeen, kaikille kerralla 100", () => {
+    const o = { calls: 10000, share: 0.05, graded: 0.2, fail: 0.01 };
+    expect(canary(o).days).toBe(3);
+    expect(canary(o).bad).toBeCloseTo(15, 6);
+    expect(canary({ ...o, share: 1 })).toMatchObject({ days: 1, bad: 100 });
+    expect(canarySeen(o, 2)).toBeLessThan(0.95);
+    expect(canarySeen(o, 3)).toBeGreaterThanOrEqual(0.95);
+    expect(canary({ ...o, share: 0.01 })).toMatchObject({ days: 15 }); // pienempi kanari: viisi kertaa hitaampi, vääriä vastauksia yhtä paljon
+    expect(canary({ ...o, share: 0.01 }).bad).toBeCloseTo(15, 6);
+  });
+  it("luku 18.4: 299 vastausta riittää 1 %:n virheosuuden havaitsemiseen 95 %:n varmuudella, 298 ei", () => {
+    const seen = (n: number) => canarySeen({ calls: n, share: 1, graded: 1, fail: 0.01 }, 1);
+    expect(seen(299)).toBeGreaterThanOrEqual(0.95);
+    expect(seen(298)).toBeLessThan(0.95);
   });
   it("UI/UX 1.4: viisi käyttäjää löytää noin 84 % ongelmista, kun L = 31 %", () => expect(discovered(0.31, 5)).toBeCloseTo(0.84, 2));
   it("UI/UX 8.2: SUS 0–100, neutraalit vastaukset 50", () => {

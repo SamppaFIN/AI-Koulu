@@ -1,6 +1,6 @@
 # CLAUDE.md — AI-Koulu
 
-> Generoitu `init-project`-alustuksella 2026-11-03T11:32:55Z · päivitetty 2026-12-23
+> Generoitu `init-project`-alustuksella 2026-11-03T11:32:55Z · päivitetty 2026-12-25
 > Lue tämä kokonaan ennen ensimmäistä vastausta jokaisessa uudessa keskustelussa.
 > Osiot 1–11 syntyivät haastattelusta. Osiot 12 ja 13 kasvavat projektin mukana —
 > päivitä päivämäärä aina, kun muutat tiedostoa.
@@ -194,7 +194,7 @@ kertaus, ei ainoa paikka.
 {
   "size_class": "Pieni",
   "users": "Ei mitattu (ei analytiikkaa). Julkinen staattinen sivusto.",
-  "data_volume": "26 MDX-lukua (AI 17, UI/UX 9) suomeksi ja englanniksi, glossary.json 75 termiä, quizzes.json 91 visaa (kumpikin myös englanniksi), references.json 205 lähdettä. Kasvaa lukujen mukana.",
+  "data_volume": "27 MDX-lukua (AI 18, UI/UX 9) suomeksi ja englanniksi, glossary.json 86 termiä, quizzes.json 99 visaa (kumpikin myös englanniksi), references.json 221 lähdettä. Kasvaa lukujen mukana.",
   "availability": "GitHub Pagesin taso, ei omaa vaatimusta",
   "performance_target": "Core Web Vitals hyvällä tasolla: LCP < 2,5 s, INP < 200 ms, CLS < 0,1. Sivusto opettaa nämä luvussa ui-ux/05, joten sen pitää itse läpäistä ne.",
   "outlook_12m": "Sisältö päivitetään noin puolen vuoden välein mallimaiseman mukana"
@@ -284,7 +284,7 @@ hakemisto.
 ```json
 {
   "EPIC-001": { "title": "Perusta kuntoon", "status": "in_progress", "stories": ["STORY-001", "STORY-002", "STORY-003", "STORY-004"] },
-  "EPIC-002": { "title": "AI-arkkitehtuurit 11/2026", "status": "in_progress", "stories": ["STORY-005", "STORY-006", "STORY-007", "STORY-008", "STORY-009", "STORY-020", "STORY-022", "STORY-029", "STORY-031"] },
+  "EPIC-002": { "title": "AI-arkkitehtuurit 11/2026", "status": "in_progress", "stories": ["STORY-005", "STORY-006", "STORY-007", "STORY-008", "STORY-009", "STORY-020", "STORY-022", "STORY-029", "STORY-031", "STORY-032"] },
   "EPIC-003": { "title": "UI/UX-käytännöt 11/2026", "status": "in_progress", "stories": ["STORY-010", "STORY-011"] },
   "EPIC-004": { "title": "Demot, kaaviot ja data", "status": "in_progress", "stories": ["STORY-012", "STORY-013", "STORY-014", "STORY-021"] },
   "EPIC-005": { "title": "Aleksandrian kirjasto -käyttöliittymä", "status": "in_progress", "stories": ["STORY-015", "STORY-016", "STORY-017", "STORY-018", "STORY-019", "STORY-030"] },
@@ -380,6 +380,17 @@ docs/tickets/testing/TICKET-TEST-NNN.json
 | prompt | kehote | prompt | prompti |
 | least privilege | vähimmät oikeudet | least privilege | – |
 | Rule of Two | kahden sääntö | Rule of Two | – |
+| hook | hook | hook | – |
+| permission mode | lupatila | permission mode | – |
+| SWE-bench | SWE-bench | SWE-bench | – |
+| generative UI | generatiivinen käyttöliittymä | generative UI | – |
+| visual regression test | kuvavertailutesti | visual regression test | – |
+| production monitoring | tuotantovalvonta | production monitoring | – |
+| trace | jälki | trace | – |
+| canary release | kanarijulkaisu | canary release | – |
+| red teaming | hyökkäystestaus | red teaming | – |
+| overfitting | ylisovittaminen | overfitting | – |
+| AI literacy | tekoälylukutaito | AI literacy | – |
 
 **Kiellettyä:** Uusi termi tai synonyymi lukuun ilman, että sanasto ja tämä lista päivitetään samalla.
 
@@ -420,6 +431,10 @@ docs/tickets/testing/TICKET-TEST-NNN.json
 | 2026-12-22 | Neuvonantajilla on lukukohtaiset kommentit (`src/data/comments.ts`, englanniksi `src/data/en/comments.ts`): hahmon klikkaus näyttää sen seuraavan kommentin, 3–5 kullakin joka luvussa. Roolit: Ktesibios hauska, Heron insinööri, Hypatia viisas. Uusi luku tarvitsee kommentit molemmilla kielillä, ja testi tarkistaa ne. Samat kommentit saa näppäimistöllä Kysy-ikkunasta | "mieti neuvinantajille lukukohtaiset tekstit. Klikkaamalla neuvonantajaa se kierrättää 3-5 eri kommenttia" | Infinite (pyyntö), Väinämöinen |
 | 2026-12-23 | Aikasidonnaiset faktat päivitettiin tilanteeseen 12/2026 (STORY-031). Välimuistista luvun hinta on mallikohtainen: se on omana sarakkeenaan luvun 2 taulukoissa ja omana kenttänään kustannuslaskurissa, ei kiinteänä kertoimena 0,1 | Faktantarkistus 22.12.2026: hinnastojen kerroin vaihtelee, ja laskurin tulos (65 $) oli väärä, oikein 62,50 $ | Infinite (pyyntö), Väinämöinen |
 | 2026-12-23 | `package.json`:n `overrides` pakottaa svgo:lle paketit css-select 7, css-what 8.1 ja domutils 4.1. Väliaikainen: poistetaan, kun svgo sallii korjatut versiot itse | domutilsin high-tason haavoittuvuudet (22.12.2026) estivät julkaisun CI:n audit-vaiheessa, eikä `npm audit fix` korjannut niitä | Infinite (hyväksyntä), Väinämöinen |
+| 2026-12-23 | Jokainen sanaston termi esiintyy luvussa, johon sanasto ohjaa, ja jokaisella luvulla on vähintään yksi oma termi (testit `tests/data.test.ts`). Viisi uutta termiä: hook, lupatila, SWE-bench, generatiivinen käyttöliittymä ja kuvavertailutesti | STORY-014: 19 termiä ohjasi lukuun, josta termin nimeä ei löytynyt ainakaan toisella kielellä | Väinämöinen |
+| 2026-12-23 | Jokainen demo testataan pelkällä näppäimistöllä, vähennetyllä liikkeellä ja ruudunlukijalle ilmoitettavalla tuloksella, ja jokainen luku 390 ja 320 px:n leveydellä (`tests/ui.spec.ts`). Uusi demo lisätään testilistaan. Otsikon pitkät yhdyssanat saavat tavutusvihjeen (`src/lib/shy.ts`) | STORY-013. Vanha vaakavieritystarkistus vertasi `innerWidth`-arvoon, joka kasvaa mobiiliemulaatiossa ylityksen mukana, joten neljän luvun leikkautunut otsikko jäi huomaamatta | Väinämöinen |
+| 2026-12-25 | Uusi luku 18 Tuotantovalvonta osaan Tuotanto (luvut 12–18), demo CanaryRelease. Osio 12.8 kertoo vain, mitä kutsusta kirjataan, ja mittarit, laadun otos, kanarijulkaisu, hälytykset ja lokien tietosuoja ovat luvussa 18. Lukuun 11 tulivat eval julkaisuporttina ja hyökkäystestaus, lukuun 6 koulutusdata ja ylisovittaminen, lukuun 1.4 mallin ja aineiston koko sekä lukuun 13.7 tekoälylukutaito asetustekstistä (EU) 2026/1744 | "Tarkista miten mallien eval, tuotantovalvonta ja ai koulutus osiot on otettu huomioon" ja "Päivitä AI koulu näiltä osin" (STORY-032) | Infinite (pyyntö), Väinämöinen |
+| 2026-12-25 | Tarinoiden 013, 014 ja 032 muutokset viedään mainiin ja julkaistaan | "Julkaisu on myös ok" | Infinite |
 
 ### Avoimet kysymykset
 
@@ -430,4 +445,4 @@ docs/tickets/testing/TICKET-TEST-NNN.json
 - **.astro-kansio** on .gitignoressa, mutta sen tiedostot ovat versionhallinnassa, joten jokainen build muuttaa niitä. Poistetaanko ne seurannasta?
 - **Kaksi tyylitiedostoa:** selvitetty. `src/styles/globals.css` on kuollutta koodia (sitä ei tuoda mihinkään), ja sivu käyttää `public/styles/site.css`:ää. Molemmat korvataan uudella tyylitiedostolla.
 - **claude.ai-projekti:** käytetäänkö? Jos käytetään, INSTRUCTIONS-FINAL.md ja SETUP.md:n vaihe 6 koskevat sitä.
-- **Lukujen 15–16 paikka:** nyt osassa Tuotanto (luvut 12–17). Jos agenttikoulutuksesta tulee vielä lisää lukuja, oma osa "V · Fokus: autonomiset agentit" vaatii muutoksen `PARTS`-listaan, PartListin roomalaisiin numeroihin ja Layoutin osalistaan.
+- **Lukujen 15–16 paikka:** nyt osassa Tuotanto (luvut 12–18). Jos agenttikoulutuksesta tulee vielä lisää lukuja, oma osa "V · Fokus: autonomiset agentit" vaatii muutoksen `PARTS`-listaan, PartListin roomalaisiin numeroihin ja Layoutin osalistaan.

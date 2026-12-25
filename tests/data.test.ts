@@ -66,6 +66,9 @@ describe("visat", () => {
     expect(quizzes.filter((q) => !slugs.has(q.chapterSlug)).map((q) => `${q.id} → ${q.chapterSlug}`)).toEqual([]);
     expect(new Set(quizzes.map((q) => q.id)).size).toBe(quizzes.length);
   });
+  it("jokaisella luvulla on vähintään kolme kysymystä", () => {
+    expect(mdx.filter((m) => quizzes.filter((q) => q.chapterSlug === m.slug).length < 3).map((m) => m.slug)).toEqual([]);
+  });
   it("jokaisen luvun <ChapterQuiz> osoittaa luvun omaan tunnisteeseen", () => {
     const wrong = mdx.flatMap((m) => ids(/<ChapterQuiz chapterSlug="([^"]+)"/g, m.text).filter((s) => s !== m.slug).map((s) => `${m.slug}: ${s}`));
     expect(wrong).toEqual([]);
@@ -81,6 +84,21 @@ describe("sanasto", () => {
     const known = new Set(glossary.flatMap((g) => [g.id, g.term.toLowerCase()]));
     const missing = mdx.filter((m) => m.published).flatMap((m) => ids(/<TermTooltip term="([^"]+)"/g, m.text).filter((t) => !known.has(t) && !known.has(t.toLowerCase())).map((t) => `${m.slug}: ${t}`));
     expect(missing).toEqual([]);
+  });
+  it("jokaisella luvulla on vähintään yksi oma termi", () => {
+    const own = new Set(glossary.map((g) => g.chapter));
+    expect(mdx.filter((m) => !own.has(`${m.dir}/${m.slug}`)).map((m) => m.slug)).toEqual([]);
+  });
+  // Sanasto ohjaa termistä lukuun, joten termin pitää löytyä sieltä: TermTooltipina tai nimellä. Pitkästä nimestä verrataan alkua, jotta taivutus ei haittaa.
+  const names = (term: string) => [term.replace(/\(.*?\)/g, ""), ...ids(/\(([^)]+)\)/g, term)].flatMap((s) => s.split(" / ")).map((s) => s.trim().toLowerCase()).filter(Boolean).map((s) => (s.length > 6 ? s.slice(0, -3) : s));
+  const absent = (list: { id: string; term: string; chapter: string }[], root: string) => list.filter((g) => {
+    const text = fs.readFileSync(path.join(root, `${g.chapter}.mdx`), "utf8").replace(/^---[\s\S]*?\n---/, "").replace(/```[\s\S]*?```/g, "");
+    const plain = text.replace(/<[^>]+>/g, " ").toLowerCase();
+    return !text.includes(`<TermTooltip term="${g.id}"`) && !names(g.term).some((n) => plain.includes(n));
+  }).map((g) => `${g.id} → ${g.chapter}`);
+  it("jokainen termi esiintyy luvussa, johon sanasto ohjaa", () => {
+    expect(absent(glossary, CONTENT)).toEqual([]);
+    expect(absent(glossaryEn, path.join(CONTENT, "en"))).toEqual([]);
   });
 });
 

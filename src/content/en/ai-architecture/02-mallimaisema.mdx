@@ -96,7 +96,7 @@ If 2,500 of the input tokens are the same prefix on every call and are read from
 2. **Start with a capable model** so that you know what quality is achievable.
 3. **Try a cheaper model or a lower effort level** with the same eval. Choose the cheapest option that meets the requirement.
 4. **Calculate the cost per solved task**, not per call: a cheap model that needs several attempts is not necessarily cheaper.
-5. **Keep switching models easy.** Encapsulate model calls in their own layer, because prices and models change.
+5. **Keep switching models easy.** Encapsulate model calls in their own layer, because prices and models change. If vendor-specific calls are scattered across the code, the result is <TermTooltip term="vendor-lockin" lang="en">vendor lock-in</TermTooltip>, and switching means changing every one of them.
 
 The cache is model-specific. If the system switches models in the middle of a conversation, the benefit of the cache is lost <Reference id="anthropic-caching" lang="en" />.
 

@@ -31,14 +31,15 @@ const ISSUES_EN: Record<string, [string, string]> = {
 };
 const TEXT = {
   fi: { title: "Saavutettavuuslabra", intro: (n: number) => `Löydä ${n} saavutettavuusongelmaa lomakkeesta. Klikkaa ongelmaa löydettyäsi sen.`, name: "Nimi", namePh: "Syötä nimesi", email: "Sähköposti", err: "Virhe: täytä kaikki kentät", send: "Lähetä",
-    closeT: "Sulje (tahallaan ilman aria-labelia)", found: (a: number, b: number) => `Löydetyt ongelmat: ${a}/${b}`, all: "Kaikki ongelmat löydetty.", click: "Klikkaa löydettyäsi tämän ongelman", hint: (on: boolean) => (on ? "Piilota vihje" : "Näytä vihje"), hintL: "Vihje:", hintT: "Tutki labelit, kontrastit, focus-tyylit, painikkeiden saavutettavuus ja kuvien alt-tekstit." },
+    closeT: "Sulje (tahallaan ilman aria-labelia)", found: (a: number, b: number) => `Löydetyt ongelmat: ${a}/${b}`, all: "Kaikki ongelmat löydetty.", click: "Klikkaa löydettyäsi tämän ongelman", hint: (on: boolean) => (on ? "Piilota vihje" : "Näytä vihje"), restart: "Aloita alusta", hintL: "Vihje:", hintT: "Tutki labelit, kontrastit, focus-tyylit, painikkeiden saavutettavuus ja kuvien alt-tekstit." },
   en: { title: "Accessibility lab", intro: (n: number) => `Find ${n} accessibility problems in the form. Click a problem once you have found it.`, name: "Name", namePh: "Enter your name", email: "Email", err: "Error: fill in all fields", send: "Send",
-    closeT: "Close (deliberately without aria-label)", found: (a: number, b: number) => `Problems found: ${a}/${b}`, all: "All problems found.", click: "Click once you have found this problem", hint: (on: boolean) => (on ? "Hide hint" : "Show hint"), hintL: "Hint:", hintT: "Check the labels, contrast, focus styles, button accessibility and image alt texts." },
+    closeT: "Close (deliberately without aria-label)", found: (a: number, b: number) => `Problems found: ${a}/${b}`, all: "All problems found.", click: "Click once you have found this problem", hint: (on: boolean) => (on ? "Hide hint" : "Show hint"), restart: "Start over", hintL: "Hint:", hintT: "Check the labels, contrast, focus styles, button accessibility and image alt texts." },
 };
 
 export default function AccessibilityLab({ lang = "fi" }: { lang?: "fi" | "en" }) {
   const L = TEXT[lang];
-  const [issues, setIssues] = useState<Issue[]>(lang === "en" ? ALL_ISSUES.map((i) => ({ ...i, label: ISSUES_EN[i.id][0], description: ISSUES_EN[i.id][1] })) : ALL_ISSUES);
+  const allIssues = lang === "en" ? ALL_ISSUES.map((i) => ({ ...i, label: ISSUES_EN[i.id][0], description: ISSUES_EN[i.id][1] })) : ALL_ISSUES;
+  const [issues, setIssues] = useState<Issue[]>(allIssues);
   const [foundCount, setFoundCount] = useState(0);
   const [showHint, setShowHint] = useState(false);
   const [name, setName] = useState("");
@@ -79,7 +80,7 @@ export default function AccessibilityLab({ lang = "fi" }: { lang?: "fi" | "en" }
 
       <div style={{ display: "flex", gap: "1.5rem", flexWrap: "wrap" }}>
         {/* Lomake (tahallisilla virheillä) */}
-        <div style={{ flex: 1, minWidth: "280px" }}>
+        <div style={{ flex: 1, minWidth: "min(280px, 100%)" }}>
           <form
             onSubmit={handleSubmit}
             style={{
@@ -190,8 +191,8 @@ export default function AccessibilityLab({ lang = "fi" }: { lang?: "fi" | "en" }
         </div>
 
         {/* Ongelmalista */}
-        <div style={{ flex: 1, minWidth: "250px" }}>
-          <p style={{ fontSize: "0.9rem", fontWeight: 600, marginBottom: "0.5rem" }}>
+        <div style={{ flex: 1, minWidth: "min(250px, 100%)" }}>
+          <p role="status" style={{ fontSize: "0.9rem", fontWeight: 600, marginBottom: "0.5rem" }}>
             {L.found(found, total)}
           </p>
 
@@ -272,7 +273,7 @@ export default function AccessibilityLab({ lang = "fi" }: { lang?: "fi" | "en" }
           )}
 
           <button
-            onClick={() => { setIssues(ALL_ISSUES); setFoundCount(0); setShowHint(false); setSubmitted(false); setName(""); setEmail(""); }}
+            onClick={() => { setIssues(allIssues); setFoundCount(0); setShowHint(false); setSubmitted(false); setName(""); setEmail(""); }}
             style={{
               marginTop: "0.5rem",
               padding: "0.4rem 0.75rem",
@@ -284,7 +285,7 @@ export default function AccessibilityLab({ lang = "fi" }: { lang?: "fi" | "en" }
               color: "var(--color-text-secondary)",
             }}
           >
-            Aloita alusta
+            {L.restart}
           </button>
         </div>
       </div>

@@ -27,7 +27,7 @@ Sometimes the whole material can be sent in the context (chapter 3). Retrieval i
 
 <div class="formula">cos(a, b) = (a · b) / (‖a‖ · ‖b‖)</div>
 
-**Index.** Exact nearest-neighbour search goes through every vector, which is slow on a large dataset. Vector databases use approximate search, for example an HNSW graph, in which the search proceeds layer by layer along the nearest neighbours <Reference id="malkov2018" lang="en" />. The same capability exists both in dedicated vector databases and as extensions to ordinary databases.
+**Index.** Exact nearest-neighbour search (<TermTooltip term="knn" lang="en">kNN search</TermTooltip>) goes through every vector, which is slow on a large dataset. Vector databases use approximate search, for example an HNSW graph, in which the search proceeds layer by layer along the nearest neighbours <Reference id="malkov2018" lang="en" />. The same capability exists both in dedicated vector databases and as extensions to ordinary databases.
 
 ## 5.3 Retrieval
 

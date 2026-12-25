@@ -4,7 +4,7 @@ description: "Milloin hienosäätö kannattaa, miten LoRA ja QLoRA toimivat, mit
 order: 6
 section: "Rakennusmallit"
 part: 2
-tags: ["hienosäätö", "LoRA", "QLoRA", "DPO", "tislaus"]
+tags: ["hienosäätö", "LoRA", "QLoRA", "DPO", "tislaus", "koulutusdata", "ylisovittaminen"]
 ---
 
 <TermTooltip term="finetuning">Hienosäätö</TermTooltip> jatkaa valmiin mallin koulutusta omalla aineistolla. Se muuttaa mallin painoja, kun taas kehote (luku 4) ja haku (luku 5) muuttavat vain syötettä. Siksi hienosäätö on raskaampi ja hitaammin muutettava keino, ja se kannattaa valita vasta, kun kevyemmät keinot eivät riitä.
@@ -40,13 +40,38 @@ Ohjeistusviritys opettaa mallille esimerkkivastauksia. Preferenssioppiminen opet
 
 Tislauksessa suuren mallin vastauksilla koulutetaan pienempi malli tekemään samaa tehtävää. Pienempi malli on halvempi ja nopeampi ajaa, mutta se oppii vain sen, mitä aineistossa on. Tarkista ennen tislausta palvelun käyttöehdot ja mallin lisenssi, koska ne voivat rajoittaa tulosteiden käyttöä toisen mallin koulutukseen.
 
-## 6.5 Palvelu tuotannossa
+## 6.5 Koulutusdata ja ylisovittaminen
+
+Koulutus minimoi häviötä. Häviö kertoo, kuinka pienen todennäköisyyden malli antoi aineiston oikeille tokeneille:
+
+<div class="formula">L = −(1/N) · Σ log p(xᵢ | x₁, …, xᵢ₋₁)</div>
+
+Jos malli antaa oikealle tokenille todennäköisyyden 0,5, sen häviö on −ln 0,5 ≈ 0,69. Todennäköisyydellä 0,9 häviö on noin 0,11. **Epookki** on yksi läpikäynti koko aineistosta, ja **oppimisnopeus** määrää, kuinka paljon painot muuttuvat yhdellä askeleella.
+
+Aineisto valmistellaan ennen koulutusta:
+
+1. **Kerää** esimerkkejä, jotka vastaavat oikeaa käyttöä, ja tarkista, että niitä saa käyttää.
+2. **Siivoa:** poista virheelliset vastaukset ja henkilötiedot. Malli voi toistaa aineistoa sanasta sanaan.
+3. **Poista kaksoiskappaleet.** Tutkimuksessa siivotulla aineistolla koulutetut mallit toistivat ulkoa opittua tekstiä kymmenen kertaa harvemmin. Samalla löytyi, että tavallisten aineistojen validointijoukosta yli 4 % oli päällekkäin koulutusjoukon kanssa <Reference id="lee2021" />.
+4. **Jaa kolmeen osaan:** koulutus-, validointi- ja testijoukko. Saman asiakkaan tai dokumentin esimerkit menevät samaan osaan, jotta testi ei mittaa muistia.
+
+Validointijoukon häviötä seurataan koulutuksen aikana:
+
+| Havainto | Tulkinta | Mitä tehdä |
+|---|---|---|
+| Molemmat häviöt laskevat | Malli oppii yhä | Jatka |
+| Koulutushäviö laskee, validointihäviö kääntyy nousuun | <TermTooltip term="overfitting">Ylisovittaminen</TermTooltip>: malli oppii esimerkit ulkoa | Lopeta ja palaa parhaaseen tallennettuun versioon |
+| Molemmat pysyvät korkeina | Malli ei opi | Tarkista aineiston muoto ja oppimisnopeus |
+
+Keskimmäinen rivi on niin tavallinen, että sen hoitamisella on nimi: **aikainen pysäytys** (early stopping) <Reference id="goodfellow2016" />.
+
+## 6.6 Palvelu tuotannossa
 
 LoRA-adapteri on pieni erillinen tiedosto, joten saman perusmallin päällä voi ajaa useita adaptereita. Esimerkiksi vLLM osaa palvella useita LoRA-adaptereita yhdellä perusmallilla <Reference id="vllm-lora" />. Muut tuotannon kysymykset, kuten kvantisointi, eräajo ja muistinkäyttö, käsitellään luvussa 12.
 
 ## Sudenkuopat
 
-- **Vähän ja huonoa dataa.** Hienosäätö oppii myös aineiston virheet. Muutama sata huolellista esimerkkiä on parempi kuin tuhansia sekalaisia.
+- **Vähän ja huonoa dataa.** Hienosäätö oppii myös aineiston virheet. LIMA-tutkimuksessa 65 miljardin parametrin malli viritettiin vain 1 000 huolella valitulla esimerkillä. Esimerkkien laatu ja monipuolisuus paransivat tulosta, mutta pelkkä määrän lisääminen ei välttämättä <Reference id="zhou2023" />.
 - **Ei testijoukkoa.** Ilman erillistä testiä et tiedä, paraniko malli vai oppiko se ulkoa.
 - **Muiden taitojen heikkeneminen.** Kapea hienosäätö voi heikentää mallia muissa tehtävissä. Testaa myös tehtäviä, joita et hienosäätänyt.
 - **Tieto vanhenee.** Painoihin opetettu tieto ei päivity. Muuttuva tieto kuuluu hakuun.

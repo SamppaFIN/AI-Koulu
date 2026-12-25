@@ -332,6 +332,24 @@ export const COMMENTS: Record<string, Comments> = {
     ],
   },
 
+  'ai-architecture/18-tuotantovalvonta': {
+    ktesibios: [
+      'Kaikki mittarit vihreinä, ja botti neuvoo asiakasta palauttamaan tuotteen kauppaan, joka suljettiin keväällä.',
+      'Kanarilintu meni kaivokseen ensin, jotta kaivosmiesten ei tarvinnut. Sinun kanarisi on viisi prosenttia asiakkaista, joten ole sille kiltti.',
+      'Hälytys, joka soi joka yö, on herätyskello. Se, joka soi kerran vuodessa, saa jonkun oikeasti nousemaan.',
+    ],
+    heron: [
+      'Lisää kehotteen versio jokaiseen lokiriviin jo tänään. Se on yksi kenttä, ja ilman sitä kuukauden päästä arvaat.',
+      'Laske otos ennen kuin rakennat arvioijan: jos virheitä on promille, 95 %:n varmuuteen tarvitaan noin 3 000 vastausta.',
+      'Harjoittele paluuta edelliseen versioon arkipäivänä kello kymmenen. Mittaa, kauanko se kestää, ja kirjaa aika ohjeeseen.',
+    ],
+    hypatia: [
+      'Mittari näyttää vain sen, mitä joku osasi kysyä. Lue joka viikko muutama keskustelu ilman mittaria.',
+      'Kuka kärsii virheestä ennen kuin sinä näet sen? Vastaus kertoo, kuinka pienellä joukolla aloittaa.',
+      'Jokainen tallennettu keskustelu on lupaus pitää siitä huolta. Lupaa vähemmän, niin pystyt pitämään sen.',
+    ],
+  },
+
   'ui-ux/01-hcd': {
     ktesibios: [
       'Suunnittelija testasi käyttöliittymän itsellään ja sai täydet pisteet. Seuraavaksi hän korjaa omat tenttinsä.',

@@ -329,6 +329,24 @@ export const COMMENTS_EN: Record<string, Comments> = {
     ],
   },
 
+  'ai-architecture/18-tuotantovalvonta': {
+    ktesibios: [
+      "Every gauge is green, and the bot is telling a customer to return the product to a shop that closed in spring.",
+      "The canary went into the mine first so that the miners did not have to. Your canary is five per cent of your customers, so be kind to it.",
+      "An alert that rings every night is an alarm clock. One that rings once a year actually gets somebody out of bed.",
+    ],
+    heron: [
+      "Add the prompt version to every log row today. It is one field, and without it you will be guessing a month from now.",
+      "Calculate the sample before you build the grader: if one answer in a thousand is wrong, 95% confidence takes about 3,000 answers.",
+      "Practise going back to the previous version on a weekday at ten in the morning. Time it, and write the time in the instructions.",
+    ],
+    hypatia: [
+      "A metric shows only what somebody knew to ask. Read a few conversations every week without one.",
+      "Who suffers from the error before you see it? The answer tells you how small a group to start with.",
+      "Every stored conversation is a promise to take care of it. Promise less, and you can keep it.",
+    ],
+  },
+
   'ui-ux/01-hcd': {
     ktesibios: [
       "The designer tested the interface on themselves and got full marks. Next they will grade their own exams.",
